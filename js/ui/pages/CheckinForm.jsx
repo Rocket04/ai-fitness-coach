@@ -9,6 +9,7 @@ import ScaleSelector from '../components/ScaleSelector.jsx';
 import Collapsible from '../components/Collapsible.jsx';
 import MiniSparkline from '../components/MiniSparkline.jsx';
 import TrendIndicator from '../components/TrendIndicator.jsx';
+import { CHECKIN_TIERS } from '../../config/constants.js';
 
 /* ---------- labels ---------- */
 const SORENESS_LABELS = { 1: 'Нет', 2: 'Слабая', 3: 'Умеренная', 4: 'Сильная', 5: 'Очень сильная' };
@@ -158,6 +159,7 @@ export default function CheckinForm() {
     checkins,
     showToast,
     todayISO,
+    checkinTier
   } = useAppStore();
   const [showCheckin, setShowCheckin] = useState(true);
   const [validationError, setValidationError] = useState(null);
@@ -168,6 +170,11 @@ export default function CheckinForm() {
   // Check if today's check-in already exists
   const isTodayFilled = checkins.some(c => c.date === todayISO);
   const collapsibleTitle = t('checkin.daily') + (isTodayFilled ? ` (${t('checkin.filled')})` : '');
+
+  // Helper to check if a field is in the current tier
+  const isFieldInTier = (field) => {
+    return CHECKIN_TIERS[checkinTier]?.fields.includes(field) ?? false;
+  };
 
   return React.createElement(
     Collapsible,
@@ -197,32 +204,32 @@ export default function CheckinForm() {
       ),
 
       /* ── Биометрика ──────────────────────────────────────── */
-      React.createElement(
+      (isFieldInTier('hrv') || isFieldInTier('restHR') || isFieldInTier('weight') || isFieldInTier('hipPain') || isFieldInTier('shoulderPain') || isFieldInTier('breathing')) && React.createElement(
         'div',
         { className: 'checkin-section' },
         React.createElement(SectionTitle, { icon: React.createElement(Heart, { size: 20 }), title: 'Биометрика' }),
-        React.createElement(NumberRow, {
+        isFieldInTier('restHR') && React.createElement(NumberRow, {
           icon: React.createElement(Heart, { size: 20 }), label: 'ЧСС покоя', sublabel: 'уд/мин',
           value: restHR, onChange: setRestHR,
           min: 30, max: 120,
           filled: restHR > 0,
           trend: React.createElement(TrendIndicator, { current: restHR, history: getLast7Values(checkins, 'restHR'), unit: 'уд/мин', inverse: true }),
         }),
-        React.createElement(NumberRow, {
+        isFieldInTier('hrv') && React.createElement(NumberRow, {
           icon: React.createElement(Activity, { size: 20 }), label: 'HRV', sublabel: 'мс',
           value: hrv, onChange: setHrv,
           min: 0, max: 200,
           filled: hrv > 0,
           trend: React.createElement(TrendIndicator, { current: hrv, history: getLast7Values(checkins, 'hrv'), unit: 'мс' }),
         }),
-        React.createElement(NumberRow, {
+        isFieldInTier('weight') && React.createElement(NumberRow, {
           icon: React.createElement(Scale, { size: 20 }), label: 'Вес', sublabel: 'кг',
           value: weight, onChange: setWeight,
           min: 0, max: 300, step: 0.5,
           filled: weight > 0,
           trend: React.createElement(TrendIndicator, { current: weight, history: getLast7Values(checkins, 'weight'), unit: 'кг' }),
         }),
-        React.createElement(SelectRow, {
+        isFieldInTier('breathing') && React.createElement(SelectRow, {
           icon: React.createElement(Wind, { size: 20 }), label: 'Дыхание', sublabel: 'самочувствие',
           value: breathing, onChange: setBreathing,
           filled: breathingFilled,
@@ -231,6 +238,16 @@ export default function CheckinForm() {
             { value: 'mild', label: 'Лёгкий дискомфорт' },
             { value: 'bad', label: 'Плохо' },
           ],
+        }),
+        isFieldInTier('hipPain') && React.createElement(ScaleRow, {
+          icon: React.createElement(AlertTriangle, { size: 20 }), label: 'Боль в бедре',
+          value: hipPain, onChange: setHipPain,
+          labels: PAIN_LABELS, filled: hipPain > 0, pain: true, inverse: true,
+        }),
+        isFieldInTier('shoulderPain') && React.createElement(ScaleRow, {
+          icon: React.createElement(Armchair, { size: 20 }), label: 'Боль в плече',
+          value: shoulderPain, onChange: setShoulderPain,
+          labels: PAIN_LABELS, filled: shoulderPain > 0, pain: true, inverse: true,
         })
       ),
 
@@ -305,7 +322,19 @@ export default function CheckinForm() {
             className: 'btn btn-accent',
             style: { width: '100%' },
             onClick: async () => {
-              const err = validate({ sleepHours, restHR, hrv, weight, muscleSoreness, energy, mood, sleepQuality, stress });
+              // Only validate fields that are in the current tier
+              const fieldsToValidate = {};
+              if (isFieldInTier('sleepHours')) fieldsToValidate.sleepHours = sleepHours;
+              if (isFieldInTier('restHR')) fieldsToValidate.restHR = restHR;
+              if (isFieldInTier('hrv')) fieldsToValidate.hrv = hrv;
+              if (isFieldInTier('weight')) fieldsToValidate.weight = weight;
+              if (isFieldInTier('muscleSoreness')) fieldsToValidate.muscleSoreness = muscleSoreness;
+              if (isFieldInTier('energy')) fieldsToValidate.energy = energy;
+              if (isFieldInTier('mood')) fieldsToValidate.mood = mood;
+              if (isFieldInTier('sleepQuality')) fieldsToValidate.sleepQuality = sleepQuality;
+              if (isFieldInTier('stress')) fieldsToValidate.stress = stress;
+              
+              const err = validate(fieldsToValidate);
               if (err) { setValidationError(err); setSaveSuccess(false); return; }
               setValidationError(null);
               await handleSaveCheckin();
@@ -313,7 +342,7 @@ export default function CheckinForm() {
               showToast(React.createElement(Check, { size: 20 }), ' Чек-ин сохранён!', 'success');
               setTimeout(() => setSaveSuccess(false), 3000);
               setTimeout(() => setShowCheckin(false), 500);
-            },
+            }
           },
           'Сохранить чек-ин'
         )

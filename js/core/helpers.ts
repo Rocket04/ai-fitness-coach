@@ -61,6 +61,31 @@ export function clamp(n: number, min: number, max: number): number {
 /**
  * Безопасный JSON.parse с fallback-значением.
  */
-export function safeJSONParse<T>(raw: any, fallback: T): T {
-  try { return raw ? JSON.parse(raw) : fallback; } catch { return fallback; }
+export function safeJSONParse<T>(raw: unknown, fallback: T): T {
+  try { return raw ? JSON.parse(String(raw)) : fallback; } catch { return fallback; }
+}
+
+/**
+ * Generic localStorage getter with type safety and fallback.
+ */
+export function getFromStorage<T>(key: string, fallback: T): T {
+  try {
+    const raw = typeof window !== 'undefined' ? localStorage.getItem(key) : null;
+    return raw ? (JSON.parse(raw) as T) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+/**
+ * Generic localStorage setter with error handling.
+ */
+export function setToStorage<T>(key: string, value: T): void {
+  try {
+    if (typeof window !== 'undefined') {
+      localStorage.setItem(key, JSON.stringify(value));
+    }
+  } catch {
+    // Ignore localStorage errors
+  }
 }

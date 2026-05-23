@@ -11,6 +11,7 @@ import ErrorBoundary from './ui/components/ErrorBoundary.jsx';
 import { SkeletonCard } from './ui/components/Skeleton.jsx';
 import OnboardingWizard from './ui/components/OnboardingWizard.jsx';
 import GuidedTour from './ui/components/GuidedTour.jsx';
+import AchievementToast from './ui/components/AchievementToast.jsx';
 import { isOnboardingCompleted } from './core/onboardingStorage.js';
 
 const TodayPage = lazy(() => import('./ui/pages/TodayPage.jsx'));
@@ -18,6 +19,7 @@ const LogPage = lazy(() => import('./ui/pages/LogPage.jsx'));
 const AnalyticsPage = lazy(() => import('./ui/pages/AnalyticsPage.jsx'));
 const ProfilePage = lazy(() => import('./ui/pages/ProfilePage.jsx'));
 const MethodologyPage = lazy(() => import('./ui/pages/MethodologyPage.jsx'));
+const AchievementsPage = lazy(() => import('./ui/pages/AchievementsPage.jsx'));
 
 interface BottomNavProps {
   activeTab: number;
@@ -93,6 +95,7 @@ function AppContent() {
     { component: AnalyticsPage, key: 'analytics' },
     { component: ProfilePage, key: 'profile' },
     { component: MethodologyPage, key: 'methodology' },
+    { component: AchievementsPage, key: 'achievements' },
   ];
 
   return (
@@ -190,6 +193,9 @@ function AppContent() {
 
       {/* Guided Tour */}
       <GuidedTour t={t} />
+
+      {/* Achievement Toast Notifications */}
+      <AchievementToast />
     </>
   );
 }

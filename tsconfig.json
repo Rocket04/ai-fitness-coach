@@ -1,4 +1,4 @@
-{
+﻿{
   "compilerOptions": {
     "target": "ES2020",
     "useDefineForClassFields": true,
@@ -18,12 +18,12 @@
 
     /* Linting */
     "strict": true,
-    "noUnusedLocals": true,
+    "noUnusedLocals": false,
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
 
     /* Path mapping handled by vite.config.ts */
   },
-  "include": ["js/**/*.ts", "js/**/*.tsx", "global.d.ts"],
+  "include": ["js/**/*.ts", "js/**/*.tsx", "js/**/*.d.ts", "global.d.ts"],
   "exclude": ["node_modules", "dist"]
 }

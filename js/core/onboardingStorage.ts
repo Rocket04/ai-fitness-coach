@@ -2,6 +2,8 @@
 // Persistence layer for onboarding completion status.
 // Separated from Zustand store to survive full app remounts (e.g. i18n language switch).
 
+import { getFromStorage, setToStorage } from './helpers.js';
+
 const STORAGE_KEY = 'fitness-tracker-onboarding-v1';
 
 interface OnboardingState {
@@ -9,32 +11,14 @@ interface OnboardingState {
   completedAt: number | null;
 }
 
-function loadState(): OnboardingState {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) return JSON.parse(raw);
-  } catch {
-    /* ignore corrupted localStorage */
-  }
-  return { completed: false, completedAt: null };
-}
-
-function saveState(state: OnboardingState) {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  } catch {
-    /* ignore localStorage errors */
-  }
-}
-
 export function isOnboardingCompleted(): boolean {
-  return loadState().completed;
+  return getFromStorage<OnboardingState>(STORAGE_KEY, { completed: false, completedAt: null }).completed;
 }
 
 export function markOnboardingCompleted() {
-  saveState({ completed: true, completedAt: Date.now() });
+  setToStorage(STORAGE_KEY, { completed: true, completedAt: Date.now() });
 }
 
 export function resetOnboardingStatus() {
-  saveState({ completed: false, completedAt: null });
+  setToStorage(STORAGE_KEY, { completed: false, completedAt: null });
 }

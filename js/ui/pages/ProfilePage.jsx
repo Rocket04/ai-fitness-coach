@@ -3,8 +3,9 @@ import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Target, User, BarChart, Circle, Sun, Moon, Star, AlertTriangle, Dumbbell, Play } from 'lucide-react';
 import { useAppStore } from '../../stores/useAppStore.js';
+import { useTourStore } from '../../stores/useTourStore.js';
 import { changeLanguage, getCurrentLanguage } from '../../i18n/index.js';
-import { ZONES, HRV_GUIDE, NUTRITION, MORNING_ROUTINE, EVENING_ROUTINE, DAYS, DAYS_TO_DOW } from '../../config/constants.js';
+import { ZONES, HRV_GUIDE, NUTRITION, MORNING_ROUTINE, EVENING_ROUTINE, DAYS, DAYS_TO_DOW, CHECKIN_TIERS } from '../../config/constants.js';
 import { useFitnessData, isExerciseConfigured, DEFAULT_EXERCISES } from '../../hooks/useFitnessData.js';
 import Modal from '../components/Modal.jsx';
 import ExerciseConfigModal from '../components/ExerciseConfigModal.jsx';
@@ -50,14 +51,15 @@ function ProfileSection({ title, children, defaultOpen = false }) {
 }
 
 export default function ProfilePage() {
-  const { t } = useTranslation();
+const { t } = useTranslation();
   const {
-    showSettings, showResetConfirm, editStartDate, editTrainDays,
+    showSettings, showResetConfirm, editStartDate, editTrainDays, editCheckinTier,
     lastCheckin, recoveryScore, readiness,
-    setShowSettings, setShowResetConfirm, setEditStartDate, setEditTrainDays,
+    setShowSettings, setShowResetConfirm, setEditStartDate, setEditTrainDays, setEditCheckinTier,
     toggleDay, handleSaveSettings, setActiveTab,
     handleExportData, handleImportData, handleResetAll, confirmResetData,
   } = useAppStore();
+  const { startTour } = useTourStore();
 
   // Exercise configuration
   const { exercises, updateExerciseById, resetAllConfigs, loaded } = useFitnessData();
@@ -193,17 +195,14 @@ export default function ProfilePage() {
       )
     ),
 
-    // ── Tour section ──
+// ── Tour section ──
     React.createElement(ProfileSection, { title: t('profile.tour.title') },
       React.createElement('p', { style: { fontSize: 'var(--font-size-caption)', color: 'var(--text2)', marginBottom: 'var(--spacing-sm)' } },
         t('profile.tour.description')
       ),
       React.createElement('button', {
         className: 'tour-start-btn',
-        onClick: () => {
-          window.location.hash = 'tour';
-          setActiveTab(0);
-        },
+        onClick: () => startTour(),
       },
         React.createElement('span', { className: 'tour-start-btn__icon' }, React.createElement(Target, { size: 20 })),
         t('profile.tour.start')
@@ -222,7 +221,7 @@ export default function ProfilePage() {
       }, t('profile.exercises.open'))
     ),
 
-    // ── Data section ──
+// ── Data section ──
     React.createElement(ProfileSection, { title: t('profile.data.title') },
       React.createElement('div', { className: 'flex gap-sm flex-wrap' },
         React.createElement('button', {
@@ -255,6 +254,15 @@ export default function ProfilePage() {
       )
     ),
 
+    // ── Achievements section ──
+    React.createElement(ProfileSection, { title: t('profile.achievements.title') },
+      React.createElement('p', null, t('profile.achievements.description')),
+      React.createElement('button', {
+        className: 'btn btn-accent',
+        onClick: () => { window.location.hash = ''; setActiveTab(5); },
+      }, t('profile.achievements.open'))
+    ),
+
     // ── Settings modal ──
     showSettings && React.createElement(Modal, {
       isOpen: true,
@@ -279,6 +287,19 @@ export default function ProfilePage() {
                 className: `chip ${editTrainDays.includes(DAYS_TO_DOW[i]) ? 'active' : ''}`,
                 onClick: () => toggleDay(DAYS_TO_DOW[i]),
               }, day)
+            )
+          )
+),
+        React.createElement('div', { className: 'flex flex-column gap-xs font-body font-weight-500', style: { marginTop: 'var(--spacing-sm)' } },
+          React.createElement('span', null, 'Уровень чек-ина'),
+          React.createElement('div', { className: 'flex gap-xs flex-wrap' },
+            Object.entries(CHECKIN_TIERS).map(([tier, config]) =>
+              React.createElement('button', {
+                key: tier,
+                className: `chip ${editCheckinTier === tier ? 'active' : ''}`,
+                onClick: () => setEditCheckinTier(tier),
+                title: config.description,
+              }, config.label)
             )
           )
         ),

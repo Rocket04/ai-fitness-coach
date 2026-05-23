@@ -59,6 +59,11 @@ import {
 } from '../core/analytics.js';
 import { getAllCorrelations } from '../core/correlations.js';
 import { parseLocalDate, formatISO } from '../core/helpers.js';
+import {
+  checkAchievements,
+  getUnlockedAchievements,
+} from '../core/achievements.js';
+import { getAllStreaks } from '../core/streak.js';
 
 // ─── helpers ─────────────────────────────────────────────────────────────────
 
@@ -80,7 +85,8 @@ function computeDerived(
   startDate: string | null,
   trainDays: number[],
   manualOverride: ManualStatus,
-  todayISO: string
+  todayISO: string,
+  checkinTier: CheckinTier
 ) {
   const todayDate = parseLocalDate(todayISO) ?? new Date();
   const tomorrowDate = makeTomorrowDate(todayISO);
@@ -91,7 +97,7 @@ function computeDerived(
   const autoReadiness: ReadinessStatus = lastCheckin ? calcReadiness(lastCheckin) : 'green';
   const readiness: ReadinessStatus = getEffectiveReadiness(autoReadiness, manualOverride);
   const recoveryDebt = detectRecoveryDebt(sorted.slice(0, 3));
-  const recoveryScore = lastCheckin ? calculateRecoveryScore(lastCheckin, checkins) : 0;
+  const recoveryScore = lastCheckin ? calculateRecoveryScore(lastCheckin, checkins, checkinTier) : 0;
 
   // Week
   let weekNumber = 1;
@@ -228,6 +234,8 @@ interface AppStore {
   showResetConfirm: boolean;
   editStartDate: string;
   editTrainDays: number[];
+  /** Temporary edit value for check-in tier while settings modal is open */
+  editCheckinTier: CheckinTier;
 
   // ── Checkin form ──
   weight: number;
@@ -243,6 +251,8 @@ interface AppStore {
   mood: number;
   sleepQuality: number;
   stress: number;
+  /** User's preferred check-in tier: full, medium, or light */
+  checkinTier: CheckinTier;
 
   // ── Session form ──
   rpe: number;
@@ -259,6 +269,8 @@ interface AppStore {
   showReadiness: boolean;
   manualOverride: ManualStatus;
   toast: { message: string; type: ToastType; visible: boolean };
+  // Achievement notification
+  pendingAchievement: { key: string; name: string; tier: string; icon: string } | null;
 
   // ── Derived (recomputed on data change) ──
   todayDate: Date;
@@ -323,6 +335,7 @@ interface AppStore {
   setShowResetConfirm: (v: boolean) => void;
   setEditStartDate: (v: string) => void;
   setEditTrainDays: (v: number[]) => void;
+  setEditCheckinTier: (v: CheckinTier) => void;
   showToast: (message: string, type?: ToastType, duration?: number) => void;
   openSettings: () => void;
   toggleDay: (day: number) => void;
@@ -348,7 +361,7 @@ interface AppStore {
 // ─── initial derived snapshot ─────────────────────────────────────────────────
 
 const todayISO0 = makeTodayISO();
-const initialDerived = computeDerived([], [], null, [1, 3, 5], 'unknown', todayISO0);
+const initialDerived = computeDerived([], [], null, [1, 3, 5], 'unknown', todayISO0, 'medium', 'medium');
 
 // ─── store ────────────────────────────────────────────────────────────────────
 
@@ -406,6 +419,7 @@ export const useAppStore = create<AppStore>((set, get) => ({
   showReadiness: false,
   manualOverride: 'unknown',
   toast: { message: '', type: 'success', visible: false },
+  pendingAchievement: null,
 
   // Derived
   ...initialDerived,
@@ -419,7 +433,8 @@ export const useAppStore = create<AppStore>((set, get) => ({
       s.startDate,
       s.trainDays,
       s.manualOverride,
-      s.todayISO
+      s.todayISO,
+      s.checkinTier
     );
     set(derived);
   },
@@ -437,9 +452,10 @@ export const useAppStore = create<AppStore>((set, get) => ({
 
       const sd = (settings.startDate as string | null) || todayISO;
       const td = (settings.trainDays as number[] | null) || [1, 3, 5];
+      const ct = (settings.checkinTier as CheckinTier | null) || 'medium';
 
       if (!settings.startDate || !settings.trainDays) {
-        await saveSettings({ startDate: sd, trainDays: td });
+        await saveSettings({ startDate: sd, trainDays: td, checkinTier: ct });
       }
 
       const tc = await getCheckin(todayISO);
@@ -476,6 +492,7 @@ export const useAppStore = create<AppStore>((set, get) => ({
         testPushUps: lt?.pushUps ?? 0,
         testPlank: lt?.plankSec ?? 0,
         ...derived,
+        checkinTier: ct,
         dataLoaded: true,
       });
     } catch (err) {
@@ -497,6 +514,7 @@ export const useAppStore = create<AppStore>((set, get) => ({
   setEnergy: v => set({ energy: v }),
   setMood: v => set({ mood: v }),
   setSleepQuality: v => set({ sleepQuality: v }),
+  setCheckinTier: (tier: CheckinTier) => set({ checkinTier: tier }),
   setStress: v => set({ stress: v }),
   setRpe: v => set({ rpe: v }),
   setSessionNote: v => set({ sessionNote: v }),
@@ -512,6 +530,10 @@ export const useAppStore = create<AppStore>((set, get) => ({
   setShowResetConfirm: v => set({ showResetConfirm: v }),
   setEditStartDate: v => set({ editStartDate: v }),
   setEditTrainDays: v => set({ editTrainDays: v }),
+  setEditCheckinTier: (v: CheckinTier) => set({ editCheckinTier: v }),
+
+  // Achievement notification
+  clearPendingAchievement: () => set({ pendingAchievement: null }),
 
   showToast: (message, type = 'success', duration = 2000) => {
     set({ toast: { message, type, visible: true } });
@@ -519,8 +541,8 @@ export const useAppStore = create<AppStore>((set, get) => ({
   },
 
   openSettings: () => {
-    const { startDate, trainDays, todayISO } = get();
-    set({ editStartDate: startDate || todayISO, editTrainDays: trainDays, showSettings: true });
+    const { startDate, trainDays, checkinTier, todayISO } = get();
+    set({ editStartDate: startDate || todayISO, editTrainDays: trainDays, editCheckinTier: checkinTier, showSettings: true });
   },
 
   toggleDay: day => {
@@ -534,11 +556,11 @@ export const useAppStore = create<AppStore>((set, get) => ({
 
   // ── Async actions ──
   handleSaveSettings: async () => {
-    const { editStartDate, editTrainDays, showToast: toast, sessions, checkins, manualOverride, todayISO } = get();
+    const { editStartDate, editTrainDays, editCheckinTier, showToast: toast, sessions, checkins, manualOverride, todayISO } = get();
     try {
-      await saveSettings({ startDate: editStartDate, trainDays: editTrainDays });
-      const derived = computeDerived(sessions, checkins, editStartDate, editTrainDays, manualOverride, todayISO);
-      set({ startDate: editStartDate, trainDays: editTrainDays, showSettings: false, ...derived });
+      await saveSettings({ startDate: editStartDate, trainDays: editTrainDays, checkinTier: editCheckinTier });
+      const derived = computeDerived(sessions, checkins, editStartDate, editTrainDays, manualOverride, todayISO, editCheckinTier);
+      set({ startDate: editStartDate, trainDays: editTrainDays, checkinTier: editCheckinTier, showSettings: false, ...derived });
       toast('Настройки сохранены');
     } catch (err) {
       console.error('Failed to save settings:', err);
@@ -570,7 +592,30 @@ export const useAppStore = create<AppStore>((set, get) => ({
       await saveCheckin(checkin);
       const newCheckins = [...s.checkins.filter(c => c.date !== s.todayISO), checkin];
       const derived = computeDerived(s.sessions, newCheckins, s.startDate, s.trainDays, s.manualOverride, s.todayISO);
-      set({ checkins: newCheckins, ...derived });
+      
+      // Check for newly unlocked achievements
+      const newAchievements = await checkAchievements(
+        s.sessions,
+        newCheckins,
+        s.trainDays,
+        s.startDate
+      );
+      
+      // Show achievement toast for the first new achievement
+      if (newAchievements.length > 0) {
+        set({ 
+          checkins: newCheckins, 
+          ...derived,
+          pendingAchievement: {
+            key: newAchievements[0].key,
+            name: newAchievements[0].name,
+            tier: newAchievements[0].tier,
+            icon: newAchievements[0].icon,
+          }
+        });
+      } else {
+        set({ checkins: newCheckins, ...derived });
+      }
       s.showToast('Чек-ин сохранён');
     } catch (err) {
       console.error('Failed to save checkin:', err);
@@ -652,7 +697,33 @@ export const useAppStore = create<AppStore>((set, get) => ({
       s.showToast('Тренировка сохранена');
     }
     const derived = computeDerived(newSessions, s.checkins, s.startDate, s.trainDays, s.manualOverride, s.todayISO);
-    set({ sessions: newSessions, rpe: 0, sessionNote: '', durationMinutes: 45, pendingApreResults: [], ...derived });
+    
+    // Check for newly unlocked achievements when completing a workout
+    const newAchievements = await checkAchievements(
+      newSessions,
+      s.checkins,
+      s.trainDays,
+      s.startDate
+    );
+    
+    if (newAchievements.length > 0) {
+      set({ 
+        sessions: newSessions, 
+        rpe: 0, 
+        sessionNote: '', 
+        durationMinutes: 45, 
+        pendingApreResults: [], 
+        ...derived,
+        pendingAchievement: {
+          key: newAchievements[0].key,
+          name: newAchievements[0].name,
+          tier: newAchievements[0].tier,
+          icon: newAchievements[0].icon,
+        }
+      });
+    } else {
+      set({ sessions: newSessions, rpe: 0, sessionNote: '', durationMinutes: 45, pendingApreResults: [], ...derived });
+    }
   },
 
   handleExportData: async () => {
@@ -719,26 +790,35 @@ export const useAppStore = create<AppStore>((set, get) => ({
   completeOnboarding: async data => {
     const { todayISO, showToast } = get();
     try {
-      // Save training days
-      await saveSettings({ startDate: todayISO, trainDays: data.trainDays });
+      // Save training days and check-in tier to settings
+      const settingsData = { startDate: todayISO, trainDays: data.trainDays };
+      if (data.checkinTier) {
+        settingsData.checkinTier = data.checkinTier;
+      }
+      await saveSettings(settingsData);
 
-      // Save goal and APRE protocol preference to localStorage for future use
+      // Save goal, APRE protocol, gadget preferences to localStorage
       if (data.selectedGoal) {
         localStorage.setItem('fitness-tracker-goal', data.selectedGoal);
       }
       if (data.apreProtocol) {
         localStorage.setItem('fitness-tracker-apre-protocol', data.apreProtocol);
       }
+      if (data.selectedGadgets && data.selectedGadgets.length > 0) {
+        localStorage.setItem('fitness-tracker-gadgets', JSON.stringify(data.selectedGadgets));
+      }
 
       // Update store state
       const allCheckins = await getAllCheckins();
+      const currentTier = data.checkinTier || 'medium';
       const derived = computeDerived(
         get().sessions,
         allCheckins,
         todayISO,
         data.trainDays,
         'unknown',
-        todayISO
+        todayISO,
+        currentTier
       );
 
       set({
@@ -747,6 +827,8 @@ export const useAppStore = create<AppStore>((set, get) => ({
         editTrainDays: data.trainDays,
         editStartDate: todayISO,
         checkins: allCheckins,
+        checkinTier: currentTier,
+        editCheckinTier: currentTier,
         ...derived,
       });
 

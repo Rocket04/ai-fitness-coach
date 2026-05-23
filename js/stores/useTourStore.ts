@@ -2,6 +2,14 @@
 // State management for the guided tour feature
 
 import { create } from 'zustand';
+import { getFromStorage, setToStorage } from '../core/helpers.js';
+
+const TOUR_STORAGE_KEY = 'fitness-tour-state-v2';
+
+interface TourStorage {
+  hasCompletedTour: boolean;
+  completedSteps: number[];
+}
 
 export interface TourState {
   // Tour visibility
@@ -24,40 +32,16 @@ export interface TourState {
   resetTour: () => void;
 }
 
-const STORAGE_KEY = 'fitness-tour-state';
-
-// Load initial state from localStorage
-function loadTourState(): Partial<TourState> {
-  try {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) {
-      return JSON.parse(saved);
-    }
-  } catch (e) {
-    console.warn('Failed to load tour state:', e);
-  }
-  return {};
-}
-
-// Save state to localStorage
-function saveTourState(state: { hasCompletedTour: boolean; completedSteps: number[] }) {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  } catch (e) {
-    console.warn('Failed to save tour state:', e);
-  }
-}
-
 export const useTourStore = create<TourState>((set, get) => {
-  const savedState = loadTourState();
+  const savedState = getFromStorage<TourStorage>(TOUR_STORAGE_KEY, { hasCompletedTour: false, completedSteps: [] });
   
   return {
     // Initial state
     isActive: false,
     currentStep: 0,
     totalSteps: 8,
-    hasCompletedTour: savedState.hasCompletedTour ?? false,
-    completedSteps: savedState.completedSteps ?? [],
+    hasCompletedTour: savedState.hasCompletedTour,
+    completedSteps: savedState.completedSteps,
     
     // Start the tour
     startTour: () => {
@@ -105,22 +89,22 @@ export const useTourStore = create<TourState>((set, get) => {
     // Mark tour as completed
     markCompleted: () => {
       const { completedSteps } = get();
-      const newState = {
+      const newState: TourStorage = {
         hasCompletedTour: true,
         completedSteps: [...new Set([...completedSteps, Date.now()])],
       };
-      set(newState);
-      saveTourState(newState);
+      set({ hasCompletedTour: true, completedSteps: newState.completedSteps });
+      setToStorage(TOUR_STORAGE_KEY, newState);
     },
     
     // Reset tour state (for testing)
     resetTour: () => {
-      const newState = {
+      const newState: TourStorage = {
         hasCompletedTour: false,
         completedSteps: [],
       };
-      set({ ...newState, isActive: false, currentStep: 0 });
-      saveTourState(newState);
+      set({ hasCompletedTour: false, completedSteps: [], isActive: false, currentStep: 0 });
+      setToStorage(TOUR_STORAGE_KEY, newState);
     },
   };
 });

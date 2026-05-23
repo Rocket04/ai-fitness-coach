@@ -30,6 +30,25 @@ export const SUBJECTIVE_THRESHOLDS = {
   sleepQualityLow: 2,
 };
 
+/** Check-in tiers based on available gadgets */
+export const CHECKIN_TIERS = {
+  full: {
+    fields: ['hrv', 'restHR', 'sleepHours', 'sleepQuality', 'muscleSoreness', 'energy', 'mood', 'stress', 'weight', 'hipPain', 'shoulderPain', 'breathing'],
+    label: 'Полный',
+    description: 'HRV, пульс, сон и все субъективные метрики'
+  },
+  medium: {
+    fields: ['restHR', 'sleepHours', 'sleepQuality', 'muscleSoreness', 'energy', 'mood', 'stress', 'weight', 'hipPain', 'shoulderPain', 'breathing'],
+    label: 'Средний',
+    description: 'Пульс покоя, сон и субъективные метрики'
+  },
+  light: {
+    fields: ['sleepHours', 'sleepQuality', 'muscleSoreness', 'energy', 'mood', 'stress'],
+    label: 'Легкий',
+    description: 'Только субъективные метрики и продолжительность сна'
+  }
+};
+
 /** Пульсовые зоны */
 export const ZONES = [
   { zone: "Z1", name: "Разминка", bpm: "Очень легко", pace: "Ходьба", color: "#4a7c59",

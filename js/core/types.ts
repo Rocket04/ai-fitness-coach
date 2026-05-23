@@ -9,6 +9,9 @@ export type SessionMode = 'full' | 'yellow' | 'minimum' | 'deload';
 export type BreathingStatus = 'good' | 'mild' | 'bad';
 export type ToastType = 'success' | 'error';
 
+/** Check-in tier based on available gadgets */
+export type CheckinTier = 'full' | 'medium' | 'light' | 'adaptive';
+
 export interface Checkin {
   date: string;
   sleepHours: number;
@@ -163,6 +166,7 @@ export interface SessionPlan {
 export interface Settings {
   startDate: string;
   trainDays: number[];
+  checkinTier?: CheckinTier;
 }
 
 export interface AppState {

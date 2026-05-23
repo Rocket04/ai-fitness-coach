@@ -2,7 +2,7 @@
 // Главная страница «Сегодня» — премиум-дашборд в стиле Whoop/Athlytic
 // 6 слоёв прогрессивного раскрытия
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next'; 
 import { Check, Sun, Moon, Flame, PersonStanding, Lightbulb } from 'lucide-react';
 import { useAppStore } from '../../stores/useAppStore.js';
@@ -11,6 +11,7 @@ import Collapsible from '../components/Collapsible.jsx';
 import ExerciseCard from '../components/ExerciseCard.jsx';
 import ExerciseConfigModal from '../components/ExerciseConfigModal.jsx';
 import HelpIcon from '../components/HelpIcon.jsx';
+import Modal from '../components/Modal.jsx';
 
 // i18n usage example (after installing dependencies):
 // const { t } = useTranslation();
@@ -246,26 +247,112 @@ function buildBalances(checkin, trendData7, t) {
     });
   }
 
-  return balances;
+return balances;
+}
+
+/* ---------- Recovery Check-in Panel Component ---------- */
+function RecoveryCheckinPanel({
+  hrv, setHrv, sleepHours, setSleepHours, restHR, setRestHR,
+  weight, setWeight, muscleSoreness, setMuscleSoreness, energy, setEnergy,
+  mood, setMood, sleepQuality, setSleepQuality, stress, setStress,
+  handleSaveCheckin, t
+}) {
+  const [isSaving, setIsSaving] = useState(false);
+
+  const handleSave = async () => {
+    setIsSaving(true);
+    try {
+      await handleSaveCheckin();
+    } catch (e) {
+      console.error('Save failed:', e);
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  return React.createElement('div', { className: 'recovery-checkin' },
+    React.createElement('div', { className: 'recovery-checkin__row' },
+      React.createElement('label', { className: 'recovery-checkin__label' },
+        t('checkin.hrv') || 'HRV'
+      ),
+      React.createElement('input', {
+        type: 'number',
+        className: 'recovery-checkin__input',
+        value: hrv || '',
+        placeholder: '—',
+        onChange: e => setHrv(Number(e.target.value)),
+        min: 10, max: 200
+      })
+    ),
+    React.createElement('div', { className: 'recovery-checkin__row' },
+      React.createElement('label', { className: 'recovery-checkin__label' },
+        t('checkin.sleep') || 'Sleep'
+      ),
+      React.createElement('input', {
+        type: 'number',
+        className: 'recovery-checkin__input',
+        value: sleepHours || '',
+        placeholder: '—',
+        onChange: e => setSleepHours(Number(e.target.value)),
+        min: 1, max: 16, step: 0.5
+      })
+    ),
+    React.createElement('div', { className: 'recovery-checkin__row' },
+      React.createElement('label', { className: 'recovery-checkin__label' },
+        t('checkin.rpe') || 'RPE'
+      ),
+      React.createElement('input', {
+        type: 'number',
+        className: 'recovery-checkin__input',
+        value: restHR || '',
+        placeholder: '—',
+        onChange: e => setRestHR(Number(e.target.value)),
+        min: 30, max: 120
+      })
+    ),
+    React.createElement('button', {
+      className: 'btn btn-accent w-full mt-md',
+      onClick: handleSave,
+      disabled: isSaving
+    }, isSaving ? t('common.saving') || 'Сохранение...' : t('checkin.save') || 'Сохранить')
+  );
 }
 
 /* ---------- Main Component: 6-Layer Premium Dashboard ---------- */
 export default function TodayPage() {
   const { t } = useTranslation();
-  const {
+const {
     sessionPlan, trainType, readiness, recoveryScore, rpe, sessionNote,
     testPullUps, testPushUps, testPlank, trainingDone, weekLabel, weekNumber, totalMultiplier,
     tomorrowPlan, tomorrowType, morningDone, eveningDone, apreReasons,
     durationMinutes, lastCheckin, streak, trendData7, rpeTrend7,
     setRpe, setSessionNote, setDurationMinutes, setTestPullUps, setTestPushUps, setTestPlank,
     handleToggleTraining, handleMarkMorning, handleMarkEvening,
-    coachAdvice, updateApreResult,
+    coachAdvice, updateApreResult, handleSaveCheckin,
+    hrv, sleepHours, setHrv, setSleepHours, weight, setWeight,
+    restHR, setRestHR, muscleSoreness, setMuscleSoreness, energy, setEnergy, mood, setMood,
+    sleepQuality, setSleepQuality, stress, setStress,
   } = useAppStore();
 
   // Exercise configuration state
   const { exercises: configs, updateExerciseById } = useFitnessData();
   const [configModalOpen, setConfigModalOpen] = useState(false);
   const [selectedExercise, setSelectedExercise] = useState(null);
+  
+  // Recovery check-in modal state
+  const [showRecoveryModal, setShowRecoveryModal] = useState(false);
+
+  // Escape key handler to close modal
+  const handleKeyDown = (e) => {
+    if (e.key === 'Escape' && showRecoveryModal) {
+      setShowRecoveryModal(false);
+    }
+  };
+  
+  useEffect(() => {
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [showRecoveryModal]);
 
   // Layer visibility states
   const [showSparklines, setShowSparklines] = useState(false);
@@ -343,9 +430,16 @@ export default function TodayPage() {
       'aria-atomic': 'true',
       'aria-label': `Recovery Score: ${recoveryScore || 0}%`
     },
-      React.createElement(HeroRing, {
+React.createElement(HeroRing, {
         score: recoveryScore || 0,
-        onClick: () => setShowSparklines(o => !o),
+        onClick: () => {
+          // First click opens modal, subsequent clicks toggle sparklines
+          if (!showRecoveryModal) {
+            setShowRecoveryModal(true);
+          } else {
+            setShowSparklines(o => !o);
+          }
+        },
         t,
       }),
       React.createElement('div', {
@@ -546,10 +640,24 @@ export default function TodayPage() {
     // ═══════════════════════════════════════════════════════════════════
     React.createElement(TomorrowMini, { tomorrowType, tomorrowPlan, t }),
 
-    // Date header at bottom
+// Date header at bottom
     React.createElement('div', { className: 'text-center mt-sm' },
       React.createElement('span', { className: 'today-header__date' }, todayStr),
       streak >= 2 && React.createElement('span', { className: 'streak-badge', style: { marginLeft: 'var(--spacing-sm)' } }, React.createElement(Flame, { size: 20 }), ` ${streak}`)
+    ),
+
+    // Recovery Check-in Modal
+    React.createElement(Modal, {
+      isOpen: showRecoveryModal,
+      onClose: () => setShowRecoveryModal(false),
+      title: t('checkin.daily')
+    },
+      React.createElement(RecoveryCheckinPanel, {
+        hrv, setHrv, sleepHours, setSleepHours, restHR, setRestHR,
+        weight, setWeight, muscleSoreness, setMuscleSoreness, energy, setEnergy,
+        mood, setMood, sleepQuality, setSleepQuality, stress, setStress,
+        handleSaveCheckin, t
+      })
     )
   );
 }

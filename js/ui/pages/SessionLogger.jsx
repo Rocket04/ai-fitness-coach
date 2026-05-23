@@ -23,7 +23,7 @@ function SessionRow({ session }) {
   const dateStr = session.date ? session.date.slice(5) : '??';
   const typeLabel = session.type === 'morning' ? React.createElement(Sun, { size: 20 }) :
     session.type === 'evening' ? React.createElement(Moon, { size: 20 }) :
-    session.type ? React.createElement(Play, { size: 20 }) + ` ${session.type}` : React.createElement(Play, { size: 20 });
+    session.type ? React.createElement(React.Fragment, null, React.createElement(Play, { size: 20 }), ' ', session.type) : React.createElement(Play, { size: 20 });
 
   return React.createElement(
     'div',

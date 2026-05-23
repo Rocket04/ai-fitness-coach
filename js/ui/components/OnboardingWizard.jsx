@@ -1,15 +1,17 @@
 // js/ui/components/OnboardingWizard.jsx
-// 3-step onboarding: Value → Goal+Days → Recovery Score
+// Enhanced onboarding: Value → Goal → Gadgets → Recovery Score
 // Focus: immediate action, minimal input, value-first
 
 import React, { useState } from 'react';
-import { Dumbbell, Zap, Flame, Check, Rocket, X } from 'lucide-react';
-import { DAYS, DAYS_TO_DOW } from '../../config/constants.js';
+import { Dumbbell, Zap, Flame, Check, Rocket, X, Smartphone, Watch, Heart, Wind, Activity } from 'lucide-react';
+import { DAYS, DAYS_TO_DOW, CHECKIN_TIERS } from '../../config/constants.js';
 
 const STEPS = {
   VALUE: 0,
   GOAL: 1,
-  RECOVERY: 2,
+  SPORTS: 2,
+  GADGETS: 3,
+  RECOVERY: 4,
 };
 
 /** GOAL OPTIONS with auto-selected APRE protocols */
@@ -40,6 +42,69 @@ const GOALS = [
   },
 ];
 
+/** Available gadgets the user can select */
+const GADGETS = [
+  { key: 'hrvMonitor', label: 'HRV-монитор (пульсометр)', icon: React.createElement(Heart, { size: 20 }) },
+  { key: 'smartwatch', label: 'Умные часы с трекингом сна', icon: React.createElement(Watch, { size: 20 }) },
+  { key: 'chestStrap', label: 'Нагрудный пульсометр', icon: React.createElement(Activity, { size: 20 }) },
+  { key: 'manual', label: 'Только ручной ввод', icon: React.createElement(Smartphone, { size: 20 }) },
+];
+
+/** Categorized sports for multi-select */
+const SPORT_CATEGORIES = {
+  Cardio: [
+    { name: 'Running', icon: '🏃‍♂️' },
+    { name: 'Walking', icon: '🚶‍♀️' },
+    { name: 'Cycling', icon: '🚴‍♂️' },
+    { name: 'Swimming', icon: '🏊‍♂️' },
+    { name: 'Rowing', icon: '🚣‍♀️' },
+    { name: 'Triathlon', icon: '🏊‍♂️🚴‍♂️🏃‍♂️' },
+    { name: 'Skiing', icon: '⛷️' }
+  ],
+  Strength: [
+    { name: 'Gym/Weights', icon: '🏋️‍♂️' },
+    { name: 'Calisthenics', icon: '🤸‍♂️' },
+    { name: 'CrossFit', icon: '🥊' },
+    { name: 'HIIT', icon: '🔥' },
+    { name: 'Pilates', icon: '🧘‍♀️' }
+  ],
+  Flexibility: [
+    { name: 'Yoga', icon: '🧘‍♂️' },
+    { name: 'Stretching', icon: '🤸‍♀️' },
+    { name: 'Meditation', icon: '🧘‍♀️' }
+  ],
+  Team: [
+    { name: 'Football', icon: '⚽' },
+    { name: 'Basketball', icon: '🏀' },
+    { name: 'Volleyball', icon: '🏐' }
+  ],
+  Combat: [
+    { name: 'Boxing', icon: '🥊' },
+    { name: 'MMA', icon: '🥋' },
+    { name: 'Wrestling', icon: '🤼' },
+    { name: 'Martial Arts', icon: '🥋' }
+  ],
+  Adventure: [
+    { name: 'Hiking', icon: '🥾' },
+    { name: 'Climbing', icon: '🧗‍♂️' },
+    { name: 'Dance', icon: '💃' },
+    { name: 'Surfing', icon: '🏄‍♂️' }
+  ]
+};
+
+/**
+ * Given the selected gadgets, determine the recommended check-in tier.
+ * - HRV monitor → full
+ * - Smartwatch or chest strap → medium (if no HRV)
+ * - Manual only → light
+ */
+function deriveTierFromGadgets(gadgets) {
+  if (gadgets.includes('hrvMonitor')) return 'full';
+  if (gadgets.includes('smartwatch') || gadgets.includes('chestStrap')) return 'medium';
+  if (gadgets.includes('manual') || gadgets.length === 0) return 'light';
+  return 'medium';
+}
+
 function StepIndicator({ current, total }) {
   return React.createElement('div', { className: 'onboarding-steps' },
     Array.from({ length: total }, (_, i) =>
@@ -53,7 +118,7 @@ function StepIndicator({ current, total }) {
 
 /** STEP 1: Value & Immediate Action */
 function ValueStep({ onNext }) {
-  return React.createElement('div', { className: 'onboarding-content onboarding-content--value' },
+  return React.createElement('div', { className: 'onboarding-content onboarding-content--value', 'data-step': 'value' },
     React.createElement('h1', { className: 'onboarding-headline' },
       'Твой умный тренер готов к работе'
     ),
@@ -64,6 +129,7 @@ function ValueStep({ onNext }) {
       React.createElement('button', {
         className: 'btn btn-accent onboarding-btn--primary',
         onClick: onNext,
+        'data-testid': 'value-next',
       }, 'Начать первую тренировку')
     )
   );
@@ -73,7 +139,7 @@ function ValueStep({ onNext }) {
 function GoalStep({ selectedGoal, onSelectGoal, selectedDays, onToggleDay, onNext, onBack }) {
   const canProceed = selectedGoal && selectedDays.length > 0;
 
-  return React.createElement('div', { className: 'onboarding-content onboarding-content--goal' },
+  return React.createElement('div', { className: 'onboarding-content onboarding-content--goal', 'data-step': 'goal' },
     React.createElement('h2', { className: 'onboarding-title' }, 'Выбери свою цель'),
 
     // Goal Cards
@@ -120,6 +186,134 @@ function GoalStep({ selectedGoal, onSelectGoal, selectedDays, onToggleDay, onNex
       React.createElement('button', {
         className: 'btn btn-outline',
         onClick: onBack,
+        'data-testid': 'goal-back',
+      }, '←'),
+      React.createElement('button', {
+        className: 'btn btn-accent',
+        onClick: onNext,
+        disabled: !canProceed,
+        'data-testid': 'goal-next',
+      }, 'Далее →')
+    )
+  );
+}
+
+/** STEP 3: Sport Selection with Categorized Multi-Select */
+function SportSelectionStep({ selectedSports, onToggleSport, onNext, onBack }) {
+  const canProceed = selectedSports.length > 0;
+
+  return React.createElement('div', { className: 'onboarding-content onboarding-content--sports', 'data-step': 'sports' },
+    React.createElement('h2', { className: 'onboarding-title' }, 'Твои виды спорта'),
+
+    React.createElement('p', { className: 'onboarding-section-label' },
+      'Выбери все виды спорта, в которых ты тренируешься'
+    ),
+
+    React.createElement('div', { className: 'onboarding-sport-categories' },
+      Object.entries(SPORT_CATEGORIES).map(([cat, sports]) =>
+        React.createElement('div', { key: cat, className: 'onboarding-sport-category' },
+          React.createElement('h4', { className: 'onboarding-sport-category-title' }, cat),
+          React.createElement('div', { className: 'onboarding-sport-options' },
+            sports.map((sport) => {
+              const isSelected = selectedSports.includes(sport.name);
+              return React.createElement('label', {
+                key: sport.name,
+                className: `onboarding-sport-option${isSelected ? ' onboarding-sport-option--selected' : ''}`
+              },
+                React.createElement('input', {
+                  type: 'checkbox',
+                  name: sport.name,
+                  checked: isSelected,
+                  onChange: () => onToggleSport(sport.name)
+                }),
+                React.createElement('span', { className: 'onboarding-sport-icon' }, sport.icon),
+                React.createElement('span', { className: 'onboarding-sport-name' }, sport.name)
+              );
+            })
+          )
+        )
+      )
+    ),
+
+    React.createElement('div', { className: 'onboarding-actions' },
+      React.createElement('button', {
+        className: 'btn btn-outline',
+        onClick: onBack,
+        'data-testid': 'sports-back',
+      }, '←'),
+      React.createElement('button', {
+        className: 'btn btn-accent',
+        onClick: onNext,
+        disabled: !canProceed,
+        'data-testid': 'sports-next',
+      }, 'Далее →')
+    )
+  );
+}
+
+/** STEP 4: Gadget Selection (NEW) — determines check-in tier */
+function GadgetStep({ selectedGadgets, onToggleGadget, checkinTier, onSetTier, onNext, onBack }) {
+  const canProceed = selectedGadgets.length > 0;
+
+  return React.createElement('div', { className: 'onboarding-content onboarding-content--gadgets', 'data-step': 'gadgets' },
+    React.createElement('h2', { className: 'onboarding-title' }, 'Твои устройства'),
+
+    React.createElement('p', { className: 'onboarding-section-label' },
+      'Что из этого у тебя есть? Это поможет настроить чек-ин под тебя.'
+    ),
+
+    // Gadget chips
+    React.createElement('div', { className: 'onboarding-gadget-chips' },
+      GADGETS.map(gadget => {
+        const isSelected = selectedGadgets.includes(gadget.key);
+        const isManual = gadget.key === 'manual';
+        return React.createElement('button', {
+          key: gadget.key,
+          className: `onboarding-gadget-chip${isSelected ? ' onboarding-gadget-chip--selected' : ''}`,
+          onClick: () => {
+            // If selecting 'manual', deselect all others (mutually exclusive)
+            if (gadget.key === 'manual') {
+              onToggleGadget('manual', true);
+            } else {
+              // If manual was selected, deselect it first
+              if (selectedGadgets.includes('manual')) {
+                onToggleGadget('manual', false);
+              }
+              onToggleGadget(gadget.key);
+            }
+          },
+          style: isManual ? { opacity: isSelected ? 1 : 0.7, borderStyle: isSelected ? 'solid' : 'dashed' } : undefined,
+        },
+          React.createElement('span', { className: 'onboarding-gadget-icon' }, gadget.icon),
+          React.createElement('span', { className: 'onboarding-gadget-label' }, gadget.label),
+          isSelected && React.createElement('span', { className: 'onboarding-gadget-check' }, React.createElement(Check, { size: 16 }))
+        );
+      })
+    ),
+
+    // Tier recommendation
+    React.createElement('div', { className: 'onboarding-tier-recommendation' },
+      React.createElement('p', { className: 'onboarding-section-label' }, 'Рекомендуемый уровень чек-ина'),
+      React.createElement('div', { className: 'onboarding-tier-options' },
+        Object.entries(CHECKIN_TIERS).map(([tier, config]) => {
+          const isRecommended = tier === checkinTier;
+          return React.createElement('button', {
+            key: tier,
+            className: `onboarding-tier-chip${isRecommended ? ' onboarding-tier-chip--selected' : ''}`,
+            onClick: () => onSetTier(tier),
+          },
+            React.createElement('strong', null, config.label),
+            React.createElement('span', { className: 'onboarding-tier-desc' }, config.description)
+          );
+        })
+      )
+    ),
+
+    // Actions
+    React.createElement('div', { className: 'onboarding-actions' },
+      React.createElement('button', {
+        className: 'btn btn-outline',
+        onClick: onBack,
       }, '←'),
       React.createElement('button', {
         className: 'btn btn-accent',
@@ -130,39 +324,41 @@ function GoalStep({ selectedGoal, onSelectGoal, selectedDays, onToggleDay, onNex
   );
 }
 
-/** STEP 3: Recovery Score with Personal Ring */
-function RecoveryStep({ onFinish }) {
-  // Empty ring - 0% filled, waiting for data
+/** STEP 4: Recovery Score with Personal Ring */
+function RecoveryStep({ onFinish, checkinTier }) {
   const radius = 60;
   const circumference = 2 * Math.PI * radius;
   const color = 'var(--accent)';
+  const tierLabel = CHECKIN_TIERS[checkinTier]?.label || 'Средний';
 
-  return React.createElement('div', { className: 'onboarding-content onboarding-content--recovery' },
+  return React.createElement('div', { className: 'onboarding-content onboarding-content--recovery', 'data-step': 'recovery' },
     React.createElement('h2', { className: 'onboarding-title' }, 'Recovery Score'),
+
+    // Tier summary
+    React.createElement('div', { className: 'onboarding-tier-summary', style: { textAlign: 'center', marginBottom: '1rem', padding: '0.5rem', background: 'var(--surface2)', borderRadius: '8px' } },
+      React.createElement('p', { style: { margin: 0, fontSize: 'var(--font-size-caption)' } },
+        React.createElement('strong', null, `${tierLabel} чек-ин`),
+        ' — данные вводятся в соответствии с твоими устройствами'
+      )
+    ),
 
     // Personal empty ring
     React.createElement('div', { className: 'onboarding-recovery-ring' },
       React.createElement('svg', { width: '140', height: '140', viewBox: '0 0 140 140' },
-        // Background ring
         React.createElement('circle', {
           cx: 70, cy: 70, r: radius,
           fill: 'none',
           stroke: 'var(--surface3)',
           strokeWidth: 6,
         }),
-        // Empty progress ring (0%)
         React.createElement('circle', {
           cx: 70, cy: 70, r: radius,
           fill: 'none',
           stroke: color,
           strokeWidth: 6,
           strokeDasharray: circumference,
-          strokeDashoffset: circumference, // Fully empty
-          strokeLinecap: 'round',
-          transform: `rotate(-90 70 70)`,
-          opacity: 0.3,
+          strokeDashoffset: circumference,
         }),
-        // Center text
         React.createElement('text', {
           x: 70, y: 65,
           textAnchor: 'middle',
@@ -181,14 +377,12 @@ function RecoveryStep({ onFinish }) {
       )
     ),
 
-    // Key message
     React.createElement('p', { className: 'onboarding-recovery-message' },
       'Мы будем анализировать твоё состояние и подсказывать, когда тренироваться, а когда восстанавливаться.',
       React.createElement('br'),
       React.createElement('strong', null, 'Вся магия будет здесь.')
     ),
 
-    // CTA
     React.createElement('button', {
       className: 'btn btn-accent onboarding-btn--primary',
       onClick: onFinish,
@@ -197,12 +391,15 @@ function RecoveryStep({ onFinish }) {
 }
 
 /**
- * @param {{ isOpen: boolean, onComplete: (data: { trainDays: number[], selectedGoal: string, apreProtocol: string }) => void, onClose?: () => void }} props
+ * @param {{ isOpen: boolean, onComplete: (data: { trainDays: number[], selectedGoal: string, apreProtocol: string, checkinTier: string, selectedGadgets: string[] }) => void, onClose?: () => void }} props
  */
 export default function OnboardingWizard({ isOpen, onComplete, onClose }) {
   const [step, setStep] = useState(STEPS.VALUE);
-  const [trainDays, setTrainDays] = useState([1, 3, 5]); // Default Mon/Wed/Fri
+  const [trainDays, setTrainDays] = useState([1, 3, 5]);
   const [selectedGoal, setSelectedGoal] = useState(null);
+  const [selectedSports, setSelectedSports] = useState([]);
+  const [selectedGadgets, setSelectedGadgets] = useState([]);
+  const [checkinTier, setCheckinTier] = useState('medium');
 
   if (!isOpen) return null;
 
@@ -212,7 +409,6 @@ export default function OnboardingWizard({ isOpen, onComplete, onClose }) {
       if (isSelected) {
         return prev.filter(d => d !== dow).sort((a, b) => a - b);
       }
-      // Max 3 days
       if (prev.length >= 3) return prev;
       return [...prev, dow].sort((a, b) => a - b);
     });
@@ -222,16 +418,48 @@ export default function OnboardingWizard({ isOpen, onComplete, onClose }) {
     setSelectedGoal(goalKey);
   };
 
+  const handleToggleGadget = (gadgetKey, exclusive = false) => {
+    setSelectedGadgets(prev => {
+      let newGadgets;
+      if (exclusive) {
+        // If selecting manual, replace all other selections
+        newGadgets = [gadgetKey];
+      } else {
+        const isSelected = prev.includes(gadgetKey);
+        newGadgets = isSelected
+          ? prev.filter(g => g !== gadgetKey)
+          : [...prev, gadgetKey];
+      }
+      // Auto-derive tier from gadgets
+      const derivedTier = deriveTierFromGadgets(newGadgets);
+      setCheckinTier(derivedTier);
+      return newGadgets;
+    });
+  };
+
+  const handleSetTier = (tier) => {
+    setCheckinTier(tier);
+  };
+
+  const handleToggleSport = (sportName) => {
+    setSelectedSports(prev =>
+      prev.includes(sportName) ? prev.filter(s => s !== sportName) : [...prev, sportName]
+    );
+  };
+
   const handleFinish = () => {
     const goal = GOALS.find(g => g.key === selectedGoal);
     onComplete({
       trainDays,
       selectedGoal: selectedGoal || 'fitness',
       apreProtocol: goal?.apreProtocol || 'APRE_6',
+      checkinTier,
+      selectedGadgets,
+      selectedSports,
     });
   };
 
-  const totalSteps = 3;
+  const totalSteps = 5;
 
   return React.createElement('div', { className: 'onboarding-overlay', onClick: onClose },
     React.createElement('div', { className: 'onboarding-modal', onClick: e => e.stopPropagation() },
@@ -251,12 +479,29 @@ export default function OnboardingWizard({ isOpen, onComplete, onClose }) {
         onSelectGoal: handleSelectGoal,
         selectedDays: trainDays,
         onToggleDay: handleToggleDay,
-        onNext: () => setStep(STEPS.RECOVERY),
+        onNext: () => setStep(STEPS.SPORTS),
         onBack: () => setStep(STEPS.VALUE),
+      }),
+
+      step === STEPS.SPORTS && React.createElement(SportSelectionStep, {
+        selectedSports,
+        onToggleSport: handleToggleSport,
+        onNext: () => setStep(STEPS.GADGETS),
+        onBack: () => setStep(STEPS.GOAL),
+      }),
+
+      step === STEPS.GADGETS && React.createElement(GadgetStep, {
+        selectedGadgets,
+        onToggleGadget: handleToggleGadget,
+        checkinTier,
+        onSetTier: handleSetTier,
+        onNext: () => setStep(STEPS.RECOVERY),
+        onBack: () => setStep(STEPS.SPORTS),
       }),
 
       step === STEPS.RECOVERY && React.createElement(RecoveryStep, {
         onFinish: handleFinish,
+        checkinTier,
       })
     )
   );

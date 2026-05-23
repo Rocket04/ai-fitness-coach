@@ -6,8 +6,7 @@ button,
 .btn,
 .tab,
 .pill,
-.chip,
-.modal-close {
+.chip {
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -154,12 +153,6 @@ body {
   background-color: var(--surface2);
   border-radius: var(--radius-sm);
   min-width: 0; /* Prevent flex overflow on mobile */
-}
-.exercise-name {
-  font-weight: 600;
-  font-size: var(--font-size-h3);
-  overflow-wrap: break-word;
-  word-break: break-word; /* Better text wrapping on mobile */
 }
 .exercise-detail {
   font-size: var(--font-size-body);
@@ -3069,4 +3062,129 @@ input[type='range']::-moz-range-track {
 
 .tour-start-btn__icon {
   font-size: 1.2rem;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   GADGET SELECTION STEP (Onboarding Step 3)
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.onboarding-content--gadgets {
+  align-items: stretch;
+  text-align: left;
+}
+
+.onboarding-gadget-chips {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  margin-bottom: var(--spacing-lg);
+  width: 100%;
+}
+
+.onboarding-gadget-chip {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-sm) var(--spacing-md);
+  background: var(--surface2);
+  border: 2px solid transparent;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-align: left;
+  position: relative;
+  min-height: 48px;
+}
+
+.onboarding-gadget-chip:hover {
+  background: var(--surface3);
+  border-color: var(--border);
+}
+
+.onboarding-gadget-chip--selected {
+  background: rgba(74, 222, 128, 0.08);
+  border-color: var(--green);
+}
+
+.onboarding-gadget-icon {
+  font-size: 1.25rem;
+  width: 32px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.onboarding-gadget-label {
+  font-size: var(--font-size-body);
+  color: var(--text);
+  font-weight: 500;
+  flex: 1;
+}
+
+.onboarding-gadget-check {
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--green);
+  color: #000;
+  border-radius: 50%;
+  font-size: 11px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+/* Tier recommendation */
+.onboarding-tier-recommendation {
+  margin-bottom: var(--spacing-md);
+  width: 100%;
+}
+
+.onboarding-tier-options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.onboarding-tier-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: var(--spacing-sm) var(--spacing-md);
+  background: var(--surface2);
+  border: 2px solid transparent;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-align: left;
+}
+
+.onboarding-tier-chip:hover {
+  background: var(--surface3);
+}
+
+.onboarding-tier-chip--selected {
+  background: rgba(79, 124, 68, 0.12);
+  border-color: var(--accent);
+}
+
+.onboarding-tier-chip strong {
+  font-size: var(--font-size-body);
+  color: var(--text);
+}
+
+.onboarding-tier-desc {
+  font-size: var(--font-size-caption);
+  color: var(--text3);
+}
+
+/* Tier summary on Recovery step */
+.onboarding-tier-summary {
+  margin-bottom: 1rem;
+  padding: 0.5rem;
+  background: var(--surface2);
+  border-radius: 8px;
 }
