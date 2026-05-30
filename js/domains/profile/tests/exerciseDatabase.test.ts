@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { filterStretchingForRehab, filterExercisesForRehab } from '../exerciseDatabase.js';
-import type { Exercise } from '../../../core/types.js';
+import { exerciseLibrary, getRehabExercises, filterStretchingForRehab, filterExercisesForRehab } from '../exerciseDatabase.js';
+import type { Exercise } from '../../../shared/types.js';
 
 const makeEx = (n: string, id?: string): Exercise => {
   const ex: Exercise = { n, s: '2', r: '10 min' };
@@ -62,5 +62,51 @@ describe('filterExercisesForRehab', () => {
     expect(result.wasAdapted).toBe(false);
     expect(result.exercises).toHaveLength(1);
     expect(result.exercises[0].n).toBe('Nekotoe unikalnoe uprazhnenie');
+  });
+});
+
+describe('exerciseLibrary — postural and rehab entries', () => {
+  it('contains wall_angels entry with posture rehab tag', () => {
+    const ex = exerciseLibrary['wall_angels'];
+    expect(ex).toBeDefined();
+    expect(ex.rehabFor).toContain('posture');
+    expect(ex.targetMuscles).toContain('shoulders');
+  });
+
+  it('contains weighted_dead_bug entry with back rehab tag', () => {
+    const ex = exerciseLibrary['weighted_dead_bug'];
+    expect(ex).toBeDefined();
+    expect(ex.equipment).toContain('dumbbell');
+    expect(ex.rehabFor).toContain('back');
+  });
+
+  it('chin_tuck has posture rehab tag', () => {
+    const ex = exerciseLibrary['chin_tuck'];
+    expect(ex).toBeDefined();
+    expect(ex.rehabFor).toContain('posture');
+    expect(ex.rehabFor).toContain('neck');
+  });
+
+  it('getRehabExercises returns new exercises for posture', () => {
+    const results = getRehabExercises(['posture']);
+    expect(results.length).toBeGreaterThanOrEqual(2);
+    const ids = results.map(r => r.id);
+    expect(ids).toContain('wall_angels');
+    expect(ids).toContain('chin_tuck');
+  });
+
+  it('getRehabExercises returns shoulder rehab exercises', () => {
+    const results = getRehabExercises(['shoulder']);
+    const ids = results.map(r => r.id);
+    expect(ids).toContain('scapular_pull_up');
+    expect(ids).toContain('ring_row_neutral');
+    expect(ids).toContain('serratus_anterior_plank');
+  });
+
+  it('getRehabExercises returns hip rehab exercises', () => {
+    const results = getRehabExercises(['hips']);
+    const ids = results.map(r => r.id);
+    expect(ids).toContain('side_lying_hip_abduction');
+    expect(ids).toContain('it_band_stretch');
   });
 });

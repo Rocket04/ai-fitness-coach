@@ -1,4 +1,4 @@
-import type { Exercise } from '../../core/types.js';
+import type { Exercise } from '../../shared/types.js';
 
 export interface ExerciseInfo {
   id: string;
@@ -315,6 +315,19 @@ rehabFor: [],
     avoidIf: [],
     rehabFor: ['back'],
   },
+  'weighted_dead_bug': {
+    id: 'weighted_dead_bug',
+    name: 'Dead bug с отягощением (Weighted Dead Bug)',
+    targetMuscles: ['core', 'hip_flexors'],
+    equipment: ['dumbbell'],
+    avoidIf: ['back'],
+    rehabFor: ['back'],
+    techniqueNotes: 'Лежа на спине, руки вытянуты вверх. Медленно опускать разноименные руку и ногу, удерживая гантель в вытянутой руке. Поясница прижата к полу.',
+    defaultSets: '3',
+    defaultReps: '8-10',
+    perSide: true,
+    frequency: '3x/week',
+  },
   'bird_dog': {
     id: 'bird_dog',
     name: 'Bird dog',
@@ -401,8 +414,20 @@ rehabFor: [],
     targetMuscles: ['deep_neck_flexors', 'upper_traps'],
     equipment: [],
     avoidIf: [],
-    rehabFor: ['neck'],
+    rehabFor: ['neck', 'posture'],
     techniqueNotes: 'Стоя или сидя с ровной спиной. Вытянуть шею вверх, затем втянуть подбородок назад (не вниз), создавая "двойной подбородок". Удержать 3-5 секунд.',
+    defaultSets: '3',
+    defaultReps: '10',
+    frequency: 'daily',
+  },
+  'wall_angels': {
+    id: 'wall_angels',
+    name: 'Wall Angels (Ангелы у стены)',
+    targetMuscles: ['shoulders', 'upper_back', 'thoracic_spine'],
+    equipment: [],
+    avoidIf: ['shoulder', 'neck'],
+    rehabFor: ['shoulder', 'posture'],
+    techniqueNotes: 'Стоя спиной к стене, поясница, лопатки и затылок касаются стены. Руки согнуты в локтях под 90°, давят в стену. Медленно скользить руками вверх и вниз, не отрывая спины и рук от стены.',
     defaultSets: '3',
     defaultReps: '10',
     frequency: 'daily',
