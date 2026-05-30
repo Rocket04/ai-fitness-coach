@@ -7,7 +7,7 @@ Clean up untracked/stale files in the fitness-tracker codebase, then update proj
 
 ### Git & Security
 - Resolved `.gitignore` merge conflict, kept upstream exclusions for `.kilo/kilo.json` and `.windsurf/`
-- Amended training plans commit to remove exposed GitHub PAT (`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`) to pass GitHub push protection
+- Amended training plans commit to remove exposed GitHub PAT (`<REDACTED>`) to pass GitHub push protection
 - Pushed 5 completed commits to `origin/deepseek-hermes`
 
 ### File Cleanup

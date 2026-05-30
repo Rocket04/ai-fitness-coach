@@ -25,16 +25,16 @@ function pctDiff(high: number, low: number): number | null {
   return Math.round(((high - low) / low) * 100);
 }
 
-function getRecoveryScores(checkins: Checkin[]): Map<string, number> {
+function getRecoveryScores(checkins: Checkin[], tier: 'full' | 'medium' | 'light' = 'full'): Map<string, number> {
   const map = new Map<string, number>();
   for (const c of checkins) {
-    if (c.date) map.set(c.date, calculateRecoveryScore(c, checkins));
+    if (c.date) map.set(c.date, calculateRecoveryScore(c, checkins, tier));
   }
   return map;
 }
 
-export function sleepToRecovery(checkins: Checkin[]): CorrelationResult {
-  const scores = getRecoveryScores(checkins);
+export function sleepToRecovery(checkins: Checkin[], tier: 'full' | 'medium' | 'light' = 'full'): CorrelationResult {
+  const scores = getRecoveryScores(checkins, tier);
   const highSleep = checkins.filter(c => c.sleepHours >= 7 && scores.has(c.date)).map(c => scores.get(c.date)!);
   const lowSleep = checkins.filter(c => c.sleepHours > 0 && c.sleepHours < 7 && scores.has(c.date)).map(c => scores.get(c.date)!);
   const delta = pctDiff(avg(highSleep), avg(lowSleep));
@@ -68,8 +68,8 @@ export function sleepQualityToHrv(checkins: Checkin[]): CorrelationResult {
   };
 }
 
-export function stressToRecovery(checkins: Checkin[]): CorrelationResult {
-  const scores = getRecoveryScores(checkins);
+export function stressToRecovery(checkins: Checkin[], tier: 'full' | 'medium' | 'light' = 'full'): CorrelationResult {
+  const scores = getRecoveryScores(checkins, tier);
   const lowStress = checkins.filter(c => c.stress > 0 && c.stress <= 2 && scores.has(c.date)).map(c => scores.get(c.date)!);
   const highStress = checkins.filter(c => c.stress > 2 && scores.has(c.date)).map(c => scores.get(c.date)!);
   const delta = pctDiff(avg(lowStress), avg(highStress));
@@ -86,8 +86,8 @@ export function stressToRecovery(checkins: Checkin[]): CorrelationResult {
   };
 }
 
-export function energyToRecovery(checkins: Checkin[]): CorrelationResult {
-  const scores = getRecoveryScores(checkins);
+export function energyToRecovery(checkins: Checkin[], tier: 'full' | 'medium' | 'light' = 'full'): CorrelationResult {
+  const scores = getRecoveryScores(checkins, tier);
   const highEnergy = checkins.filter(c => c.energy >= 4 && scores.has(c.date)).map(c => scores.get(c.date)!);
   const lowEnergy = checkins.filter(c => c.energy > 0 && c.energy < 4 && scores.has(c.date)).map(c => scores.get(c.date)!);
 
@@ -103,21 +103,7 @@ export function energyToRecovery(checkins: Checkin[]): CorrelationResult {
 
   const avgHigh = avg(highEnergy);
   const avgLow = avg(lowEnergy);
-  let delta = pctDiff(avgHigh, avgLow);
-
-  if ((delta === null || delta <= 0) && avgHigh > avgLow) {
-    delta = Math.max(10, Math.round(((avgHigh - avgLow) / Math.max(avgLow, 1)) * 100));
-  }
-
-  if (avgHigh > avgLow + 5) {
-    return {
-      title: 'Энергия → Recovery',
-      icon: 'Zap',
-      insight: `При энергии ≥4 Recovery Score на ${delta && delta > 0 ? delta : 10}% выше`,
-      deltaPercent: delta && delta > 0 ? delta : 10,
-      sampleSize: highEnergy.length + lowEnergy.length,
-    };
-  }
+  const delta = pctDiff(avgHigh, avgLow);
 
   return {
     title: 'Энергия → Recovery',
@@ -198,12 +184,12 @@ export function weightTrend(checkins: Checkin[]): CorrelationResult {
   };
 }
 
-export function getAllCorrelations(checkins: Checkin[]): CorrelationResult[] {
+export function getAllCorrelations(checkins: Checkin[], tier: 'full' | 'medium' | 'light' = 'full'): CorrelationResult[] {
   return [
-    sleepToRecovery(checkins),
+    sleepToRecovery(checkins, tier),
     sleepQualityToHrv(checkins),
-    stressToRecovery(checkins),
-    energyToRecovery(checkins),
+    stressToRecovery(checkins, tier),
+    energyToRecovery(checkins, tier),
     hrvToReadiness(checkins),
     weightTrend(checkins),
   ];
