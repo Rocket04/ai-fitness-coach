@@ -368,7 +368,7 @@ export function annotateExercisesWithApre(exercises, previousApreResults = [], e
       ...ex,
       isApre,
       protocol,
-      isCalisthenics: true,
+      isCalisthenics: userConfig?.isCalisthenics ?? false,
       unit: 'kg',
       usesWeight,
       currentRM: usesWeight
