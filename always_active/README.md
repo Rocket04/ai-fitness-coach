@@ -38,6 +38,7 @@ always_active/
 │   └── reviewer.md             ← Review agent (read-only, 6-dimension checklist)
 ├── config/                      ← Tool and workflow configuration
 │   └── kilo_workflow.md        ← Model selection + session logging rules
+├── research_first.md            ← Mandatory web search protocol (invariant)
 └── memory_snapshots/            ← MCP memory dumps (populated at session boundaries)
 ```
 
@@ -67,7 +68,7 @@ always_active/
 
 ## Stats
 
-- **Total files**: 22 (excluding README)
+- **Total files**: 23 (excluding README)
 - **Core logic docs**: 5 (recovery, APRE, readiness, periodization, correlations)
 - **Database docs**: 2
 - **State docs**: 2
@@ -77,3 +78,4 @@ always_active/
 - **Agents**: 3
 - **Skills**: 3
 - **Config**: 1
+- **Enforcement**: 1 (research_first.md)
