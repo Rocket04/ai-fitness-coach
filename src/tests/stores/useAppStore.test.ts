@@ -2,6 +2,7 @@
 // TDD behavior tests: user actions through public store interface
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import type { Session, Checkin } from '../../shared/types.js';
 import { computeDerived } from '../../store/computeDerived.js';
 
 vi.mock('../../data/storage.js', () => ({
@@ -778,10 +779,10 @@ describe('onboarding — completeOnboarding', () => {
 });
 
 describe('onboarding — completeGuestModeOnboarding', () => {
-  const guestSessions = [
+  const guestSessions: Session[] = [
     { key: '2026-05-26_training', date: '2026-05-26', type: 'A', completed: true, readiness: 'green', rpe: 7, notes: '', updatedAt: Date.now() },
   ];
-  const guestCheckins = [
+  const guestCheckins: Checkin[] = [
     { date: '2026-05-26', sleepHours: 7, restHR: 65, hrv: 70, hipPain: 0, shoulderPain: 0, breathing: 'good', weight: 85, muscleSoreness: 2, energy: 4, mood: 5, sleepQuality: 4, stress: 2 },
   ];
   const guestSettings = { startDate: '2026-05-26', trainDays: [1, 3, 5] };
