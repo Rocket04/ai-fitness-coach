@@ -1,12 +1,22 @@
 import { test, expect, Page } from '@playwright/test';
 import { CheckinPage } from '../pages/CheckinPage';
 import { TodayPage } from '../pages/TodayPage';
-import { clearAllStorage, markOnboardingCompleted } from '../utils/clearStorage.js';
 
 async function setCheckinTier(page: Page, tier: 'full' | 'medium' | 'light') {
+  await page.waitForSelector('.bottom-nav', { timeout: 10000 });
   await page.evaluate(async (tierValue) => {
-    const { saveSetting } = await import('/src/data/storage.js');
-    await saveSetting('checkinTier', tierValue);
+    await new Promise<void>((resolve, reject) => {
+      const req = window.indexedDB.open('FitnessAppDB');
+      req.onsuccess = () => {
+        const db = req.result;
+        const tx = db.transaction('settings', 'readwrite');
+        const store = tx.objectStore('settings');
+        store.put({ key: 'checkinTier', value: JSON.stringify(tierValue) });
+        tx.oncomplete = () => { db.close(); resolve(); };
+        tx.onerror = () => { db.close(); reject(tx.error); };
+      };
+      req.onerror = () => reject(req.error);
+    });
   }, tier);
 }
 
@@ -14,15 +24,11 @@ async function setCheckinTier(page: Page, tier: 'full' | 'medium' | 'light') {
 
 test.describe('Checkin', () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto('/');
-    await clearAllStorage(page);
-    // Mark onboarding completed and set tier before reload
-    await page.evaluate(() => {
+    await page.addInitScript(() => {
       localStorage.setItem('fitness-tracker-onboarding-v1', JSON.stringify({ completed: true, completedAt: Date.now() }));
     });
-    // Reload so the app reinitializes with a fresh empty DB
-    await page.reload();
-    await page.waitForFunction(() => !!document.querySelector('.bottom-nav'));
+    await page.goto('/');
+    await page.waitForSelector('.bottom-nav', { timeout: 15000 });
   });
 
   test('Checkin — full tier submission → recovery score updates', async ({ page }) => {
@@ -31,7 +37,7 @@ test.describe('Checkin', () => {
     await test.step('Set full tier', async () => {
       await setCheckinTier(page, 'full');
       await page.reload();
-      await page.waitForFunction(() => !!document.querySelector('.bottom-nav'));
+      await page.waitForSelector('.bottom-nav', { timeout: 10000 });
     });
 
     await test.step('Navigate to Log page', async () => {
@@ -58,7 +64,7 @@ test.describe('Checkin', () => {
     await test.step('Set medium tier', async () => {
       await setCheckinTier(page, 'medium');
       await page.reload();
-      await page.waitForFunction(() => !!document.querySelector('.bottom-nav'));
+      await page.waitForSelector('.bottom-nav', { timeout: 10000 });
     });
 
     await test.step('Navigate to Log page', async () => {
@@ -85,7 +91,7 @@ test.describe('Checkin', () => {
     await test.step('Set light tier', async () => {
       await setCheckinTier(page, 'light');
       await page.reload();
-      await page.waitForFunction(() => !!document.querySelector('.bottom-nav'));
+      await page.waitForSelector('.bottom-nav', { timeout: 10000 });
     });
 
     await test.step('Navigate to Log page', async () => {
@@ -109,9 +115,7 @@ test.describe('Checkin', () => {
   test('Checkin — empty submission → validation error', async ({ page }) => {
     const checkin = new CheckinPage(page);
 
-    await test.step('Load app and navigate to Log page', async () => {
-      await page.goto('/');
-      await page.waitForFunction(() => !!document.querySelector('.bottom-nav'));
+    await test.step('Navigate to Log page', async () => {
       await checkin.goto();
       await checkin.form.waitFor({ state: 'visible', timeout: 5000 });
     });
@@ -130,16 +134,26 @@ test.describe('Checkin', () => {
     const checkin = new CheckinPage(page);
 
     await test.step('Seed 3 days of check-in history and set tier', async () => {
+      await page.waitForSelector('.bottom-nav', { timeout: 10000 });
       await page.evaluate(async () => {
-        const { saveCheckin, saveSetting } = await import('/src/data/storage.js');
-        await saveSetting('checkinTier', 'full');
         const today = new Date();
+        const db = await new Promise<IDBDatabase>((resolve, reject) => {
+          const req = window.indexedDB.open('FitnessAppDB');
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+
+        const tierTx = db.transaction('settings', 'readwrite');
+        tierTx.objectStore('settings').put({ key: 'checkinTier', value: JSON.stringify('full') });
+        await new Promise<void>(r => { tierTx.oncomplete = () => r(); });
+
+        const checkinTx = db.transaction('checkins', 'readwrite');
+        const store = checkinTx.objectStore('checkins');
         for (let i = 2; i >= 0; i--) {
           const d = new Date(today);
           d.setDate(d.getDate() - i);
-          const dateStr = d.toISOString().slice(0, 10);
-          await saveCheckin({
-            date: dateStr,
+          store.put({
+            date: d.toISOString().slice(0, 10),
             weight: 75 + i * 0.5,
             restHR: 60 + i,
             hrv: 55 + i * 2,
@@ -151,15 +165,17 @@ test.describe('Checkin', () => {
             stress: 2,
             hipPain: 1,
             shoulderPain: 1,
-            breathing: 'good',
+            breathing: 'good' as const,
             notes: `Seed day ${i}`,
-            readiness: 'green',
+            readiness: 'green' as const,
             ts: Date.now() - i * 86400000,
           });
         }
+        await new Promise<void>(r => { checkinTx.oncomplete = () => r(); });
+        db.close();
       });
       await page.reload();
-      await page.waitForFunction(() => !!document.querySelector('.bottom-nav'));
+      await page.waitForSelector('.bottom-nav', { timeout: 10000 });
     });
 
     await test.step('Navigate to Log page and open form', async () => {

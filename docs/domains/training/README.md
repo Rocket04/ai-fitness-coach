@@ -19,9 +19,9 @@ Core training logic: planning, APRE autoregulation, session load, and sport plan
 ## Key Functions
 
 - `getAdaptedSessionForDate()` — main planning entry point
-- `buildSessionFromParams()` — session builder with profile/equipment/rehab filters
-- `combineSportPlans()` — multi-sport conflict resolution
-- `applyApre()` / `applyMultiplier()` — load adjustment chain
+- `applyReadinessToSession()` — session builder with profile/equipment/rehab filters
+- `buildWeeklyPlan()` — multi-sport weekly plan construction from active modules
+- `applyApre()` / `applyMultiplierToExercises()` — load adjustment chain
 
 ## Coverage
 

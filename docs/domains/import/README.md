@@ -12,9 +12,9 @@ CSV biometrics import, Zod validation schemas, and data merging.
 
 ## Key Functions
 
-- `parseCsvColumns()` — flexible CSV parsing
-- `validateCheckinImport()` / `validateSessionImport()` — Zod schema validation
-- `mergeBiometricsIntoCheckins()` — data merge with conflict resolution
+- `parseHealthSyncCSV()` — flexible CSV parsing
+- `validateImportData()` — Zod schema validation (auto-detects Dexie v2 or legacy format)
+- `mergeImportedBiometrics()` — data merge with conflict resolution
 
 ## Coverage
 

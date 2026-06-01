@@ -85,7 +85,7 @@ test.describe('Profile', () => {
     });
   });
 
-  test('Profile — achievements → display unlocked badges', async ({ page }) => {
+  test('Profile — achievements → opens AchievementsPage and shows badges', async ({ page }) => {
     await test.step('Seed achievement-unlocking data', async () => {
       await page.goto('/');
       await clearAllStorage(page);
@@ -93,7 +93,6 @@ test.describe('Profile', () => {
         const { getActiveDatabase } = await import('/src/data/storage.js');
         const db = getActiveDatabase();
         const today = new Date().toISOString().slice(0, 10);
-        // Seed a few check-ins to trigger "first-checkin" style achievements
         await db.checkins.put({
           date: today,
           weight: 70,
@@ -106,9 +105,9 @@ test.describe('Profile', () => {
           updatedAt: Date.now(),
         });
         await db.sessions.put({
-          key: `${today}_evening`,
+          key: `${today}_A`,
           date: today,
-          type: 'evening',
+          type: 'A',
           completed: true,
           readiness: 'green',
           rpe: 6,
@@ -118,31 +117,32 @@ test.describe('Profile', () => {
       });
     });
 
-    await test.step('Visit profile', async () => {
+    await test.step('Navigate to profile', async () => {
       await page.goto('/');
       await page.waitForFunction(() => !!document.querySelector('.bottom-nav'));
       await completeOnboardingIfShown(page);
       await visitProfile(page);
     });
 
-    await test.step('Expand achievements section', async () => {
-      const achHeader = page.locator('.profile-section__header').filter({ hasText: /Достижения/ });
-      if (await achHeader.isVisible().catch(() => false)) {
-        await achHeader.click();
-      }
+    await test.step('Click achievements row and verify AchievementsPage', async () => {
+      const achRow = page.locator('[data-testid="profile-achievements"]');
+      await expect(achRow).toBeVisible({ timeout: 5000 });
+      await achRow.click();
+      await page.waitForTimeout(500);
+
+      // Verify AchievementsPage rendered: title, back button, category tabs
+      await expect(page.locator('[data-testid="achievements-back"]').first()).toBeVisible({ timeout: 5000 });
+      // At least one achievement card should be visible (checkin_first unlocked)
+      const cards = page.locator('.achievement-card, [data-testid="achievement-card"]');
+      const cardCount = await cards.count();
+      expect(cardCount).toBeGreaterThan(0);
     });
 
-    await test.step('Verify unlocked badges are visible', async () => {
-      const achievementsArea = page.locator('.profile-section__body').filter({ has: page.locator('text=🏅') });
-      // Wait for loading state to clear
-      await page.waitForTimeout(600);
-      // If there are unlocked achievements, the 🏅 emoji span appears
-      const badgeCount = await page.locator('span[title]').count();
-      if (badgeCount === 0) {
-        // Achievement detection is async; if no badges yet, the section shows fallback text
-        const body = page.locator('body');
-        await expect(body).toContainText(/разблокировано|Выполняйте чек-ины/);
-      }
+    await test.step('Click back button and verify return to ProfilePage', async () => {
+      const backBtn = page.locator('[data-testid="achievements-back"]').first();
+      await backBtn.click();
+      await page.waitForTimeout(500);
+      await expect(page.locator('.profile-page')).toBeVisible({ timeout: 5000 });
     });
   });
 

@@ -1,5 +1,7 @@
 # APRE Weight-Based Progression for Calisthenics
 
+Status: done
+
 ## Problem
 
 The current calisthenics APRE configuration uses 1-5 difficulty levels (Easy/Medium/Advanced/Hard/Elite). The user wants to use real weights (backpack, weight belt, dumbbells) and measure progression in kilograms. The current onboarding and config UI needs to be replaced.

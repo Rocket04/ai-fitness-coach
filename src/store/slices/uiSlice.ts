@@ -5,6 +5,7 @@ export interface UiSlice {
   showReadiness: boolean;
   showSettings: boolean;
   showResetConfirm: boolean;
+  showAchievements: boolean;
   editStartDate: string;
   editTrainDays: number[];
   manualOverride: ManualStatus;
@@ -14,6 +15,7 @@ export interface UiSlice {
   setShowReadiness: (v: boolean) => void;
   setShowSettings: (v: boolean) => void;
   setShowResetConfirm: (v: boolean) => void;
+  setShowAchievements: (v: boolean) => void;
   setEditStartDate: (v: string) => void;
   setEditTrainDays: (v: number[]) => void;
 }
@@ -24,6 +26,7 @@ export function createUiSlice(set: (partial: Record<string, unknown>) => void, _
     showReadiness: false,
     showSettings: false,
     showResetConfirm: false,
+    showAchievements: false,
     editStartDate: '',
     editTrainDays: [1, 2, 3, 4, 5, 6],
     manualOverride: 'unknown' as ManualStatus,
@@ -37,6 +40,7 @@ export function createUiSlice(set: (partial: Record<string, unknown>) => void, _
     setShowReadiness: (v: boolean) => set({ showReadiness: v }),
     setShowSettings: (v: boolean) => set({ showSettings: v }),
     setShowResetConfirm: (v: boolean) => set({ showResetConfirm: v }),
+    setShowAchievements: (v: boolean) => set({ showAchievements: v }),
     setEditStartDate: (v: string) => set({ editStartDate: v }),
     setEditTrainDays: (v: number[]) => set({ editTrainDays: v }),
   };

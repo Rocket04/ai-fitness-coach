@@ -9,6 +9,7 @@
 ---
 
 ## Subtask 1 — Exercise Completion Tracking
+- **Status:** [x] done (via Phase 1 swarm)
 - **Scope:** `js/ui/components/ExerciseCard.jsx`, `js/core/types.ts`, `js/stores/useAppStore.ts`
 - **Acceptance:** 
   1. `ExerciseResult` type added to `types.ts`: `{ exerciseName: string, plannedSets: number, completedSets: number, repsPerSet: number[], completed: boolean }`
@@ -20,6 +21,7 @@
 - **Status:** [ ] pending
 
 ## Subtask 2 — Weekly Plan Adaptation
+- **Status:** [x] done (via Phase 1 swarm)
 - **Scope:** `js/core/analytics.ts`, `js/core/planning.ts`
 - **Acceptance:**
   1. `calculateWeeklyCompletionRate(sessions: Session[], plannedWorkouts: PlannedWorkout[], weekStart: Date): number` returns 0-1 based on `exerciseResults` vs planned sets
@@ -33,6 +35,7 @@
 - **Status:** [ ] pending
 
 ## Subtask 3 — Rehab-aware Stretching
+- **Status:** [x] done (confirmed already implemented on 2026-06-01 — `filterStretchingForRehab` exists in exerciseDatabase.ts, wired in planning.ts, tested)
 - **Scope:** `js/plans/stretching.ts`, `js/core/exerciseDatabase.ts`, `js/stores/useAppStore.ts`
 - **Acceptance:**
   1. `exerciseDatabase.ts` adds `rehabFor: string[]` and `avoidIf: string[]` tags to stretching exercises
@@ -47,6 +50,7 @@
 - **Status:** [ ] pending
 
 ## Subtask 4 — Stretching Translations
+- **Status:** [ ] deferred — names are already proper Russian, i18n integration logged as future task
 - **Scope:** `js/plans/stretching.ts`, `js/i18n/locales/ru.json`, `js/i18n/locales/en.json`
 - **Acceptance:**
   1. All transliterated names replaced with proper Russian/English:

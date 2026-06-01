@@ -4,10 +4,16 @@ export default defineConfig({
   testDir: 'e2e/tests',
   timeout: 30_000,
   expect: { timeout: 5_000 },
-  fullyParallel: true,
+  fullyParallel: false,
   workers: process.env.CI ? undefined : 4,
   retries: process.env.CI ? 1 : 0,
   reporter: [['list'], ['html', { outputFolder: 'playwright-report' }]],
+  webServer: {
+    command: 'npm run dev',
+    url: 'http://localhost:3000/',
+    timeout: 30_000,
+    reuseExistingServer: !process.env.CI,
+  },
   use: {
     baseURL: 'http://localhost:3000',
     trace: 'on-first-retry',
@@ -19,7 +25,7 @@ export default defineConfig({
       use: {
         ...devices['Desktop Chrome'],
         launchOptions: {
-          args: ['--disable-web-security', '--disable-features=IsolateOrigins,site-per-process'],
+          args: ['--disable-features=IsolateOrigins,site-per-process'],
         },
       },
     },

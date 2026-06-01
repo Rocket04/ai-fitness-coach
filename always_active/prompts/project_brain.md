@@ -64,7 +64,7 @@ Don't call placeholders "integrations". Don't call rule-based advice "AI".
 - Model selection: SWE 1.6 for quick fixes, Kimi K2 for code writing, Claude/ChatGPT for architecture
 - Session logging: `docs/sessions/YYYY-MM-DD-title.md`
 - Plan files: `plans/` — one file per task >20 LOC
-- Knowledge vault: `vault/` — survives session compactions
+- Knowledge base: `always_active/` — survives session compactions (vault/ has been removed; always_active/ is the single source of truth)
 
 ## Security (active credentials — do NOT log)
 - GitHub PATs in `.kilo/kilo.json` and `.windsurf/mcp_config.json`
@@ -95,4 +95,4 @@ Don't call placeholders "integrations". Don't call rule-based advice "AI".
 | E2E tests | `e2e/tests/` |
 | Plans | `plans/` |
 | Docs | `docs/` |
-| Vault | `vault/` |
+| Knowledge base | `always_active/` |

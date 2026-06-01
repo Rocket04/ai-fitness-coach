@@ -137,6 +137,27 @@
     }
   },
 
+  "apreToast": {
+    "maintained": "Уровень поддерживается",
+    "maintainedSub": "Ты справился с запланированным весом",
+    "progress": "Прогресс",
+    "progressSub": "Ты выполнил больше повторений, чем в прошлый раз",
+    "regression": "Снижение нагрузки"
+  },
+
+  "quickCheckin": {
+    "sleep": "Сон",
+    "rhr": "ЧСС покоя",
+    "energy": "Энергия",
+    "addDetails": "Детали",
+    "submit": "Оценить готовность →"
+  },
+
+  "why": {
+    "subtitle": "Детальный разбор метрик восстановления",
+    "noData": "Недостаточно данных для анализа"
+  },
+
   "explanation": {
     "noCheckin": "Нет данных чек-ина — объяснения недоступны",
     "recoveryScore": "Recovery Score {{score}} — {{status}}",
@@ -273,6 +294,8 @@
 
   "profile": {
     "title": "Профиль",
+    "achievements": "Достижения",
+    "loading": "Загрузка...",
     "stats": {
       "title": "📊 Ваши показатели",
       "hrv": "HRV",
@@ -410,6 +433,37 @@
       "close": "Скрыть dev tools"
     },
     "recommendations": "Рекомендации по набору массы"
+  },
+
+  "achievements": {
+    "title": "Достижения",
+    "back": "Назад",
+    "unlocked": "открыто",
+    "all": "Все",
+    "loading": "Загрузка...",
+    "earnedAt": "Получено:",
+    "locked": "Не получено",
+    "tier": {
+      "bronze": "Бронзовые",
+      "silver": "Серебряные",
+      "gold": "Золотые"
+    },
+    "category": {
+      "checkin": "Чекины",
+      "workout": "Тренировки",
+      "streak": "Серии",
+      "recovery": "Восстановление",
+      "test": "Тесты",
+      "consistency": "Постоянство"
+    },
+    "empty": "Нет достижений"
+  },
+
+  "achievement": {
+    "workout_perfect_day": {
+      "name": "Идеальный день",
+      "desc": "Выполнил все упражнения тренировки на 100%"
+    }
   },
 
   "onboarding": {

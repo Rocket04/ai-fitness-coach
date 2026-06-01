@@ -11,9 +11,10 @@ User profile management: exercise database and rehabilitation protocols.
 
 ## Key Functions
 
-- `getExercisesForSport()` — filtered exercise list
-- `getRehabSessionByIssues()` — rehab plan generation
-- `filterExercisesByProfile()` — equipment/contraindication filtering
+- `getSafeExercises()` — filtered exercise list (avoids rehab-contraindicated exercises)
+- `getRehabExercises()` — rehab-specific exercise list
+- `filterExercisesForRehab()` — equipment/contraindication filtering
+- `buildRehabSession()` / `getRehabDailySession()` — rehab plan generation
 
 ## Coverage
 

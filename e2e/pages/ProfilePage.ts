@@ -41,6 +41,12 @@ export class ProfilePage {
   /** Settings modal. NOTE: add data-testid="settings-modal" */
   readonly settingsModal: Locator;
 
+  /** Achievements row button (navigates to AchievementsPage). */
+  readonly achievementsRow: Locator;
+
+  /** Methodology row button (navigates to MethodologyPage). */
+  readonly methodologyRow: Locator;
+
   /** Bottom nav "Профиль" item. */
   readonly navProfile: Locator;
 
@@ -57,6 +63,8 @@ export class ProfilePage {
     this.langRuBtn = page.locator('button:has-text("Русский"), [data-testid="lang-ru-btn"]');
     this.langEnBtn = page.locator('button:has-text("English"), [data-testid="lang-en-btn"]');
     this.settingsModal = page.locator('.modal:has-text("Настройки"), [data-testid="settings-modal"]');
+    this.achievementsRow = page.getByTestId('profile-achievements');
+    this.methodologyRow = page.getByTestId('profile-methodology');
     this.navProfile = page.locator('.bottom-nav__item:has-text("Профиль"), [data-testid="nav-profile"]');
   }
 

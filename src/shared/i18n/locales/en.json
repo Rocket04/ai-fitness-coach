@@ -144,6 +144,11 @@
     "submit": "Estimate readiness →"
   },
 
+  "why": {
+    "subtitle": "Detailed recovery metrics breakdown",
+    "noData": "Not enough data to analyze"
+  },
+
   "explanation": {
     "noCheckin": "No check-in data — explanations unavailable",
     "recoveryScore": "Recovery Score {{score}} — {{status}}",
@@ -289,6 +294,8 @@
 
   "profile": {
     "title": "Profile",
+    "achievements": "Achievements",
+    "loading": "Loading...",
     "stats": {
       "title": "📊 Your Metrics",
       "hrv": "HRV",
@@ -426,6 +433,37 @@
       "close": "Hide dev tools"
     },
     "recommendations": "Recommendations for muscle gain"
+  },
+
+  "achievements": {
+    "title": "Achievements",
+    "back": "Back",
+    "unlocked": "unlocked",
+    "all": "All",
+    "loading": "Loading...",
+    "earnedAt": "Earned:",
+    "locked": "Locked",
+    "tier": {
+      "bronze": "Bronze",
+      "silver": "Silver",
+      "gold": "Gold"
+    },
+    "category": {
+      "checkin": "Check-ins",
+      "workout": "Workouts",
+      "streak": "Streaks",
+      "recovery": "Recovery",
+      "test": "Tests",
+      "consistency": "Consistency"
+    },
+    "empty": "No achievements yet"
+  },
+
+  "achievement": {
+    "workout_perfect_day": {
+      "name": "Perfect Day",
+      "desc": "Completed 100% of all planned exercises in a session"
+    }
   },
 
   "onboarding": {

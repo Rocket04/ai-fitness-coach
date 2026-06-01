@@ -7,7 +7,6 @@ import {
   Dumbbell, AlertTriangle, HelpCircle, RefreshCw, ChevronDown
 } from 'lucide-react';
 import { useAppStore } from '../../store/index.js';
-import { useTourStore } from '../../domains/onboarding/useTourStore.js';
 import { changeLanguage, getCurrentLanguage } from '../../shared/i18n/index.js';
 import { DAYS, DAYS_TO_DOW } from '../../shared/config/constants.js';
 import Modal from '../components/Modal.jsx';
@@ -201,6 +200,28 @@ export default function ProfilePage() {
           </div>
         </div>
       </div>
+
+      {/* ── Achievements Link ── */}
+      <button
+        className="profile-row profile-row--prominent"
+        onClick={() => s.setShowAchievements(true)}
+        data-testid="profile-achievements"
+      >
+        <span className="profile-row__icon"><Trophy size={20} /></span>
+        <span className="profile-row__label">{t('profile.achievements')}</span>
+        <ChevronRight size={16} className="profile-row__chevron" />
+      </button>
+
+      {/* ── Methodology Link ── */}
+      <button
+        className="profile-row"
+        onClick={() => setActiveTab(4)}
+        data-testid="profile-methodology"
+      >
+        <span className="profile-row__icon"><Info size={20} /></span>
+        <span className="profile-row__label">{t('profile.methodology.open')}</span>
+        <ChevronRight size={16} className="profile-row__chevron" />
+      </button>
 
       {/* ── Group 1: TRAINING ── */}
       <SectionGroup icon={<Dumbbell size={18} />} title={t('profile.group.training')}>

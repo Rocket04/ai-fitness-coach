@@ -145,6 +145,20 @@ const ACHIEVEMENTS = [
     }),
   },
 
+  // Bronze: Perfect day (all exercises 100%)
+  {
+    key: 'workout_perfect_day',
+    name: 'Идеальный день',
+    tier: ACHIEVEMENT_TIERS.BRONZE,
+    category: ACHIEVEMENT_CATEGORIES.WORKOUT,
+    icon: '💯',
+    description: 'Выполнил все упражнения тренировки на 100%',
+    test: sessions => sessions.some(s =>
+      s.exerciseResults?.length > 0 &&
+      s.exerciseResults.every(er => er.completedSets >= er.plannedSets)
+    ),
+  },
+
   // ============================================
   // STREAK ACHIEVEMENTS
   // ============================================
@@ -167,7 +181,7 @@ const ACHIEVEMENTS = [
     name: 'Weekly Warrior',
     tier: ACHIEVEMENT_TIERS.SILVER,
     category: ACHIEVEMENT_CATEGORIES.STREAK,
-    icon: '🔥🔥',
+    icon: '⚡',
     description: 'Maintain a 7-day check-in streak',
     test: (_, __, streak) => streak >= 7,
     progress: (_, __, streak) => ({ current: streak, target: 7 }),
@@ -179,7 +193,7 @@ const ACHIEVEMENTS = [
     name: 'Month of Mastery',
     tier: ACHIEVEMENT_TIERS.GOLD,
     category: ACHIEVEMENT_CATEGORIES.STREAK,
-    icon: '🔥🔥🔥',
+    icon: '🌟',
     description: 'Maintain a 30-day check-in streak',
     test: (_, __, streak) => streak >= 30,
     progress: (_, __, streak) => ({ current: streak, target: 30 }),
@@ -207,7 +221,7 @@ const ACHIEVEMENTS = [
     name: 'Recovery Pro',
     tier: ACHIEVEMENT_TIERS.SILVER,
     category: ACHIEVEMENT_CATEGORIES.RECOVERY,
-    icon: '💚💚',
+    icon: '💙',
     description: 'Achieve 15 green readiness days',
     test: checkins => checkins.filter(c => c.readiness === 'green').length >= 15,
     progress: checkins => ({ current: checkins.filter(c => c.readiness === 'green').length, target: 15 }),
@@ -219,7 +233,7 @@ const ACHIEVEMENTS = [
     name: 'Recovery Master',
     tier: ACHIEVEMENT_TIERS.GOLD,
     category: ACHIEVEMENT_CATEGORIES.RECOVERY,
-    icon: '💚💚💚',
+    icon: '💜',
     description: 'Achieve 30 green readiness days',
     test: checkins => checkins.filter(c => c.readiness === 'green').length >= 30,
     progress: checkins => ({ current: checkins.filter(c => c.readiness === 'green').length, target: 30 }),

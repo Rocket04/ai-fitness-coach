@@ -10,10 +10,10 @@ Browser notification management for daily reminders and weekly summaries.
 
 ## Key Functions
 
-- `requestNotificationPermission()` — permission prompt
-- `scheduleDailyReminder()` — daily check-in reminder
-- `scheduleMondaySummary()` — weekly notification
+- `registerNotificationPermission()` — permission prompt
+- `showDailyReminder()` — daily check-in reminder
+- `showMondaySummary()` — weekly notification
 
 ## Coverage
 
-- Tests: `js/domains/notifications/tests/notifications.test.ts`
+- Tests: `src/domains/notifications/tests/notifications.test.ts`

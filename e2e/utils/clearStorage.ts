@@ -1,59 +1,16 @@
 // e2e/utils/clearStorage.ts
-// Shared utility to clear all app storage (localStorage, sessionStorage, IndexedDB).
-// Must be called AFTER page.goto('/') so the page has a proper origin context.
+// Shared utility to clear app storage (localStorage, sessionStorage, IndexedDB).
+//
+// Uses Chrome DevTools Protocol (CDP) to clear storage by origin, avoiding
+// page.evaluate hangs caused by Vite HMR degradation and Dexie blocking.
 
 import type { Page } from '@playwright/test';
 
 export async function clearAllStorage(page: Page): Promise<void> {
-  // Navigate to the app first if not already there
-  const url = page.url();
-  if (!url.includes('localhost:3000')) {
-    await page.goto('/');
-    await page.waitForLoadState('domcontentloaded');
-  }
-
-  // Clear localStorage/sessionStorage
-  await page.evaluate(() => {
-    try { localStorage.clear(); } catch { /* ignore */ }
-    try { sessionStorage.clear(); } catch { /* ignore */ }
-  });
-
-  // Close any open IndexedDB connections and delete databases.
-  // We must open each DB first so the browser can close its existing connection,
-  // then delete. Without this, deleteDatabase may be blocked or silently fail.
-  await page.evaluate(async () => {
-    try {
-      const dbs = await window.indexedDB.databases();
-      for (const dbInfo of dbs) {
-        if (dbInfo.name) {
-          await new Promise<void>((resolve) => {
-            const openReq = window.indexedDB.open(dbInfo.name!);
-            openReq.onsuccess = () => {
-              openReq.result.close();
-              const delReq = window.indexedDB.deleteDatabase(dbInfo.name!);
-              delReq.onsuccess = () => resolve();
-              delReq.onerror = () => resolve();
-              delReq.onblocked = () => resolve();
-            };
-            openReq.onerror = () => {
-              const delReq = window.indexedDB.deleteDatabase(dbInfo.name!);
-              delReq.onsuccess = () => resolve();
-              delReq.onerror = () => resolve();
-              delReq.onblocked = () => resolve();
-            };
-          });
-        }
-      }
-    } catch {
-      for (const name of ['FitnessAppDB', 'SmartFitnessCoachDemo']) {
-        await new Promise<void>((resolve) => {
-          const delReq = window.indexedDB.deleteDatabase(name);
-          delReq.onsuccess = () => resolve();
-          delReq.onerror = () => resolve();
-          delReq.onblocked = () => resolve();
-        });
-      }
-    }
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Storage.clearDataForOrigin', {
+    origin: 'http://localhost:3000',
+    storageTypes: 'indexeddb,local_storage,session_storage',
   });
 }
 

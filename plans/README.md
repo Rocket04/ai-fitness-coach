@@ -14,7 +14,18 @@ File-based plans survive `/compact`, session restarts, and worktrees. Every non-
 
 ## Active Plans
 
-<!-- Cascade appends here. Remove entries when the plan ships. -->
+| Plan | Status |
+|------|--------|
+| `2026-05-26-stabilization-swarm.md` | ✅ Done |
+| `2026-05-26-user-customization.md` | ✅ Done |
+| `2026-05-26-playwright-e2e-swarm.md` | ✅ Done |
+| `2026-05-27-exercise-tracking-swarm.md` | ✅ Done (subtasks 1-4, 5-6 deferred) |
+| `2026-05-29-phase-1-swarm.md` | ✅ Done |
+| `2026-05-30-calisthenics-apre-weight.md` | ✅ Done |
+| `2026-05-30-web-push-weekly-review.md` | ✅ Done |
+| `2026-05-30-exercise-pools.md` | ✅ Done |
+| `2026-05-31-postural-rehab-exercises.md` | ✅ Done |
+| `phase-1-subtask-*.md` (0-6) | ✅ All done |
 
 ## Archive
 

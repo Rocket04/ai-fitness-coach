@@ -1,6 +1,6 @@
 # Web Push + Monday Weekly Review Card
 
-Status: draft
+Status: done
 Owner: agent
 Started: 2026-05-30
 

@@ -122,4 +122,59 @@ describe('OnboardingWizard — user onboarding flow', () => {
 
     expect(screen.getByText(/лёгкий/i)).toBeInTheDocument();
   });
+
+  it('shows recovery score explanation on step 5', async () => {
+    render(React.createElement(OnboardingWizard, { isOpen: true, onComplete: vi.fn() }));
+
+    // Full navigation to step 5
+    await userEvent.click(screen.getByRole('button', { name: /начать первую тренировку/i }));
+    await userEvent.click(screen.getByText('Стать сильнее'));
+    await userEvent.click(screen.getByText('Пн'));
+    await userEvent.click(screen.getAllByRole('button', { name: /далее/i })[0]);
+    await userEvent.click(screen.getByText('Бег'));
+    await userEvent.click(screen.getAllByRole('button', { name: /далее/i })[0]);
+    await userEvent.click(screen.getByText('Смарт-часы'));
+    await userEvent.click(screen.getByTestId('gadgets-next'));
+
+    expect(screen.getByText('Recovery Score')).toBeInTheDocument();
+    expect(screen.getByText(/Перейти к тренировке/)).toBeInTheDocument();
+  });
+
+  it('calls onComplete with correct data when finishing onboarding', async () => {
+    const onComplete = vi.fn();
+    render(React.createElement(OnboardingWizard, { isOpen: true, onComplete }));
+
+    // Navigate through all 5 steps
+    await userEvent.click(screen.getByRole('button', { name: /начать первую тренировку/i }));
+    await userEvent.click(screen.getByText('Стать сильнее'));
+    // Вт and Чт are not in default [1,3,5], so they add new days
+    await userEvent.click(screen.getByText('Вт'));
+    await userEvent.click(screen.getByText('Чт'));
+    await userEvent.click(screen.getAllByRole('button', { name: /далее/i })[0]);
+    await userEvent.click(screen.getByText('Бег'));
+    await userEvent.click(screen.getByText('Велосипед'));
+    await userEvent.click(screen.getAllByRole('button', { name: /далее/i })[0]);
+    await userEvent.click(screen.getByText('Смарт-часы'));
+    await userEvent.click(screen.getByTestId('gadgets-next'));
+    await userEvent.click(screen.getByTestId('onboarding-complete'));
+
+    expect(onComplete).toHaveBeenCalledOnce();
+    const payload = onComplete.mock.calls[0][0];
+    expect(payload.trainDays).toEqual([1, 2, 3, 4, 5]);
+    expect(payload.selectedGoal).toBe('strength');
+    expect(payload.apreProtocol).toBe('APRE_3');
+    expect(payload.selectedSports).toEqual(['running', 'cycling']);
+    expect(payload.selectedGadgets).toEqual(['smart_watch']);
+    expect(payload.checkinTier).toBe('medium');
+  });
+
+  it('supports back navigation from goal step to value step', async () => {
+    render(React.createElement(OnboardingWizard, { isOpen: true, onComplete: vi.fn() }));
+
+    await userEvent.click(screen.getByRole('button', { name: /начать первую тренировку/i }));
+    expect(screen.getByText('Выбери свою цель')).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: '←' }));
+    expect(screen.getByText('Твой умный тренер готов к работе')).toBeInTheDocument();
+  });
 });

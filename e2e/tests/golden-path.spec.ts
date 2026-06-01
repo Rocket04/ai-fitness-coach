@@ -691,4 +691,58 @@ test.describe('Golden Path', () => {
     });
   });
 
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 8. Achievements Navigation
+  // ═══════════════════════════════════════════════════════════════════════════
+  test('8: Achievements Navigation — profile row opens AchievementsPage and back returns', async ({ page }) => {
+    await test.step('Clear data, complete onboarding, navigate to Profile', async () => {
+      await page.goto('/');
+      await clearAllStorage(page);
+      await page.evaluate(() => localStorage.setItem(
+        'fitness-tracker-onboarding-v1',
+        JSON.stringify({ completed: true, completedAt: Date.now() })
+      ));
+      await page.goto('/');
+      await page.waitForFunction(() => !!document.querySelector('.bottom-nav'));
+      await page.waitForTimeout(300);
+
+      // Seed a checkin so at least one achievement unlocks
+      await page.evaluate(async () => {
+        const { saveCheckin } = await import('/src/data/storage.js');
+        const today = new Date().toISOString().slice(0, 10);
+        await saveCheckin({
+          date: today, weight: 70, restHR: 60, hrv: 55, sleepHours: 7,
+          hipPain: 1, shoulderPain: 1, breathing: 'good', notes: '',
+          muscleSoreness: 2, energy: 4, mood: 4, sleepQuality: 4, stress: 2,
+        });
+      });
+      await page.reload();
+      await page.waitForFunction(() => !!document.querySelector('.bottom-nav'));
+      await page.waitForTimeout(300);
+
+      await page.getByTestId('nav-profile').click();
+      await page.waitForTimeout(500);
+    });
+
+    await test.step('Click achievements row', async () => {
+      const achRow = page.locator('[data-testid="profile-achievements"]');
+      await expect(achRow).toBeVisible({ timeout: 5000 });
+      await achRow.click();
+      await page.waitForTimeout(500);
+    });
+
+    await test.step('Verify AchievementsPage UI elements', async () => {
+      await expect(page.locator('[data-testid="achievements-back"]').first()).toBeVisible({ timeout: 5000 });
+      const cards = page.locator('.achievement-card, [data-testid="achievement-card"]');
+      const cardCount = await cards.count();
+      expect(cardCount).toBeGreaterThan(0);
+    });
+
+    await test.step('Click back and verify return to profile', async () => {
+      await page.locator('[data-testid="achievements-back"]').first().click();
+      await page.waitForTimeout(500);
+      await expect(page.locator('.profile-page')).toBeVisible({ timeout: 5000 });
+    });
+  });
+
 });

@@ -22,6 +22,7 @@ const LogPage = lazy(() => import('./ui/pages/LogPage.jsx'));
 const AnalyticsPage = lazy(() => import('./ui/pages/AnalyticsPage.jsx'));
 const ProfilePage = lazy(() => import('./ui/pages/ProfilePage.jsx'));
 const MethodologyPage = lazy(() => import('./ui/pages/MethodologyPage.jsx'));
+const AchievementsPage = lazy(() => import('./ui/pages/AchievementsPage.jsx'));
 
 interface BottomNavProps {
   activeTab: number;
@@ -62,10 +63,10 @@ function AppContent() {
   const { t } = useTranslation();
   const {
     dataLoaded, toast, showSettings, editStartDate, editTrainDays, activeTab, demoMode,
-    guestMode, showGuestModal, todayISO, checkins,
+    guestMode, showGuestModal, todayISO, checkins, showAchievements,
     setActiveTab, setShowSettings, setEditStartDate, toggleDay, handleSaveSettings,
     initApp, completeOnboarding, startTracking, completeGuestModeOnboarding,
-    setShowGuestModal,
+    setShowGuestModal, setShowAchievements,
   } = useAppStore();
 
   // Service worker update detection
@@ -129,12 +130,29 @@ function AppContent() {
       <main className="app-content">
         <Suspense fallback={<div className="skeleton-page"><SkeletonCard rows={3} /></div>}>
           <div className="pages-container">
-            {pages.map((p, i) =>
-              activeTab === i ? (
-                <div
-                  key={p.key}
-                  className={`page-wrapper page-${i} page-active`}
-                >
+            {pages.map((p, i) => {
+              if (activeTab !== i) return null;
+              if (i === 3 && showAchievements) {
+                return (
+                  <div key="achievements" className="page-wrapper page-3 page-active">
+                    <ErrorBoundary fallback={function (props: { retry?: () => void }) {
+                      return (
+                        <div className="card" style={{ textAlign: 'center', padding: 'var(--spacing-xl)', margin: 'var(--spacing-md)' }}>
+                          <p style={{ color: 'var(--text2)', marginBottom: 'var(--spacing-md)' }}>Ошибка загрузки</p>
+                          <button className="btn btn-accent" onClick={() => props.retry?.()}>
+                            <RefreshCw size={16} />
+                            Повторить
+                          </button>
+                        </div>
+                      );
+                    }}>
+                      <AchievementsPage onBack={() => setShowAchievements(false)} />
+                    </ErrorBoundary>
+                  </div>
+                );
+              }
+              return (
+                <div key={p.key} className={`page-wrapper page-${i} page-active`}>
                   <ErrorBoundary
                     fallback={function (props: { retry?: () => void }) {
                       return (
@@ -153,8 +171,8 @@ function AppContent() {
                     <p.component />
                   </ErrorBoundary>
                 </div>
-              ) : null
-            )}
+              );
+            })}
           </div>
         </Suspense>
       </main>
