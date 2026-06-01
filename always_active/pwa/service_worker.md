@@ -34,6 +34,9 @@
 - `registerNotificationPermission()` — requests Notification API permission
 - `showDailyReminder(checkinDone, time)` — timed check-in reminders
 - `showMondaySummary(body?)` — weekly summary notification
+- `cancelDailyReminder()` — cancels the pending reminder
+- `getStoredNotifyTime()` / `saveNotifyTime(time)` — persist reminder time
+- `saveNotifyEnabled(enabled)` — persist notification toggle
 
 ## Related
 - `src/domains/notifications/notifications.ts` — Notification API wrapper

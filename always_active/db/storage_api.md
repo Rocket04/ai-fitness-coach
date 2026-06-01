@@ -37,7 +37,13 @@
 - `getActiveDatabase()` → returns demo or main DB
 - `activateDemoData(data)` / `deactivateDemoData()`
 
-### Guest Mode (sessionStorage)
-- `saveGuestSessions` / `getGuestSessions`
-- `saveGuestCheckins` / `getGuestCheckins`
-- `saveGuestSettings` / `clearGuestData`
+### Other Exports
+- `init()` — opens the database, called during app bootstrap
+- `db` — raw Dexie `FitnessAppDB` instance
+- `saveWaitlistEntry(email, provider)` — saves to waitlist table
+- `getWaitlistEntries()` — reads from waitlist table
+
+### Guest Mode (sessionStorage) — in `src/store/index.ts`, not storage.ts
+- `saveGuestSessions` / `getGuestSessions` (private, `src/store/index.ts`)
+- `saveGuestCheckins` / `getGuestCheckins` (private, `src/store/index.ts`)
+- `saveGuestSettings` / `clearGuestData` (private, `src/store/index.ts`)

@@ -24,7 +24,7 @@
 
 Analyzes last 3 checkins with points system:
 - >= 4 points across all checkins → debt detected
-- Each abnormal metric contributes 1-2 points
+- Each abnormal metric contributes 1-2 points (2 for severe deviation, 1 for mild)
 
 ## Training Mode Mapping
 
@@ -34,7 +34,7 @@ Analyzes last 3 checkins with points system:
 | Yellow | `yellow` — reduced volume, 1 less set per exercise |
 | Red | `minimum` — recovery work only |
 | Deload week | `deload` — 40% volume reduction |
-| Recovery debt | → totalMultiplier reduced |
+| Recovery debt | → `yellow` mode (1 less set per exercise) |
 
 ## Manual Override
 

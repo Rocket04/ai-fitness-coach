@@ -1,6 +1,6 @@
 # Store Architecture
 
-**Source:** `src/store/index.ts` (904 lines)
+**Source:** `src/store/index.ts` (981 lines)
 
 ## Pattern
 
@@ -39,7 +39,7 @@ UI subscribes via Zustand selectors
 ## Slice Composition
 
 ```typescript
-AppStore = CheckinSlice & SessionSlice & UiSlice & DataSlice & DemoSlice & DerivedState
+AppStore = CheckinSlice & SessionSlice & UiSlice & DataSlice & DemoSlice & DerivedState & OrchestratorActions
 ```
 
 ## Orchestrator Actions (40+)
@@ -51,11 +51,36 @@ AppStore = CheckinSlice & SessionSlice & UiSlice & DataSlice & DemoSlice & Deriv
 - `handleImportHealthSyncCSV(csvContent)` — parse CSV → merge → save checkins
 - `activateDemoMode()` / `activateDemoModeWithProfile(profile)` — backup → demo DB
 - `completeOnboarding(data)` / `completeGuestModeOnboarding(data)` — finalize setup
-- `_recompute()` — calls `computeDerived()` with all current state
+- `_recompute()` — defined but **not called by production code**. Each action inline-calls `computeDerived()` directly. `_recompute()` is only used in test assertions.
 
 ## Re-computation Trigger
 
-`_recompute()` is called after every state-mutating action that changes raw data or settings.
+`computeDerived()` is called inline after every state-mutating action that changes raw data or settings. The full list of additional OrchestratorActions (40+ total):
+
+### Settings & Profile Actions
+- `setCheckinTier(v)` — persist tier, recompute
+- `setVirtualTodayOffset(v)` — persist offset, recompute
+- `setSelectedGadgets(v)` / `setSelectedSports(v)` / `setRehabIssues(v)`
+- `setRehabExercises(v)` / `setProfileLevel(v)` / `setProfileGoals(v)` / `setProfileEquipment(v)`
+- `handleSaveSettings()` — persist settings, recompute
+
+### UI Actions
+- `showToast(msg, type?, duration?)` / `clearPendingAchievement()`
+- `openSettings()` / `closeSettings()` / `toggleDay(day)`
+- `handleManualOverrideChange(status)` — save override, recompute
+
+### Reset & Backup
+- `handleResetAll()` / `closeResetConfirm()` / `confirmResetData()` — wipe, recompute
+- `handleRestoreBackup(backupId)` / `refreshBackupList()`
+
+### Demo & Guest
+- `deactivateDemoMode()` / `setDemoMode(v)` / `setShowGuestModal(v)`
+- `setGuestMode(v)` / `startTracking()` — guest→full conversion
+
+### State Fields
+- `todayISO` — current ISO date string
+- `pendingAchievement` — achievement popup data
+- `backupList` — backup records list
 
 ## Related
 - `src/store/computeDerived.ts` (241 lines) — pure function reference

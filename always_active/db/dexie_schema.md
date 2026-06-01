@@ -13,6 +13,7 @@
 | `settings` | `key` (string) | `key` | v2 | Key-value config store |
 | `achievements` | `++id` (auto) | `achievementKey`, `earnedAt` | v2 | Unlocked achievements |
 | `backups` | `++id` (auto) | `createdAt` | v3 | Auto-backups |
+| `waitlist` (demo DB only) | `++id` (auto) | — | demo | Waitlist signups |
 
 ## Versioning
 
@@ -28,7 +29,7 @@ SessionStorage fallback (not IndexedDB):
 
 ## Auto-Backup Strategy
 
-- Created before `clearAllData()` and `handleImportData()`
+- Created before `clearAllData()` (IndexedDB) and `handleImportData()` (localStorage — different mechanism)
 - Max 10 backups retained (`trimBackups()`)
 - Restore via `restoreFromBackup(backupId)`
 - Each backup stores full app state as JSON blob
@@ -37,6 +38,6 @@ SessionStorage fallback (not IndexedDB):
 
 - Separate DB instance `SmartFitnessCoachDemo`
 - Toggled via `activateDemoData()` / `deactivateDemoData()`
-- Populated with deterministic synthetic data (seeded RNG=42)
+- Populated with deterministic synthetic data: `generateDemoData()` uses `createRNG(42)`, `generateDemoDataForProfile()` uses `createRNG(hashCode(profile))` per profile
 - Sets `virtualTodayOffset = -15`
 - 4 profiles: marathoner, yogi, crossfitter, rehab

@@ -6,6 +6,9 @@ import type {
   BreathingStatus,
   ToastType,
   WeeklyTemplate,
+  FitnessGoal,
+  FitnessLevel,
+  Equipment,
 } from '../shared/types.js';
 import { isExercisePool } from '../shared/types.js';
 import type { CheckinTier } from '../domains/recovery/recoveryScore.js';
@@ -83,11 +86,37 @@ function clearGuestData() {
   sessionStorage.removeItem(GUEST_SETTINGS_KEY);
 }
 
+function mapGoalToFitnessGoal(wizardGoal: string | undefined): FitnessGoal[] {
+  if (!wizardGoal) return [];
+  const mapping: Record<string, FitnessGoal> = {
+    strength: 'strength',
+    fitness: 'hypertrophy',
+    fatloss: 'endurance',
+  };
+  const goal = mapping[wizardGoal];
+  return goal ? [goal] : [];
+}
+
+function buildWeeklyTemplate(sports: string[]): WeeklyTemplate {
+  if (sports.length === 0) {
+    return {
+      days: ['calisthenics', 'walking', 'stretching', 'calisthenics', 'walking', 'stretching', null] as (string | null)[],
+      sportOrder: ['calisthenics', 'walking', 'stretching'],
+    };
+  }
+  const days: (string | null)[] = [];
+  for (let i = 0; i < 7; i++) {
+    days.push(sports[i % sports.length]);
+  }
+  days[6] = null;
+  return { days, sportOrder: [...sports] };
+}
+
 type OrchestratorActions = {
   todayISO: string;
   pendingAchievement: { key: string; name: string; tier: string; icon: string } | null;
   backupList: BackupRecord[];
-  _recompute: () => void;
+
   initApp: () => Promise<void>;
   setCheckinTier: (v: CheckinTier) => Promise<void>;
   setVirtualTodayOffset: (v: number) => Promise<void>;
@@ -166,17 +195,6 @@ export const useAppStore = create<AppStore>((set, get) => {
     pendingAchievement: null,
     backupList: [],
     ...initialDerived,
-
-    _recompute: () => {
-      const s = get();
-      const derived = computeDerived(
-        s.sessions, s.checkins, s.startDate, s.trainDays,
-        s.manualOverride, s.todayISO, s.checkinTier, s.virtualTodayOffset,
-        s.selectedSports, s.weeklyTemplate, s.rehabIssues, s.rehabExercises,
-        s.profileLevel, s.profileGoals, s.profileEquipment
-      );
-      set(derived);
-    },
 
     initApp: async () => {
       const todayISO = makeTodayISO();
@@ -823,26 +841,50 @@ export const useAppStore = create<AppStore>((set, get) => {
       const s = get();
       try {
         const tier = data.checkinTier || 'medium';
+        const selectedSports = data.selectedSports || [];
+        const profileGoals = mapGoalToFitnessGoal(data.selectedGoal);
+        const weeklyTemplate = buildWeeklyTemplate(selectedSports);
+
         await saveSettings({
           startDate: s.todayISO, trainDays: data.trainDays, checkinTier: tier,
-          selectedGadgets: data.selectedGadgets || [], selectedSports: data.selectedSports || [],
+          selectedGadgets: data.selectedGadgets || [], selectedSports,
+          rehabIssues: [], rehabExercises: [],
+          level: 'intermediate', goals: profileGoals, equipment: '{}',
         });
-
-        if (data.selectedGoal) localStorage.setItem('fitness-tracker-goal', data.selectedGoal);
-        if (data.apreProtocol) localStorage.setItem('fitness-tracker-apre-protocol', data.apreProtocol);
 
         const allCheckins = await getAllCheckins();
         const derived = computeDerived(
           s.sessions, allCheckins, s.todayISO, data.trainDays, 'unknown', s.todayISO,
-          tier, 0, data.selectedSports || [], s.weeklyTemplate,
-          s.rehabIssues, s.rehabExercises, 'intermediate', [], {}
+          tier, 0, selectedSports, weeklyTemplate,
+          [], [], 'intermediate', profileGoals, {}
         );
 
-        set({
+        const newAchievements = await checkAchievements(
+          s.sessions, allCheckins, data.trainDays, s.todayISO
+        );
+
+        const baseState = {
           trainDays: data.trainDays, startDate: s.todayISO, editTrainDays: data.trainDays,
           editStartDate: s.todayISO, checkinTier: tier, selectedGadgets: data.selectedGadgets || [],
-          selectedSports: data.selectedSports || [], checkins: allCheckins, ...derived,
-        });
+          selectedSports, checkins: allCheckins, ...derived,
+          profileLevel: 'intermediate' as FitnessLevel,
+          profileGoals,
+          profileEquipment: {} as Equipment,
+          rehabIssues: [],
+          weeklyTemplate,
+        };
+
+        if (newAchievements.length > 0) {
+          set({
+            ...baseState,
+            pendingAchievement: {
+              key: newAchievements[0].key, name: newAchievements[0].name,
+              tier: newAchievements[0].tier, icon: newAchievements[0].icon,
+            },
+          });
+        } else {
+          set(baseState);
+        }
 
         markOnboardingCompleted();
         s.showToast('Настройка завершена!');
@@ -864,6 +906,9 @@ export const useAppStore = create<AppStore>((set, get) => {
       const s = get();
       try {
         const tier = data.checkinTier || 'medium';
+        const selectedSports = data.selectedSports || [];
+        const profileGoals = mapGoalToFitnessGoal(data.selectedGoal);
+        const weeklyTemplate = buildWeeklyTemplate(selectedSports);
         const guestSessions = getGuestSessions();
         const guestCheckins = getGuestCheckins();
 
@@ -872,26 +917,47 @@ export const useAppStore = create<AppStore>((set, get) => {
 
         await saveSettings({
           startDate: makeTodayISO(), trainDays: data.trainDays, checkinTier: tier,
-          selectedGadgets: data.selectedGadgets || [], selectedSports: data.selectedSports || [],
+          selectedGadgets: data.selectedGadgets || [], selectedSports,
+          rehabIssues: [], rehabExercises: [],
+          level: 'intermediate', goals: profileGoals, equipment: '{}',
         });
-
-        if (data.selectedGoal) localStorage.setItem('fitness-tracker-goal', data.selectedGoal);
-        if (data.apreProtocol) localStorage.setItem('fitness-tracker-apre-protocol', data.apreProtocol);
 
         const [allSessions, allCheckins] = await Promise.all([getAllSessions(), getAllCheckins()]);
         const derived = computeDerived(
           allSessions, allCheckins, makeTodayISO(), data.trainDays, 'unknown', makeTodayISO(),
-          tier, 0, data.selectedSports || [], s.weeklyTemplate,
-          s.rehabIssues, s.rehabExercises, 'intermediate', [], {}
+          tier, 0, selectedSports, weeklyTemplate,
+          [], [], 'intermediate', profileGoals, {}
+        );
+
+        const newAchievements = await checkAchievements(
+          allSessions, allCheckins, data.trainDays, makeTodayISO()
         );
 
         clearGuestData();
-        set({
+
+        const baseState = {
           sessions: allSessions, checkins: allCheckins, trainDays: data.trainDays,
           startDate: makeTodayISO(), editTrainDays: data.trainDays, editStartDate: makeTodayISO(),
           checkinTier: tier, selectedGadgets: data.selectedGadgets || [],
-          selectedSports: data.selectedSports || [], guestMode: false, showGuestModal: false, ...derived,
-        });
+          selectedSports, guestMode: false, showGuestModal: false, ...derived,
+          profileLevel: 'intermediate' as FitnessLevel,
+          profileGoals,
+          profileEquipment: {} as Equipment,
+          rehabIssues: [],
+          weeklyTemplate,
+        };
+
+        if (newAchievements.length > 0) {
+          set({
+            ...baseState,
+            pendingAchievement: {
+              key: newAchievements[0].key, name: newAchievements[0].name,
+              tier: newAchievements[0].tier, icon: newAchievements[0].icon,
+            },
+          });
+        } else {
+          set(baseState);
+        }
 
         markOnboardingCompleted();
         s.showToast('Настройка завершена! Данные сохранены.');

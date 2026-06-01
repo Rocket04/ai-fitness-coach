@@ -29,6 +29,7 @@ computeDerived(
 
 ### Periodization
 - `phase`, `weekInPhase`, `totalWeek` — from `getCurrentPhaseAndWeek()`
+- `weekLabel` — `'Неделя ${totalWeek}'` — Russian week label string
 
 ### Today's Training
 - `sessionPlan`, `planModifications` — from `getAdaptedSessionForDate()`

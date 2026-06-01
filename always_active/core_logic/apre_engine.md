@@ -12,10 +12,14 @@
 
 ## 4-Set Structure
 
+### Weighted exercises
 1. **Set 1**: 50% of current RM (warmup)
 2. **Set 2**: 75% of current RM (working)
 3. **Set 3**: 100% of current RM (AMRAP — key test set)
 4. **Set 4**: Adjusted from Set 3 result per Mann table
+
+### Calisthenics (non-weighted)
+Both sets 1-3 use the same weight (`currentRM` for `usesWeight`, or level-mapped value for legacy); the adjustment comes from rep counts rather than load changes.
 
 ## Key Exports
 
@@ -34,10 +38,12 @@ When `recoveryScore < 40`: effective RM is reduced by 10%.
 
 ## Calisthenics
 
-Level-based (1-5) or weight-based progression. Epley formula for 1RM:
+Level-based (1-5) or weight-based progression. 1RM estimation (in `src/domains/training/calisthenicsOnboarding.ts`):
 ```
 addedWeight * (1 + reps / 30)
 ```
+
+Within the APRE engine, calisthenics uses level-mapping: `currentRM / 2.5` clamped to 1-5 for non-weighted sets, or the same weight across all 3 working sets for `usesWeight` exercises.
 
 ## Sources
 - `src/domains/training/plans/` — 8 sport modules using APRE

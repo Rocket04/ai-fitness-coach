@@ -27,7 +27,7 @@ Input → IndexedDB (Dexie) → Zustand orchestrator → computeDerived → UI
 ```
 
 - **Entry**: `src/app.tsx`
-- **Store**: `src/store/index.ts` — Zustand orchestrator combining 5 slices (`src/store/slices/`) + `computeDerived.ts`. ~900 lines, 26% covered.
+- **Store**: `src/store/index.ts` — Zustand orchestrator combining 5 slices (`src/store/slices/`) + `computeDerived.ts` + `OrchestratorActions`. ~981 lines, 26% covered.
 - **Domains**: `src/domains/` — 10 modules (training, recovery, checkin, analytics, profile, achievements, import, demo, onboarding, notifications).
 - **Data**: `src/data/storage.ts` — Dexie/IndexedDB wrapper (467 lines). Guest mode uses `sessionStorage`, not IndexedDB.
 - **Types**: `src/shared/types.ts` — single source of truth. Keep synchronized with store state.
@@ -55,8 +55,8 @@ No `src/stores/` or `src/core/` physical directories exist — those paths in ol
 
 - **Vitest 4.1.6**, jsdom, globals enabled, setup: `src/tests/setup.ts` (polyfills ResizeObserver).
 - Test discovery patterns:
-  - `src/tests/**/*.test.{ts,tsx}` — core legacy tests (27 files, ~350 tests)
-  - `src/domains/**/tests/*.test.{ts,tsx}` — co-located domain tests (15 files, ~160 tests)
+  - `src/tests/**/*.test.{ts,tsx}` — core legacy tests (44 files, ~492 tests)
+  - `src/domains/**/tests/*.test.{ts,tsx}` — co-located domain tests (24 files, ~358 tests)
   - `src/shared/tests/**/*.test.{ts,tsx}`
   - `tests/integration/**/*.test.{ts,tsx}`
 - Run a subset: `npx vitest run src/tests/core/` or `src/tests/components/` or `src/tests/ui/` or `src/tests/stores/`.
@@ -93,5 +93,4 @@ For model selection, session logging, and memory guidelines, see `.kilo/workflow
 - CSP is injected dynamically by a Vite plugin (`__CSP__` placeholder in `index.html`).
 - Demo mode sets `virtualTodayOffset = -15` and creates backup before activation.
 - Guest mode saves data to `sessionStorage` (lost on tab close).
-- E2E uses `--disable-web-security` for Chromium due to local-file service worker quirks.
-- Coverage `include` in `vite.config.ts` uses `src/stores/` but store lives in `src/store/` (no `s`) — store code may not be instrumented.
+- E2E uses `--disable-features=IsolateOrigins,site-per-process` for Chromium due to local-file service worker quirks.

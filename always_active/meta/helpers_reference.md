@@ -35,7 +35,7 @@
 
 | Function | Description |
 |----------|-------------|
-| `validate(fields)` | Sleep 1-16h, RHR 30-120, HRV 10-200ms, weight 30-300kg, scales 1-5 |
+| `validate(fields)` | Sleep 1-16h, RHR 30-120, HRV 10-200ms, weight 30-300kg, scales 1-5. Also soft-warns if HRV > 0 && HRV < 20. |
 
 ## i18n
 

@@ -20,18 +20,22 @@
 | `NUTRITION` | array | 8 nutritional guidelines |
 | `TRAINING_PLANS` | array | 4 preset training plans (rehab, running, strength, full-body) |
 | `deriveTierFromGadgets(gadgets)` | function | Auto-derives checkin tier |
+| `DAYS_TO_DOW` | number[] | `[1,2,3,4,5,6,0]` — maps DAYS index to Date.getDay() |
+| `DOW_TO_DAYS_INDEX` | number[] | `[6,0,1,2,3,4,5]` — maps Date.getDay() to DAYS index |
+| `TRAIN_ORDER` | string[] | `['A','B','C']` — rotation order for training types |
+| `MONTHS` | object[] | 3 month objects from preset training plans |
 
 ## Achievements
 
-**Source:** `src/shared/config/achievements.js` (340 lines)
+**Source:** `src/shared/config/achievements.js` (354 lines)
 
-17 achievements across 6 categories (CHECKIN, WORKOUT, STREAK, RECOVERY, TEST, CONSISTENCY) with 3 tiers (BRONZE, SILVER, GOLD). Each has a `test()` function and optional `progress()`.
+20 achievements across 6 categories (CHECKIN, WORKOUT, STREAK, RECOVERY, TEST, CONSISTENCY) with 3 tiers (BRONZE, SILVER, GOLD). Each has a `test()` function and optional `progress()`.
 
 ## Exercise Library
 
 **Source:** `src/domains/profile/exerciseDatabase.ts` (610 lines)
 
-~60 exercises in `exerciseLibrary` (Record<string, ExerciseInfo>) covering:
+52 exercises in `exerciseLibrary` (Record<string, ExerciseInfo>) with helper functions `getSafeExercises(rehabIssues)`, `getRehabExercises(rehabIssues)`, `filterExercisesForRehab(exercises, rehabIssues)`, `filterStretchingForRehab(exercises, rehabIssues)`. Covering:
 - Strength (squat, deadlift, bench press, OHP, rows, pull-ups, dips)
 - Calisthenics (push-up variants, ring rows, scapular work)
 - Rehab (iliopsoas stretch, glute bridge, clamshell, wall slides, face pulls)
@@ -42,4 +46,4 @@
 
 **Source:** `src/shared/config/tour-steps.js` (83 lines)
 
-8 guided tour steps with CSS selectors and i18n keys.
+8 guided tour steps with CSS selectors and i18n keys. Helper functions: `getTotalSteps()`, `getStep(index)`, `getStepNumber(index)`.

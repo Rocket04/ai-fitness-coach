@@ -2,7 +2,7 @@
 
 **Sources:**
 - `src/domains/training/planning/planning.ts` (430 lines)
-- `src/domains/training/planning/weeklyPlan.ts` (135 lines)
+- `src/domains/training/planning/weeklyPlan.ts` (134 lines)
 - `src/domains/training/planning/loadAdjustments.ts` (167 lines)
 - `src/domains/training/plans/` — 8 sport plan modules
 
@@ -35,12 +35,15 @@ All implement `SportPlanModule` interface: `{ sport, phases: { base, build, peak
 ## Adaptation Pipeline (`getAdaptedSessionForDate`)
 
 1. Select session from module's phase generator
-2. Apply readiness → mode mapping (full/yellow/minimum/deload)
-3. Apply rehab filtering (exercise substitution)
+2. Compute mode from readiness/debt/deload (full/yellow/minimum/deload)
+3. Apply rehab filtering (exercise substitution) + pre-workout rehab exercises
 4. Apply profile adaptation (level-based sets, goal-based reps, equipment check)
-5. Apply APRE annotations (protocol injection, RM restoration)
-6. Apply adherence multiplier (1.2/1.0/0.8 based on completion rate)
-7. Merge exercise pools (user-choice resolution)
+5. Apply `totalMultiplier` from yellow/minimum/deload mode
+6. Apply APRE RPE adjustment
+7. Adjust exercises for mode (`adjustExercisesForMode` — sets/volume)
+8. Apply APRE annotations (protocol injection, RM restoration)
+9. Apply adherence multiplier (1.2/1.0/0.8 based on completion rate)
+10. Merge exercise pools (user-choice resolution)
 
 ## Key Functions
 

@@ -18,7 +18,7 @@ React 18 + TypeScript + Vite 8 + Zustand 5 + Dexie 4 + Vitest 4 + react-i18next 
 Input → IndexedDB (Dexie) → Zustand orchestrator → computeDerived → UI
 ```
 - **Entry**: `src/app.tsx`
-- **Store**: `src/store/index.ts` (~900 lines, 5 slices + computeDerived)
+- **Store**: `src/store/index.ts` (~981 lines, 5 slices + computeDerived + OrchestratorActions)
 - **Domains**: `src/domains/` — 10 modules
 - **Data**: `src/data/storage.ts` — Dexie wrapper (467 lines)
 - **Types**: `src/shared/types.ts` — single source of truth
@@ -58,8 +58,7 @@ Don't call placeholders "integrations". Don't call rule-based advice "AI".
 - CSP injected via Vite plugin (`__CSP__` in `index.html`)
 - Demo: `virtualTodayOffset = -15`, backup before activation
 - Guest: `sessionStorage` (lost on tab close)
-- E2E: Chromium needs `--disable-web-security` for SW local-file quirks
-- Coverage `include` in `vite.config.ts` says `src/stores/` but store is in `src/store/` (no `s`) — store code may not be instrumented
+- E2E: Chromium needs `--disable-features=IsolateOrigins,site-per-process` for SW local-file quirks
 
 ## Workflow (from .kilo)
 - Model selection: SWE 1.6 for quick fixes, Kimi K2 for code writing, Claude/ChatGPT for architecture
