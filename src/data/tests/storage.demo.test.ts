@@ -19,7 +19,7 @@ vi.mock('dexie', () => {
   };
 });
 
-import { isDemoMode, activateDemoData, deactivateDemoData, loadDemoModeState } from '../../data/storage.js';
+import { isDemoMode, activateDemoData, deactivateDemoData, loadDemoModeState } from '../storage.js';
 
 const localStorageMock = {
   getItem: vi.fn(),

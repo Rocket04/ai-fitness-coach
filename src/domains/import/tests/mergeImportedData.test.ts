@@ -117,4 +117,91 @@ describe('mergeImportedBiometrics', () => {
     expect(updated!.restHR).toBe(55);
     expect(updated!.hrv).toBe(45);
   });
+
+  it('aggregates duplicate records by date (sleep segments)', () => {
+    const records = [
+      { date: '2026-05-20', sleepHours: 4.5, restHR: 55, hrv: 0 },
+      { date: '2026-05-20', sleepHours: 3.0, restHR: 0, hrv: 45 },
+    ];
+    const result = mergeImportedBiometrics(records, []);
+    expect(result.updated).toBe(1);
+    const checkin = result.checkins[0];
+    expect(checkin.sleepHours).toBeCloseTo(7.5, 2);
+    expect(checkin.restHR).toBe(55);
+    expect(checkin.hrv).toBe(45);
+  });
+
+  it('existing checkin has all data → skipped', () => {
+    const existing = [makeCheckin({ date: '2026-05-20', sleepHours: 7, restHR: 60, hrv: 50 })];
+    const records = [
+      { date: '2026-05-20', sleepHours: 8, restHR: 55, hrv: 45 },
+    ];
+    const result = mergeImportedBiometrics(records, existing);
+    const checkin = result.checkins[0];
+    expect(checkin.sleepHours).toBe(7);
+    expect(checkin.restHR).toBe(60);
+    expect(checkin.hrv).toBe(50);
+  });
+
+  it('existing checkin has partial data → fill missing, skip existing', () => {
+    const existing = [makeCheckin({ date: '2026-05-20', sleepHours: 7, restHR: 0, hrv: 0 })];
+    const records = [
+      { date: '2026-05-20', sleepHours: 7, restHR: 55, hrv: 45 },
+    ];
+    const result = mergeImportedBiometrics(records, existing);
+    const checkin = result.checkins[0];
+    expect(checkin.sleepHours).toBe(7);
+    expect(checkin.restHR).toBe(55);
+    expect(checkin.hrv).toBe(45);
+  });
+
+  it('existing checkin missing sleep → sleep is filled in', () => {
+    const existing = [makeCheckin({ date: '2026-05-20', sleepHours: 0, restHR: 60, hrv: 50 })];
+    const records = [
+      { date: '2026-05-20', sleepHours: 7.5, restHR: 0, hrv: 0 },
+    ];
+    const result = mergeImportedBiometrics(records, existing);
+    const checkin = result.checkins[0];
+    expect(checkin.sleepHours).toBe(7.5);
+    expect(checkin.restHR).toBe(60);
+    expect(checkin.hrv).toBe(50);
+  });
+
+  it('mixed scenario with updates and skips', () => {
+    const existing = [
+      makeCheckin({ date: '2026-05-20', sleepHours: 7, restHR: 60, hrv: 0 }),
+      makeCheckin({ date: '2026-05-21', sleepHours: 0, restHR: 0, hrv: 0 }),
+    ];
+    const records = [
+      { date: '2026-05-20', sleepHours: 8, restHR: 55, hrv: 45 },
+      { date: '2026-05-21', sleepHours: 7, restHR: 58, hrv: 42 },
+    ];
+    const result = mergeImportedBiometrics(records, existing);
+    const c1 = result.checkins.find(c => c.date === '2026-05-20')!;
+    const c2 = result.checkins.find(c => c.date === '2026-05-21')!;
+    expect(c1.sleepHours).toBe(7);
+    expect(c1.restHR).toBe(60);
+    expect(c1.hrv).toBe(45);
+    expect(c2.sleepHours).toBe(7);
+    expect(c2.restHR).toBe(58);
+    expect(c2.hrv).toBe(42);
+  });
+
+  it('preserves existing checkin fields not in imported data', () => {
+    const existing = [makeCheckin({ date: '2026-05-20', sleepHours: 0, restHR: 0, hrv: 0, energy: 4, mood: 5, weight: 80 })];
+    const records = [
+      { date: '2026-05-20', sleepHours: 7.5, restHR: 55, hrv: 45 },
+    ];
+    const result = mergeImportedBiometrics(records, existing);
+    const checkin = result.checkins[0];
+    expect(checkin.energy).toBe(4);
+    expect(checkin.mood).toBe(5);
+    expect(checkin.weight).toBe(80);
+  });
+
+  it('returns empty result for empty records', () => {
+    const result = mergeImportedBiometrics([], []);
+    expect(result.updated).toBe(0);
+    expect(result.checkins).toHaveLength(0);
+  });
 });

@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest';
-import { isExercisePool } from '../../shared/types.js';
-import { getSessionForDate } from '../../domains/training/planning/planning.js';
-import { createExercisePool } from '../../domains/training/planning/exercisePool.js';
-import type { WeeklyTemplate, ExercisePool, Exercise, ExerciseSlot } from '../../shared/types.js';
+import { isExercisePool } from '../../../shared/types.js';
+import { getSessionForDate } from '../planning/planning.js';
+import { createExercisePool } from '../planning/exercisePool.js';
+import type { WeeklyTemplate, ExercisePool, Exercise, ExerciseSlot } from '../../../shared/types.js';
 
 describe('ExercisePool integration with planning', () => {
   it('createExercisePool creates an ExercisePool type that isExercisePool detects', () => {

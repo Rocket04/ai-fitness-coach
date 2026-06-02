@@ -19,7 +19,7 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     setupFiles: ['./src/tests/setup.ts'],
-    include: ['src/shared/tests/**/*.test.{ts,tsx}', 'src/tests/**/*.test.{ts,tsx}', 'src/domains/**/tests/*.test.{ts,tsx}', 'tests/integration/**/*.test.{ts,tsx}'],
+    include: ['src/shared/tests/**/*.test.{ts,tsx}', 'src/data/tests/**/*.test.{ts,tsx}', 'src/tests/**/*.test.{ts,tsx}', 'src/domains/**/tests/*.test.{ts,tsx}', 'tests/integration/**/*.test.{ts,tsx}'],
     coverage: {
       provider: 'v8',
       reporter: ['text', 'lcov'],
@@ -37,7 +37,10 @@ export default defineConfig({
   },
   build: {
     outDir: 'dist',
-    sourcemap: true,
+    // 'hidden' emits .map files for error reporting (e.g. Sentry) but
+    // does NOT add sourceMappingURL comments to the JS chunks. This avoids
+    // shipping 2.2 MB of .map data to end users on every cold load.
+    sourcemap: 'hidden',
     rollupOptions: {
       output: {
         manualChunks: (id) => {

@@ -1,9 +1,9 @@
-// js/tests/core/recoveryScore.test.ts
+// js/domains/recovery/tests/recoveryScore.test.ts
 // TDD: Tiered Recovery Score calculation — Full, Medium, Light
 
 import { describe, it, expect } from 'vitest';
-import { calculateRecoveryScore, getWeightsForTier } from '../../domains/recovery/recoveryScore.js';
-import type { Checkin } from '../../shared/types.js';
+import { calculateRecoveryScore, getWeightsForTier } from '../recoveryScore.js';
+import type { Checkin } from '../../../shared/types.js';
 
 function makeCheckin(overrides: Partial<Checkin> = {}): Checkin {
   return {

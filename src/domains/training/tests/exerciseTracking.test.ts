@@ -1,8 +1,7 @@
-// js/tests/core/exerciseTracking.test.ts
-// TDD: Exercise result structure and set tracking validation
+// js/domains/training/tests/exerciseTracking.test.ts
 
 import { describe, it, expect } from 'vitest';
-import type { SetResult, ExerciseResult, Session } from '../../../shared/types.js';
+import type { SetResult, ExerciseResult, Session, ApreExerciseResult } from '../../../shared/types.js';
 
 describe('SetResult structure', () => {
   it('stores completed set with reps', () => {
@@ -119,5 +118,47 @@ describe('Session exerciseResults field', () => {
       updatedAt: Date.now(),
     };
     expect(session.exerciseResults).toBeUndefined();
+  });
+});
+
+describe('Weight-based calisthenics APRE', () => {
+  it('stores weight-based calisthenics APRE result with usesWeight flag', () => {
+    const apreResult: ApreExerciseResult = {
+      exerciseName: 'Подтягивания',
+      protocol: 'APRE_6',
+      nextRM: 7.5,
+      unit: 'kg',
+      isCalisthenics: true,
+      lastSet3Reps: 6,
+      lastSet4Reps: 8,
+      usesWeight: true,
+    };
+    expect(apreResult.usesWeight).toBe(true);
+    expect(apreResult.nextRM).toBe(7.5);
+    expect(apreResult.calisthenicLevel).toBeUndefined();
+  });
+
+  it('computes APRE toast delta correctly for weight-based calisthenics', () => {
+    const currentRM = 5;
+    const nextRM = 7.5;
+    const diff = Number((nextRM - currentRM).toFixed(1));
+    expect(diff).toBe(2.5);
+    const toastText = diff > 0 ? `+${diff.toFixed(1)} кг` : '0 кг';
+    expect(toastText).toBe('+2.5 кг');
+  });
+
+  it('stores calisthenicLevel for legacy calisthenics without usesWeight', () => {
+    const apreResult: ApreExerciseResult = {
+      exerciseName: 'Отжимания',
+      protocol: 'APRE_6',
+      nextRM: 3,
+      unit: 'kg',
+      isCalisthenics: true,
+      lastSet3Reps: 8,
+      lastSet4Reps: 10,
+      calisthenicLevel: 3,
+    };
+    expect(apreResult.calisthenicLevel).toBe(3);
+    expect(apreResult.usesWeight).toBeUndefined();
   });
 });

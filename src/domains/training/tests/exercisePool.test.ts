@@ -5,7 +5,7 @@ import {
   getUnresolvedPools,
   resolvePool,
   resolveAllPools,
-} from '../../domains/training/planning/exercisePool.js';
+} from '../planning/exercisePool.js';
 
 describe('exercisePool utilities', () => {
   describe('createExercisePool', () => {

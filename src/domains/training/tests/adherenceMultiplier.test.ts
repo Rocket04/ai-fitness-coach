@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { getVolumeMultiplierFromAdherence } from '../../domains/training/planning/planning.js';
+import { getVolumeMultiplierFromAdherence } from '../planning/planning.js';
 
 describe('getVolumeMultiplierFromAdherence', () => {
   it('returns 1.2 for rate 0.85', () => {

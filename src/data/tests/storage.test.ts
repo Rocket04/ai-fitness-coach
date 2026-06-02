@@ -22,7 +22,7 @@ import {
   isDemoMode,
   loadDemoModeState,
   getBackups,
-} from '../../data/storage.js';
+} from '../storage.js';
 import type { Session, Checkin } from '../../shared/types.js';
 
 // ── Mock Dexie at module level ──
@@ -35,18 +35,33 @@ let nextAchievementId = 1;
 let nextBackupId = 1;
 
 function makeMockSessions() {
+  const allValues = () => Object.values(mockSessionsTable);
+  const chain = {
+    toArray: vi.fn(async () => allValues()),
+    filter: vi.fn((pred: any) => ({
+      toArray: async () => allValues().filter(pred),
+      first: async () => allValues().filter(pred)[0] ?? undefined,
+      reverse: () => ({ toArray: async () => allValues().reverse() }),
+    })),
+    reverse: () => ({
+      toArray: async () => allValues().reverse(),
+      filter: (pred: any) => ({
+        toArray: async () => allValues().filter(pred).reverse(),
+        first: async () => allValues().filter(pred).reverse()[0] ?? undefined,
+      }),
+      first: async () => allValues().reverse()[0] ?? undefined,
+    }),
+    first: async () => allValues()[0] ?? undefined,
+  };
   return {
     put: vi.fn(async (item: any) => { mockSessionsTable[item.key] = item; return item.key; }),
     get: vi.fn(async (key: string) => mockSessionsTable[key] ?? null),
-    toArray: vi.fn(async () => Object.values(mockSessionsTable)),
+    toArray: vi.fn(async () => allValues()),
     delete: vi.fn(async (key: string) => { delete mockSessionsTable[key]; }),
     clear: vi.fn(async () => { Object.keys(mockSessionsTable).forEach(k => delete mockSessionsTable[k]); }),
     bulkPut: vi.fn(async (items: any[]) => { items.forEach(i => { mockSessionsTable[i.key] = i; }); }),
     where: () => ({ between: () => ({ toArray: async () => [] }) }),
-    // filter + toArray for getLatestTestResults
-    filter: vi.fn((pred: any) => ({
-      toArray: async () => Object.values(mockSessionsTable).filter(pred),
-    })),
+    orderBy: vi.fn(() => chain),
   };
 }
 
