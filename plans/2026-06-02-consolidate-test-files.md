@@ -1,6 +1,7 @@
 # Consolidate Test Files — Co-location Migration
 
 Status: done
+Commit: d0609dc "test: consolidate src/tests/core/ into co-located domain tests"
 Owner: QA Engineer
 Started: 2026-06-02
 Completed: 2026-06-02
