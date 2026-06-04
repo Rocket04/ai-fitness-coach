@@ -50,10 +50,48 @@ import { createDemoSlice, type DemoSlice } from '../domains/demo/demoSlice.js';
 import { createSessionSlice, type SessionSlice } from './slices/sessionSlice.js';
 import { createUiSlice, type UiSlice } from './slices/uiSlice.js';
 import { createDataSlice, type DataSlice } from './slices/dataSlice.js';
-import { computeDerived, type DerivedState } from './computeDerived.js';
+import { computeDerived, type DerivedState, type ComputeDerivedParams } from './computeDerived.js';
+import { computeDerivedMemo, clearDerivedCache } from './derivedMemoization.js';
+import { exportData } from '../usecases/data/exportData.js';
+import { importData } from '../usecases/data/importData.js';
 
 function makeTodayISO(virtualOffset: number = 0) {
   return formatISO(getAppDateSync(virtualOffset));
+}
+
+/**
+ * Helper to construct ComputeDerivedParams from current store state.
+ * Ensures all parameters are passed consistently, with correct virtualTodayOffset.
+ * Fixes the bug where some calls hardcode virtualTodayOffset: 0.
+ * 
+ * @param state Current store state (from get())
+ * @param overrides Optional parameter overrides (e.g., { checkinTier: 'light' })
+ */
+function getDerivedParams(state: any, overrides?: Partial<ComputeDerivedParams>): ComputeDerivedParams {
+  const params: ComputeDerivedParams = {
+    sessions: state.sessions,
+    checkins: state.checkins,
+    startDate: state.startDate,
+    _trainDays: state.trainDays,
+    manualOverride: state.manualOverride,
+    todayISO: state.todayISO,
+    checkinTier: state.checkinTier,
+    virtualTodayOffset: state.virtualTodayOffset,  // ← Use actual state, not hardcoded 0
+    selectedSports: state.selectedSports,
+    weeklyTemplate: state.weeklyTemplate,
+    rehabIssues: state.rehabIssues,
+    rehabExercises: state.rehabExercises,
+    profileLevel: state.profileLevel,
+    profileGoals: state.profileGoals,
+    profileEquipment: state.profileEquipment,
+  };
+  
+  // Apply overrides (e.g., for parameter changes)
+  if (overrides) {
+    Object.assign(params, overrides);
+  }
+  
+  return params;
 }
 
 const GUEST_SESSIONS_KEY = 'fitness-tracker-guest-sessions';
@@ -86,24 +124,36 @@ function clearGuestData() {
   sessionStorage.removeItem(GUEST_SETTINGS_KEY);
 }
 
+const DEFAULT_SPORTS: string[] = ['calisthenics', 'running', 'walking', 'stretching'];
+const DEFAULT_REHAB_ISSUES: string[] = ['hips', 'shoulder', 'back', 'neck'];
+const DEFAULT_EQUIPMENT: Equipment = { pullup_bar: true, dumbbells_max_kg: 4 };
+
 function mapGoalToFitnessGoal(wizardGoal: string | undefined): FitnessGoal[] {
-  if (!wizardGoal) return [];
-  const mapping: Record<string, FitnessGoal> = {
-    strength: 'strength',
-    fitness: 'hypertrophy',
-    fatloss: 'endurance',
+  if (!wizardGoal) return ['rehabilitation', 'endurance'];
+  const mapping: Record<string, FitnessGoal[]> = {
+    strength: ['strength', 'endurance'],
+    fitness: ['hypertrophy', 'endurance'],
+    fatloss: ['endurance'],
   };
-  const goal = mapping[wizardGoal];
-  return goal ? [goal] : [];
+  return mapping[wizardGoal] || ['rehabilitation', 'endurance'];
 }
 
 function buildWeeklyTemplate(sports: string[]): WeeklyTemplate {
   if (sports.length === 0) {
+    return buildWeeklyTemplate(DEFAULT_SPORTS);
+  }
+
+  const hasCalisthenics = sports.includes('calisthenics');
+  const hasRunning = sports.includes('running');
+
+  if (hasCalisthenics && hasRunning) {
+    const other = sports.find(s => s !== 'calisthenics' && s !== 'running') || 'walking';
     return {
-      days: ['calisthenics', 'walking', 'stretching', 'calisthenics', 'walking', 'stretching', null] as (string | null)[],
-      sportOrder: ['calisthenics', 'walking', 'stretching'],
+      days: ['calisthenics', 'running', 'calisthenics', other, 'calisthenics', 'running', null] as (string | null)[],
+      sportOrder: ['calisthenics', 'running', other],
     };
   }
+
   const days: (string | null)[] = [];
   for (let i = 0; i < 7; i++) {
     days.push(sports[i % sports.length]);
@@ -172,10 +222,18 @@ type OrchestratorActions = {
 type AppStore = CheckinSlice & SessionSlice & UiSlice & DataSlice & DemoSlice & DerivedState & OrchestratorActions;
 
 const todayISO0 = makeTodayISO();
-const initialDerived = computeDerived([], [], null, [1, 2, 3, 4, 5, 6], 'unknown', todayISO0, 'medium', 0, ['calisthenics', 'walking', 'stretching'], {
-  days: ['calisthenics', 'walking', 'stretching', 'calisthenics', 'walking', 'stretching', null] as (string | null)[],
-  sportOrder: ['calisthenics', 'walking', 'stretching'] as string[],
-}, ['hips', 'shoulder', 'back'], [], 'beginner', ['rehabilitation'], { pullup_bar: true, dumbbells_max_kg: 4 });
+const initialDerived = computeDerived({
+  sessions: [], checkins: [], startDate: null, _trainDays: [1, 2, 3, 4, 5, 6],
+  manualOverride: 'unknown', todayISO: todayISO0, checkinTier: 'medium', virtualTodayOffset: 0,
+  selectedSports: ['calisthenics', 'running', 'walking', 'stretching'],
+  weeklyTemplate: {
+    days: ['calisthenics', 'running', 'calisthenics', 'stretching', 'calisthenics', 'running', null] as (string | null)[],
+    sportOrder: ['calisthenics', 'running', 'stretching'] as string[],
+  },
+  rehabIssues: ['hips', 'shoulder', 'back', 'neck'], rehabExercises: [],
+  profileLevel: 'intermediate', profileGoals: ['rehabilitation', 'endurance'],
+  profileEquipment: { pullup_bar: true, dumbbells_max_kg: 4 },
+});
 
 export const useAppStore = create<AppStore>((set, get) => {
   const checkin = createCheckinSlice(set, get as any);
@@ -211,8 +269,8 @@ export const useAppStore = create<AppStore>((set, get) => {
         const td = (settings.trainDays as number[] | null) || [1, 2, 3, 4, 5, 6];
         const ct = (settings.checkinTier as CheckinTier | null) || 'medium';
         const sg = (settings.selectedGadgets as string[] | null) || [];
-        const ss = (settings.selectedSports as string[] | null) || ['calisthenics', 'walking', 'stretching'];
-        const ri = (settings.rehabIssues as string[] | null) || ['hips', 'shoulder', 'back'];
+        const ss = (settings.selectedSports as string[] | null) || ['calisthenics', 'running', 'walking', 'stretching'];
+        const ri = (settings.rehabIssues as string[] | null) || ['hips', 'shoulder', 'back', 'neck'];
         const re = (settings.rehabExercises as string[] | null) || [];
 
         if (!settings.startDate || !settings.trainDays) {
@@ -225,10 +283,7 @@ export const useAppStore = create<AppStore>((set, get) => {
 
         const vto = ((settings as any).virtualTodayOffset as number | null) || 0;
         const weeklyTemplateFromSettings = (settings as any).weeklyTemplate as WeeklyTemplate | null;
-        const weeklyTemplate = weeklyTemplateFromSettings || {
-          days: ['calisthenics', 'walking', 'stretching', 'calisthenics', 'walking', 'stretching', null] as (string | null)[],
-          sportOrder: ss,
-        };
+        const weeklyTemplate = weeklyTemplateFromSettings || buildWeeklyTemplate(ss);
         const manualStatus = (ms || 'unknown') as ManualStatus;
 
         const hasExistingData = allSessions.length > 0 || allCheckins.length > 0;
@@ -256,11 +311,15 @@ export const useAppStore = create<AppStore>((set, get) => {
           }
         }
 
-        const derived = computeDerived(
-          sessions, checkins, sd, td, manualStatus, todayISO, ct, vto, ss, weeklyTemplate,
-          ri, re, (settings.level as any) || 'intermediate', (settings.goals as any) || [],
-          settings.equipment ? JSON.parse(settings.equipment as string) : {}
-        );
+        const derived = computeDerived({
+          sessions, checkins, startDate: sd, _trainDays: td,
+          manualOverride: manualStatus, todayISO,
+          checkinTier: ct, virtualTodayOffset: vto, selectedSports: ss, weeklyTemplate,
+          rehabIssues: ri, rehabExercises: re,
+          profileLevel: (settings.level as any) || 'intermediate',
+          profileGoals: (settings.goals as any) || [],
+          profileEquipment: settings.equipment ? JSON.parse(settings.equipment as string) : {},
+        });
 
         set({
           todayISO,
@@ -309,11 +368,7 @@ export const useAppStore = create<AppStore>((set, get) => {
     setCheckinTier: async (v) => {
       const s = get();
       await saveSetting('checkinTier', v);
-      const derived = computeDerived(
-        s.sessions, s.checkins, s.startDate, s.trainDays, s.manualOverride,
-        s.todayISO, v, s.virtualTodayOffset, s.selectedSports, s.weeklyTemplate,
-        s.rehabIssues, s.rehabExercises, s.profileLevel, s.profileGoals, s.profileEquipment
-      );
+      const derived = computeDerivedMemo(getDerivedParams(s, { checkinTier: v }));
       set({ checkinTier: v, ...derived });
     },
 
@@ -321,11 +376,7 @@ export const useAppStore = create<AppStore>((set, get) => {
       const s = get();
       await saveSetting('virtualTodayOffset', v);
       setVirtualTodayOffsetHelper(v);
-      const derived = computeDerived(
-        s.sessions, s.checkins, s.startDate, s.trainDays, s.manualOverride,
-        s.todayISO, s.checkinTier, v, s.selectedSports, s.weeklyTemplate,
-        s.rehabIssues, s.rehabExercises, s.profileLevel, s.profileGoals, s.profileEquipment
-      );
+      const derived = computeDerivedMemo(getDerivedParams(s, { virtualTodayOffset: v }));
       set({ virtualTodayOffset: v, ...derived });
     },
 
@@ -391,25 +442,23 @@ export const useAppStore = create<AppStore>((set, get) => {
 
     handleSaveSettings: async () => {
       const s = get();
-      const { editStartDate, editTrainDays, sessions, checkins, manualOverride, todayISO, checkinTier, selectedSports, weeklyTemplate, rehabIssues, rehabExercises, guestMode } = s;
+      const { editStartDate, editTrainDays, guestMode } = s;
       try {
         if (guestMode) {
           saveGuestSettings({ startDate: editStartDate, trainDays: editTrainDays });
-          const derived = computeDerived(
-            sessions, checkins, editStartDate, editTrainDays, manualOverride, todayISO,
-            checkinTier, 0, selectedSports, weeklyTemplate, rehabIssues, rehabExercises,
-            s.profileLevel, s.profileGoals, s.profileEquipment
-          );
+          const derived = computeDerivedMemo(getDerivedParams(s, {
+            startDate: editStartDate,
+            _trainDays: editTrainDays,
+          }));
           set({ startDate: editStartDate, trainDays: editTrainDays, showSettings: false, ...derived, showGuestModal: true });
           s.showToast('Настройки сохранены временно');
           return;
         }
         await saveSettings({ startDate: editStartDate, trainDays: editTrainDays });
-        const derived = computeDerived(
-          sessions, checkins, editStartDate, editTrainDays, manualOverride, todayISO,
-          checkinTier, 0, selectedSports, weeklyTemplate, rehabIssues, rehabExercises,
-          s.profileLevel, s.profileGoals, s.profileEquipment
-        );
+        const derived = computeDerivedMemo(getDerivedParams(s, {
+          startDate: editStartDate,
+          _trainDays: editTrainDays,
+        }));
         set({ startDate: editStartDate, trainDays: editTrainDays, showSettings: false, ...derived });
         s.showToast('Настройки сохранены');
       } catch (err) {
@@ -443,12 +492,7 @@ export const useAppStore = create<AppStore>((set, get) => {
 
         if (s.guestMode) {
           saveGuestCheckins(newCheckins);
-          const derived = computeDerived(
-            s.sessions, newCheckins, s.startDate, s.trainDays, s.manualOverride,
-            s.todayISO, s.checkinTier, s.virtualTodayOffset, s.selectedSports,
-            s.weeklyTemplate, s.rehabIssues, s.rehabExercises,
-            s.profileLevel, s.profileGoals, s.profileEquipment
-          );
+          const derived = computeDerivedMemo(getDerivedParams(s, { checkins: newCheckins }));
           set({ checkins: newCheckins, ...derived, showGuestModal: true });
           s.showToast('Чек-ин сохранён временно');
           return;
@@ -461,12 +505,7 @@ export const useAppStore = create<AppStore>((set, get) => {
           s.sessions, newCheckins, s.trainDays, s.startDate
         );
 
-        const derived = computeDerived(
-          s.sessions, newCheckins, s.startDate, s.trainDays, s.manualOverride,
-          s.todayISO, s.checkinTier, s.virtualTodayOffset, s.selectedSports,
-          s.weeklyTemplate, s.rehabIssues, s.rehabExercises,
-          s.profileLevel, s.profileGoals, s.profileEquipment
-        );
+        const derived = computeDerivedMemo(getDerivedParams(s, { checkins: newCheckins }));
 
         if (newAchievements.length > 0) {
           set({
@@ -492,11 +531,7 @@ export const useAppStore = create<AppStore>((set, get) => {
     handleManualOverrideChange: async status => {
       const s = get();
       await saveManualStatus(s.todayISO, status);
-      const derived = computeDerived(
-        s.sessions, s.checkins, s.startDate, s.trainDays, status, s.todayISO,
-        s.checkinTier, 0, s.selectedSports, s.weeklyTemplate,
-        s.rehabIssues, s.rehabExercises, s.profileLevel, s.profileGoals, s.profileEquipment
-      );
+      const derived = computeDerivedMemo(getDerivedParams(s, { manualOverride: status }));
       set({ manualOverride: status, ...derived });
     },
 
@@ -560,14 +595,9 @@ export const useAppStore = create<AppStore>((set, get) => {
 
       if (s.guestMode) {
         saveGuestSessions(newSessions);
-        const derived = computeDerived(
-          newSessions, s.checkins, s.startDate, s.trainDays, s.manualOverride,
-          s.todayISO, s.checkinTier, s.virtualTodayOffset, s.selectedSports,
-          s.weeklyTemplate, s.rehabIssues, s.rehabExercises,
-          s.profileLevel, s.profileGoals, s.profileEquipment
-        );
+        const derived = computeDerivedMemo(getDerivedParams(s, { sessions: newSessions }));
         set({
-          sessions: newSessions, rpe: 0, sessionNote: '', durationMinutes: 45,
+          sessions: newSessions, rpe: 5, sessionNote: '', durationMinutes: 45,
           pendingApreResults: [], pendingSetResults: [],
           postSessionFatigue: undefined as any, postSessionPain: undefined as any,
           ...derived, showGuestModal: true
@@ -576,15 +606,10 @@ export const useAppStore = create<AppStore>((set, get) => {
       }
 
       const newAchievements = await checkAchievements(newSessions, s.checkins, s.trainDays, s.startDate);
-      const derived = computeDerived(
-        newSessions, s.checkins, s.startDate, s.trainDays, s.manualOverride,
-        s.todayISO, s.checkinTier, s.virtualTodayOffset, s.selectedSports,
-        s.weeklyTemplate, s.rehabIssues, s.rehabExercises,
-        s.profileLevel, s.profileGoals, s.profileEquipment
-      );
+      const derived = computeDerivedMemo(getDerivedParams(s, { sessions: newSessions }));
 
       const baseState = {
-        sessions: newSessions, rpe: 0, sessionNote: '', durationMinutes: 45,
+        sessions: newSessions, rpe: 5, sessionNote: '', durationMinutes: 45,
         pendingApreResults: [], pendingSetResults: [],
         postSessionFatigue: undefined as any, postSessionPain: undefined as any,
       };
@@ -604,64 +629,40 @@ export const useAppStore = create<AppStore>((set, get) => {
 
     handleExportData: async () => {
       const s = get();
-      try {
-        const data = await exportAllData();
-        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `fitness-export-${s.todayISO}.json`;
-        a.click();
-        URL.revokeObjectURL(url);
-        s.showToast(`Экспортировано: ${s.sessions.length} тренировок, ${s.checkins.length} чек-инов`);
-      } catch (err) {
-        console.error('Export failed:', err);
-        s.showToast('Ошибка при экспорте данных', 'error');
-      }
+      await exportData(
+        { exportAllData, showToast: s.showToast },
+        s.todayISO,
+        s.sessions.length,
+        s.checkins.length,
+      );
     },
 
     handleImportData: async (file: File) => {
       const s = get();
-      try {
-        if (file.size > 5 * 1024 * 1024) throw new Error('Файл слишком большой (макс. 5 МБ)');
-        if (!file.name.endsWith('.json') && file.type !== 'application/json') throw new Error('Ожидается файл JSON');
-
-        const text = await file.text();
-        if (!text.trim()) throw new Error('Файл пуст');
-
-        let data: any;
-        try { data = JSON.parse(text); } catch { throw new Error('Невалидный JSON: проверьте синтаксис файла'); }
-
-        if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('Некорректный формат: ожидался объект с данными');
-
-        if (data.version && typeof data.version === 'number' && data.version > 3) throw new Error(`Неподдерживаемая версия экспорта: ${data.version}. Обновите приложение.`);
-
-        const hasExistingData = (s.sessions && s.sessions.length > 0) || (s.checkins && s.checkins.length > 0);
-        if (hasExistingData) {
-          try {
-            const backup = await exportAllData();
-            const backupKey = `fitness-backup-before-import-${Date.now()}`;
-            localStorage.setItem(backupKey, JSON.stringify(backup));
-            const backupKeys = Object.keys(localStorage).filter(k => k.startsWith('fitness-backup-')).sort();
-            while (backupKeys.length > 5) { localStorage.removeItem(backupKeys.shift()!); }
-          } catch (backupErr) { console.warn('Failed to create backup before import:', backupErr); }
-        }
-
-        await importAllData(data);
-        const [allSessions, allCheckins] = await Promise.all([getAllSessions(), getAllCheckins()]);
-        const derived = computeDerived(
-          allSessions, allCheckins, s.startDate, s.trainDays, s.manualOverride, s.todayISO,
-          s.checkinTier, 0, s.selectedSports, s.weeklyTemplate,
-          s.rehabIssues, s.rehabExercises, s.profileLevel, s.profileGoals, s.profileEquipment
-        );
-        set({ sessions: allSessions, checkins: allCheckins, ...derived });
-        s.showToast(`Данные импортированы: ${allSessions.length} тренировок, ${allCheckins.length} чек-инов`);
-      } catch (err) {
-        console.error('Import failed:', err);
-        const msg = err instanceof Error ? err.message : 'Не удалось импортировать файл. Проверьте формат JSON.';
-        s.showToast(msg, 'error');
-        throw err;
-      }
+      const result = await importData(file, {
+        exportAllData,
+        importAllData,
+        getAllSessions,
+        getAllCheckins,
+        computeDerived,
+        showToast: s.showToast,
+      }, {
+        sessions: s.sessions,
+        checkins: s.checkins,
+        startDate: s.startDate,
+        trainDays: s.trainDays,
+        manualOverride: s.manualOverride,
+        todayISO: s.todayISO,
+        checkinTier: s.checkinTier,
+        selectedSports: s.selectedSports,
+        weeklyTemplate: s.weeklyTemplate,
+        rehabIssues: s.rehabIssues,
+        rehabExercises: s.rehabExercises,
+        profileLevel: s.profileLevel,
+        profileGoals: s.profileGoals,
+        profileEquipment: s.profileEquipment,
+      });
+      set({ sessions: result.sessions, checkins: result.checkins, ...result.derived });
     },
 
     handleImportHealthSyncCSV: async (csvContent: string) => {
@@ -683,11 +684,10 @@ export const useAppStore = create<AppStore>((set, get) => {
           }
         }
         const [refreshedCheckins, refreshedSessions] = await Promise.all([getAllCheckins(), getAllSessions()]);
-        const derived = computeDerived(
-          refreshedSessions, refreshedCheckins, s.startDate, s.trainDays, s.manualOverride,
-          s.todayISO, s.checkinTier, s.virtualTodayOffset, s.selectedSports, s.weeklyTemplate,
-          s.rehabIssues, s.rehabExercises, s.profileLevel, s.profileGoals, s.profileEquipment
-        );
+        const derived = computeDerivedMemo(getDerivedParams(s, {
+          sessions: refreshedSessions,
+          checkins: refreshedCheckins,
+        }));
         set({ checkins: refreshedCheckins, sessions: refreshedSessions, ...derived });
         s.showToast(`Импорт завершён: обновлено ${result.updated}, пропущено ${result.skipped}`);
       } catch (err) {
@@ -702,14 +702,18 @@ export const useAppStore = create<AppStore>((set, get) => {
     confirmResetData: async () => {
       const s = get();
       try {
+        clearDerivedCache();  // Clear memoization cache
         await clearAllData();
         await saveSettings({ startDate: s.todayISO, trainDays: [1, 3, 5] });
-        const derived = computeDerived(
-          [], [], s.todayISO, [1, 3, 5], 'unknown', s.todayISO,
-          'medium', 0, s.selectedSports, s.weeklyTemplate, [], [],
-          'intermediate', [], {}
-        );
-        set({ sessions: [], checkins: [], rpe: 0, sessionNote: '', startDate: s.todayISO, trainDays: [1, 3, 5], showResetConfirm: false, pendingAchievement: null, ...derived });
+        const derived = computeDerived({
+          sessions: [], checkins: [], startDate: s.todayISO, _trainDays: [1, 3, 5],
+          manualOverride: 'unknown', todayISO: s.todayISO,
+          checkinTier: 'medium', virtualTodayOffset: 0,
+          selectedSports: s.selectedSports, weeklyTemplate: s.weeklyTemplate,
+          rehabIssues: [], rehabExercises: [],
+          profileLevel: 'intermediate', profileGoals: [], profileEquipment: {},
+        });
+        set({ sessions: [], checkins: [], rpe: 5, sessionNote: '', startDate: s.todayISO, trainDays: [1, 3, 5], showResetConfirm: false, pendingAchievement: null, ...derived });
         s.showToast('Все данные удалены');
       } catch (err) {
         console.error('Reset failed:', err);
@@ -731,11 +735,10 @@ export const useAppStore = create<AppStore>((set, get) => {
       try {
         await restoreFromBackup(backupId);
         const [allSessions, allCheckins] = await Promise.all([getAllSessions(), getAllCheckins()]);
-        const derived = computeDerived(
-          allSessions, allCheckins, s.startDate, s.trainDays, s.manualOverride, s.todayISO,
-          s.checkinTier, 0, s.selectedSports, s.weeklyTemplate,
-          s.rehabIssues, s.rehabExercises, s.profileLevel, s.profileGoals, s.profileEquipment
-        );
+        const derived = computeDerivedMemo(getDerivedParams(s, {
+          sessions: allSessions,
+          checkins: allCheckins,
+        }));
         set({ sessions: allSessions, checkins: allCheckins, ...derived });
         await s.refreshBackupList();
         s.showToast('Данные восстановлены из резервной копии');
@@ -768,14 +771,19 @@ export const useAppStore = create<AppStore>((set, get) => {
       ]);
       const demoOffset = -15;
       const selectedSports = ['running'];
-      const derived = computeDerived(
-        allSessions, allCheckins, allSessions.length > 0 ? allSessions[0].date : null,
-        [1, 3, 5], 'unknown', allCheckins.length > 0 ? allCheckins[allCheckins.length - 1].date : formatISO(new Date()),
-        'medium', demoOffset, selectedSports, {
+      const derived = computeDerived({
+        sessions: allSessions, checkins: allCheckins,
+        startDate: allSessions.length > 0 ? allSessions[0].date : null,
+        _trainDays: [1, 3, 5], manualOverride: 'unknown',
+        todayISO: allCheckins.length > 0 ? allCheckins[allCheckins.length - 1].date : formatISO(new Date()),
+        checkinTier: 'medium', virtualTodayOffset: demoOffset, selectedSports,
+        weeklyTemplate: {
           days: ['running', 'strength', null, 'running', 'strength', null, 'running'],
           sportOrder: ['running'],
-        }, [], [], 'intermediate', [], {}
-      );
+        },
+        rehabIssues: [], rehabExercises: [],
+        profileLevel: 'intermediate', profileGoals: [], profileEquipment: {},
+      });
       setVirtualTodayOffsetHelper(demoOffset);
       set({ ...derived, demoMode: true, dataLoaded: true, trainDays: [1, 3, 5], selectedSports, startDate: allSessions.length > 0 ? allSessions[0].date : formatISO(new Date()), virtualTodayOffset: demoOffset });
     },
@@ -817,13 +825,18 @@ export const useAppStore = create<AppStore>((set, get) => {
       const profileEquipment = profileConfig.settings.equipment ? JSON.parse(profileConfig.settings.equipment) : {};
       const checkinTier = profileConfig.settings.checkinTier || 'medium';
 
-      const derived = computeDerived(
-        allSessions, allCheckins, allSessions.length > 0 ? allSessions[0].date : null,
-        profileConfig.settings.trainDays || [1, 3, 5], 'unknown',
-        allCheckins.length > 0 ? allCheckins[allCheckins.length - 1].date : formatISO(new Date()),
-        checkinTier, demoOffset, selectedSports, profileConfig.weeklyTemplate,
-        [], [], profileLevel, profileConfig.settings.goals as any || [], profileEquipment
-      );
+      const derived = computeDerived({
+        sessions: allSessions, checkins: allCheckins,
+        startDate: allSessions.length > 0 ? allSessions[0].date : null,
+        _trainDays: profileConfig.settings.trainDays || [1, 3, 5],
+        manualOverride: 'unknown',
+        todayISO: allCheckins.length > 0 ? allCheckins[allCheckins.length - 1].date : formatISO(new Date()),
+        checkinTier, virtualTodayOffset: demoOffset, selectedSports,
+        weeklyTemplate: profileConfig.weeklyTemplate,
+        rehabIssues: [], rehabExercises: [],
+        profileLevel, profileGoals: profileConfig.settings.goals as any || [],
+        profileEquipment,
+      });
 
       setVirtualTodayOffsetHelper(demoOffset);
       set({
@@ -844,20 +857,22 @@ export const useAppStore = create<AppStore>((set, get) => {
         const selectedSports = data.selectedSports || [];
         const profileGoals = mapGoalToFitnessGoal(data.selectedGoal);
         const weeklyTemplate = buildWeeklyTemplate(selectedSports);
-
         await saveSettings({
           startDate: s.todayISO, trainDays: data.trainDays, checkinTier: tier,
           selectedGadgets: data.selectedGadgets || [], selectedSports,
-          rehabIssues: [], rehabExercises: [],
-          level: 'intermediate', goals: profileGoals, equipment: '{}',
+          rehabIssues: DEFAULT_REHAB_ISSUES, rehabExercises: [],
+          level: 'intermediate', goals: profileGoals,
+          equipment: JSON.stringify(DEFAULT_EQUIPMENT),
         });
 
         const allCheckins = await getAllCheckins();
-        const derived = computeDerived(
-          s.sessions, allCheckins, s.todayISO, data.trainDays, 'unknown', s.todayISO,
-          tier, 0, selectedSports, weeklyTemplate,
-          [], [], 'intermediate', profileGoals, {}
-        );
+        const derived = computeDerived({
+          sessions: s.sessions, checkins: allCheckins, startDate: s.todayISO,
+          _trainDays: data.trainDays, manualOverride: 'unknown', todayISO: s.todayISO,
+          checkinTier: tier, virtualTodayOffset: 0, selectedSports, weeklyTemplate,
+          rehabIssues: DEFAULT_REHAB_ISSUES, rehabExercises: [],
+          profileLevel: 'intermediate', profileGoals, profileEquipment: DEFAULT_EQUIPMENT,
+        });
 
         const newAchievements = await checkAchievements(
           s.sessions, allCheckins, data.trainDays, s.todayISO
@@ -869,8 +884,8 @@ export const useAppStore = create<AppStore>((set, get) => {
           selectedSports, checkins: allCheckins, ...derived,
           profileLevel: 'intermediate' as FitnessLevel,
           profileGoals,
-          profileEquipment: {} as Equipment,
-          rehabIssues: [],
+          profileEquipment: DEFAULT_EQUIPMENT,
+          rehabIssues: DEFAULT_REHAB_ISSUES,
           weeklyTemplate,
         };
 
@@ -912,22 +927,33 @@ export const useAppStore = create<AppStore>((set, get) => {
         const guestSessions = getGuestSessions();
         const guestCheckins = getGuestCheckins();
 
-        for (const session of guestSessions) await saveSession(session);
-        for (const checkin of guestCheckins) await saveCheckin(checkin);
+        // Batch writes: bulkPut is one IndexedDB transaction instead of N
+        // sequential puts. 30 sessions + 30 checkins: was 60 round-trips,
+        // now 2.
+        if (guestSessions.length || guestCheckins.length) {
+          const activeDb = getActiveDatabase();
+          const writeOps: Promise<unknown>[] = [];
+          if (guestSessions.length) writeOps.push(activeDb.sessions.bulkPut(guestSessions));
+          if (guestCheckins.length) writeOps.push(activeDb.checkins.bulkPut(guestCheckins));
+          await Promise.all(writeOps);
+        }
 
         await saveSettings({
           startDate: makeTodayISO(), trainDays: data.trainDays, checkinTier: tier,
           selectedGadgets: data.selectedGadgets || [], selectedSports,
-          rehabIssues: [], rehabExercises: [],
-          level: 'intermediate', goals: profileGoals, equipment: '{}',
+          rehabIssues: DEFAULT_REHAB_ISSUES, rehabExercises: [],
+          level: 'intermediate', goals: profileGoals,
+          equipment: JSON.stringify(DEFAULT_EQUIPMENT),
         });
 
         const [allSessions, allCheckins] = await Promise.all([getAllSessions(), getAllCheckins()]);
-        const derived = computeDerived(
-          allSessions, allCheckins, makeTodayISO(), data.trainDays, 'unknown', makeTodayISO(),
-          tier, 0, selectedSports, weeklyTemplate,
-          [], [], 'intermediate', profileGoals, {}
-        );
+        const derived = computeDerived({
+          sessions: allSessions, checkins: allCheckins, startDate: makeTodayISO(),
+          _trainDays: data.trainDays, manualOverride: 'unknown', todayISO: makeTodayISO(),
+          checkinTier: tier, virtualTodayOffset: 0, selectedSports, weeklyTemplate,
+          rehabIssues: DEFAULT_REHAB_ISSUES, rehabExercises: [],
+          profileLevel: 'intermediate', profileGoals, profileEquipment: DEFAULT_EQUIPMENT,
+        });
 
         const newAchievements = await checkAchievements(
           allSessions, allCheckins, data.trainDays, makeTodayISO()
@@ -942,8 +968,8 @@ export const useAppStore = create<AppStore>((set, get) => {
           selectedSports, guestMode: false, showGuestModal: false, ...derived,
           profileLevel: 'intermediate' as FitnessLevel,
           profileGoals,
-          profileEquipment: {} as Equipment,
-          rehabIssues: [],
+          profileEquipment: DEFAULT_EQUIPMENT,
+          rehabIssues: DEFAULT_REHAB_ISSUES,
           weeklyTemplate,
         };
 
