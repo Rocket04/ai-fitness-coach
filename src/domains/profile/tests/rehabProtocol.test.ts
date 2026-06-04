@@ -60,7 +60,7 @@ describe('buildRehabSession', () => {
     expect(session!.sessionType).toBe('mobility');
     expect(session!.sport).toBe('stretching');
     expect(session!.exercises.length).toBeGreaterThan(0);
-    expect(session!.exercises.length).toBe(5);
+    expect(session!.exercises.length).toBe(4);
     expect(session!.name).toBe('Hip Rehab');
   });
 
@@ -97,15 +97,28 @@ describe('getRehabPreWorkoutExercises', () => {
     expect(getRehabPreWorkoutExercises([])).toHaveLength(0);
   });
 
-  it('returns hip rotation pre-workout for hips', () => {
+  it('returns hip pre-workout exercises for hips', () => {
     const exercises = getRehabPreWorkoutExercises(['hips']);
-    expect(exercises.length).toBeGreaterThan(0);
+    expect(exercises.length).toBe(3);
     const hasHipRotation = exercises.some(e => e.n.toLowerCase().includes('вращения'));
     expect(hasHipRotation).toBe(true);
+    const hasHipFlexor = exercises.some(e => e.n.toLowerCase().includes('сгибател'));
+    expect(hasHipFlexor).toBe(true);
+    const hasGluteActivation = exercises.some(e => e.n.toLowerCase().includes('ягодиц'));
+    expect(hasGluteActivation).toBe(true);
   });
 
-  it('returns empty for shoulder (no pre-workout exercises)', () => {
+  it('returns shoulder pre-workout exercises for shoulder', () => {
     const exercises = getRehabPreWorkoutExercises(['shoulder']);
-    expect(exercises).toHaveLength(0);
+    expect(exercises.length).toBe(5);
+    const hasScapPushUp = exercises.some(e => e.n.toLowerCase().includes('сломанная'));
+    expect(hasScapPushUp).toBe(true);
+  });
+
+  it('returns postural pre-workout exercises for back', () => {
+    const exercises = getRehabPreWorkoutExercises(['back']);
+    expect(exercises.length).toBe(2);
+    const hasPallof = exercises.some(e => e.n.toLowerCase().includes('паллофа'));
+    expect(hasPallof).toBe(true);
   });
 });

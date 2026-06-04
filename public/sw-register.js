@@ -8,9 +8,11 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('/sw.js').then(reg => {
     console.log('Service Worker registered:', reg.scope);
 
-    setInterval(() => {
-      reg.update().catch(() => {});
-    }, 60000);
+    // Update check on tab return (browser also auto-checks on every
+    // navigation). Long-interval fallback for long-running tabs.
+    const onVisible = () => { if (!document.hidden) reg.update().catch(() => {}); };
+    document.addEventListener('visibilitychange', onVisible);
+    setInterval(() => { reg.update().catch(() => {}); }, 60 * 60 * 1000);
 
     reg.addEventListener('updatefound', () => {
       const newWorker = reg.installing;

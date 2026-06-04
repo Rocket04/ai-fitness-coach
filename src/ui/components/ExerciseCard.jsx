@@ -21,7 +21,7 @@ function levelLabel(level) {
 
 /** RPE шкала 1–10 для одного подхода */
 function RpeSlider({ value, onChange }) {
-  const displayValue = value ?? 0;
+  const displayValue = value ?? 5;
   const zoneColor = displayValue <= 3 ? 'var(--green)' : displayValue <= 6 ? 'var(--yellow)' : displayValue <= 8 ? 'var(--orange)' : 'var(--red)';
   return React.createElement('div', {
     className: styles['set-rpe-slider'],
@@ -224,7 +224,7 @@ export default function ExerciseCard({ ex, recoveryScore = 100, onApreResult, on
                   });
                 }
                 if (typeof onSetComplete === 'function') {
-                  onSetComplete(ex.n, setNum, nowChecked, nowChecked ? repsValue : 0, nowChecked ? rpe : undefined);
+                  onSetComplete(ex.n, setNum, nowChecked, nowChecked ? repsValue : 0, nowChecked ? (rpe ?? 5) : undefined);
                 }
               },
             }),

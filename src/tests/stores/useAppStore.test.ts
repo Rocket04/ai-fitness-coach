@@ -24,6 +24,10 @@ vi.mock('../../data/storage.js', () => ({
   saveManualStatus: vi.fn().mockResolvedValue(undefined),
   activateDemoData: vi.fn().mockResolvedValue(undefined),
   deactivateDemoData: vi.fn().mockResolvedValue(undefined),
+  getActiveDatabase: vi.fn(() => ({
+    sessions: { bulkPut: vi.fn().mockResolvedValue(undefined) },
+    checkins: { bulkPut: vi.fn().mockResolvedValue(undefined) },
+  })),
 }));
 
 vi.mock('../../domains/recovery/advice.js', () => ({
@@ -40,6 +44,18 @@ vi.mock('../../domains/onboarding/onboardingStorage.js', () => ({
   isOnboardingCompleted: vi.fn().mockReturnValue(true),
   resetOnboardingStatus: vi.fn(),
 }));
+
+// jsdom doesn't provide proper Storage prototype in this env
+// Provide a minimal localStorage so tests can assert on it
+const localStorageMock = {
+  getItem: vi.fn(() => null),
+  setItem: vi.fn(),
+  removeItem: vi.fn(),
+  clear: vi.fn(),
+  get length() { return 0; },
+  key: vi.fn(() => null),
+};
+vi.stubGlobal('localStorage', localStorageMock);
 
 /** Reset store to a clean state before each test */
 async function resetStore() {
@@ -451,12 +467,16 @@ describe('weekly adherence multiplier', () => {
 
     useAppStore.setState({ sessions });
     const s = useAppStore.getState();
-    useAppStore.setState(computeDerived(
-      s.sessions, s.checkins, s.startDate, s.trainDays,
-      s.manualOverride, s.todayISO, s.checkinTier, s.virtualTodayOffset,
-      s.selectedSports, s.weeklyTemplate, s.rehabIssues, s.rehabExercises,
-      s.profileLevel, s.profileGoals, s.profileEquipment
-    ));
+    useAppStore.setState(computeDerived({
+      sessions: s.sessions, checkins: s.checkins, startDate: s.startDate,
+      _trainDays: s.trainDays, manualOverride: s.manualOverride,
+      todayISO: s.todayISO, checkinTier: s.checkinTier,
+      virtualTodayOffset: s.virtualTodayOffset, selectedSports: s.selectedSports,
+      weeklyTemplate: s.weeklyTemplate, rehabIssues: s.rehabIssues,
+      rehabExercises: s.rehabExercises,
+      profileLevel: s.profileLevel, profileGoals: s.profileGoals,
+      profileEquipment: s.profileEquipment,
+    }));
 
     const state = useAppStore.getState();
     expect(state.weeklyAdherenceMultiplier).toBe(1.2);
@@ -472,12 +492,16 @@ describe('weekly adherence multiplier', () => {
 
     useAppStore.setState({ sessions });
     const s = useAppStore.getState();
-    useAppStore.setState(computeDerived(
-      s.sessions, s.checkins, s.startDate, s.trainDays,
-      s.manualOverride, s.todayISO, s.checkinTier, s.virtualTodayOffset,
-      s.selectedSports, s.weeklyTemplate, s.rehabIssues, s.rehabExercises,
-      s.profileLevel, s.profileGoals, s.profileEquipment
-    ));
+    useAppStore.setState(computeDerived({
+      sessions: s.sessions, checkins: s.checkins, startDate: s.startDate,
+      _trainDays: s.trainDays, manualOverride: s.manualOverride,
+      todayISO: s.todayISO, checkinTier: s.checkinTier,
+      virtualTodayOffset: s.virtualTodayOffset, selectedSports: s.selectedSports,
+      weeklyTemplate: s.weeklyTemplate, rehabIssues: s.rehabIssues,
+      rehabExercises: s.rehabExercises,
+      profileLevel: s.profileLevel, profileGoals: s.profileGoals,
+      profileEquipment: s.profileEquipment,
+    }));
 
     const state = useAppStore.getState();
     expect(state.weeklyAdherenceMultiplier).toBe(0.8);
@@ -493,12 +517,16 @@ describe('weekly adherence multiplier', () => {
 
     useAppStore.setState({ sessions });
     const s = useAppStore.getState();
-    useAppStore.setState(computeDerived(
-      s.sessions, s.checkins, s.startDate, s.trainDays,
-      s.manualOverride, s.todayISO, s.checkinTier, s.virtualTodayOffset,
-      s.selectedSports, s.weeklyTemplate, s.rehabIssues, s.rehabExercises,
-      s.profileLevel, s.profileGoals, s.profileEquipment
-    ));
+    useAppStore.setState(computeDerived({
+      sessions: s.sessions, checkins: s.checkins, startDate: s.startDate,
+      _trainDays: s.trainDays, manualOverride: s.manualOverride,
+      todayISO: s.todayISO, checkinTier: s.checkinTier,
+      virtualTodayOffset: s.virtualTodayOffset, selectedSports: s.selectedSports,
+      weeklyTemplate: s.weeklyTemplate, rehabIssues: s.rehabIssues,
+      rehabExercises: s.rehabExercises,
+      profileLevel: s.profileLevel, profileGoals: s.profileGoals,
+      profileEquipment: s.profileEquipment,
+    }));
 
     const state = useAppStore.getState();
     expect(state.weeklyAdherenceMultiplier).toBe(1.0);
@@ -684,11 +712,11 @@ describe('onboarding — completeOnboarding', () => {
     expect(settingsCall.startDate).toBe('2026-05-26');
     expect(settingsCall.trainDays).toEqual([1, 3, 5]);
     expect(settingsCall.selectedSports).toEqual(['running', 'strength_gym']);
-    expect(settingsCall.rehabIssues).toEqual([]);
+    expect(settingsCall.rehabIssues).toEqual(['hips', 'shoulder', 'back', 'neck']);
     expect(settingsCall.rehabExercises).toEqual([]);
-    expect(settingsCall.goals).toEqual(['strength']);
+    expect(settingsCall.goals).toEqual(['strength', 'endurance']);
     expect(settingsCall.level).toBe('intermediate');
-    expect(settingsCall.equipment).toBe('{}');
+    expect(settingsCall.equipment).toBe(JSON.stringify({ pullup_bar: true, dumbbells_max_kg: 4 }));
 
     // No localStorage dead keys written
     expect(localStorage.getItem('fitness-tracker-goal')).toBeNull();
@@ -708,7 +736,7 @@ describe('onboarding — completeOnboarding', () => {
       selectedGadgets: ['smart_watch'],
     });
 
-    expect(vi.mocked(saveSettings).mock.calls[0][0].goals).toEqual(['hypertrophy']);
+    expect(vi.mocked(saveSettings).mock.calls[0][0].goals).toEqual(['hypertrophy', 'endurance']);
   });
 
   it('builds weekly template from selected sports', async () => {
@@ -728,7 +756,7 @@ describe('onboarding — completeOnboarding', () => {
     expect(state.weeklyTemplate.days[6]).toBeNull();
   });
 
-  it('sets no rehab issues by default', async () => {
+  it('sets default rehab issues', async () => {
     const { useAppStore } = await import('../../store/index.js');
 
     await useAppStore.getState().completeOnboarding({
@@ -738,10 +766,10 @@ describe('onboarding — completeOnboarding', () => {
       selectedGadgets: ['smart_watch'],
     });
 
-    expect(useAppStore.getState().rehabIssues).toEqual([]);
+    expect(useAppStore.getState().rehabIssues).toEqual(['hips', 'shoulder', 'back', 'neck']);
   });
 
-  it('sets profile equipment to empty object by default', async () => {
+  it('sets profile equipment with default gear', async () => {
     const { useAppStore } = await import('../../store/index.js');
 
     await useAppStore.getState().completeOnboarding({
@@ -752,7 +780,7 @@ describe('onboarding — completeOnboarding', () => {
     });
 
     const state = useAppStore.getState();
-    expect(state.profileEquipment).toEqual({});
+    expect(state.profileEquipment).toEqual({ pullup_bar: true, dumbbells_max_kg: 4 });
     expect(state.profileLevel).toBe('intermediate');
     expect(state.profileGoals).toEqual(['endurance']);
   });
@@ -809,7 +837,7 @@ describe('onboarding — completeGuestModeOnboarding', () => {
 
   it('migrates guest data from sessionStorage to IndexedDB', async () => {
     const { useAppStore } = await import('../../store/index.js');
-    const { saveSession, saveCheckin } = await import('../../data/storage.js');
+    const { getActiveDatabase } = await import('../../data/storage.js');
     const { markOnboardingCompleted } = await import('../../domains/onboarding/onboardingStorage.js');
 
     await useAppStore.getState().completeGuestModeOnboarding({
@@ -819,16 +847,17 @@ describe('onboarding — completeGuestModeOnboarding', () => {
       selectedGadgets: ['smart_watch'],
     });
 
-    // Guest data migrated to IndexedDB
-    expect(vi.mocked(saveSession)).toHaveBeenCalledWith(guestSessions[0]);
-    expect(vi.mocked(saveCheckin)).toHaveBeenCalledWith(guestCheckins[0]);
+    // Guest data migrated to IndexedDB via bulkPut on active database
+    const activeDb = vi.mocked(getActiveDatabase).mock.results[0].value;
+    expect(activeDb.sessions.bulkPut).toHaveBeenCalledWith(guestSessions);
+    expect(activeDb.checkins.bulkPut).toHaveBeenCalledWith(guestCheckins);
 
     // Settings saved with profile data
     const { saveSettings } = await import('../../data/storage.js');
     expect(vi.mocked(saveSettings)).toHaveBeenCalledOnce();
     const settingsCall = vi.mocked(saveSettings).mock.calls[0][0];
-    expect(settingsCall.rehabIssues).toEqual([]);
-    expect(settingsCall.goals).toEqual(['hypertrophy']);
+    expect(settingsCall.rehabIssues).toEqual(['hips', 'shoulder', 'back', 'neck']);
+    expect(settingsCall.goals).toEqual(['hypertrophy', 'endurance']);
 
     // Onboarding marked as completed
     expect(vi.mocked(markOnboardingCompleted)).toHaveBeenCalledOnce();
@@ -866,8 +895,8 @@ describe('onboarding — completeGuestModeOnboarding', () => {
 
   it('handles errors gracefully with error toast', async () => {
     const { useAppStore } = await import('../../store/index.js');
-    const { saveSession } = await import('../../data/storage.js');
-    vi.mocked(saveSession).mockRejectedValueOnce(new Error('DB error'));
+    const { saveSettings } = await import('../../data/storage.js');
+    vi.mocked(saveSettings).mockRejectedValueOnce(new Error('DB error'));
 
     await expect(
       useAppStore.getState().completeGuestModeOnboarding({

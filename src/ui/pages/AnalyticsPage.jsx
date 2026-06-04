@@ -8,7 +8,7 @@ import { useAppStore } from '../../store/index.js';
 import TrendChart from './TrendChart.tsx';
 import WarningsList from './WarningsList.jsx';
 import WeeklySummary from './WeeklySummary.jsx';
-import EmptyState from '../components/EmptyState.jsx';
+import EmptyState from '../components/EmptyState.js';
 import { SkeletonLine } from '../components/Skeleton.jsx';
 
 export default function AnalyticsPage() {

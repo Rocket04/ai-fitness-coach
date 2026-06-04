@@ -37,7 +37,6 @@ import {
   getOvertrainingWarning,
   calculateWeeklyCompletionRate,
 } from '../domains/analytics/analytics.js';
-import { getAllCorrelations } from '../domains/analytics/correlations.js';
 import { parseLocalDate, formatISO, getAppDateSync, mondayOfWeek, addDays } from '../shared/helpers.js';
 import { buildWeeklyPlanDays } from '../domains/training/planning/weeklyPlan.js';
 
@@ -66,7 +65,6 @@ export interface DerivedState {
   trainingDone: boolean;
   streak: number;
   coachAdvice: string[];
-  correlations: import('../domains/analytics/correlations.js').CorrelationResult[];
   trendData7: TrendPoint[];
   trendData30: TrendPoint[];
   rpeTrend7: RpeTrendPoint[];
@@ -82,23 +80,45 @@ function makeTomorrowDate(todayISO: string, virtualOffset: number = 0): Date {
   return d;
 }
 
+export interface ComputeDerivedParams {
+  sessions: Session[];
+  checkins: Checkin[];
+  startDate: string | null;
+  _trainDays: number[];
+  manualOverride: ManualStatus;
+  todayISO: string;
+  checkinTier?: CheckinTier;
+  virtualTodayOffset?: number;
+  selectedSports?: string[];
+  weeklyTemplate?: WeeklyTemplate;
+  rehabIssues?: string[];
+  rehabExercises?: string[];
+  profileLevel?: FitnessLevel;
+  profileGoals?: FitnessGoal[];
+  profileEquipment?: Equipment;
+}
+
 export function computeDerived(
-  sessions: Session[],
-  checkins: Checkin[],
-  startDate: string | null,
-  _trainDays: number[],
-  manualOverride: ManualStatus,
-  todayISO: string,
-  checkinTier: CheckinTier = 'medium',
-  virtualTodayOffset: number = 0,
-  selectedSports: string[] = [],
-  weeklyTemplate?: WeeklyTemplate,
-  rehabIssues: string[] = [],
-  rehabExercises: string[] = [],
-  profileLevel: FitnessLevel = 'intermediate',
-  profileGoals: FitnessGoal[] = [],
-  profileEquipment: Equipment = {}
+  params: ComputeDerivedParams
 ): DerivedState {
+  const {
+    sessions,
+    checkins,
+    startDate,
+    _trainDays,
+    manualOverride,
+    todayISO,
+    checkinTier = 'medium',
+    virtualTodayOffset = 0,
+    selectedSports = [],
+    weeklyTemplate,
+    rehabIssues = [],
+    rehabExercises = [],
+    profileLevel = 'intermediate',
+    profileGoals = [],
+    profileEquipment = {}
+  } = params;
+  void _trainDays;
   const todayDate = parseLocalDate(todayISO) ?? getAppDateSync(virtualTodayOffset);
   const tomorrowDate = makeTomorrowDate(todayISO, virtualTodayOffset);
 
@@ -185,7 +205,6 @@ export function computeDerived(
 
   const streak = getStreak(checkins);
   const coachAdvice = getCoachAdvice(recoveryScore, lastCheckin || {}, [], weeklySummary);
-  const correlations = getAllCorrelations(checkins, checkinTier);
 
   const trendData7 = getTrendData(checkins, checkins, 7, checkinTier);
   const trendData30 = getTrendData(checkins, checkins, 30, checkinTier);
@@ -236,6 +255,5 @@ export function computeDerived(
     weeklyAverages,
     trendWarnings,
     overtrainingWarning,
-    correlations,
   };
 }

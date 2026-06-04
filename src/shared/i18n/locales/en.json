@@ -92,13 +92,17 @@
     "fatigue": "Fatigue (1-10)",
     "pain": "Pain (0-10)",
     "setProgress": "Sets completed: {{completed}} of {{total}}",
+    "exerciseProgress": "Exercises completed: {{completed}} of {{total}}",
     "startWorkout": "Start Workout",
     "hint": "Energy, mood, muscle soreness",
     "doCheckin": "Complete check-in",
     "workoutCompleted": "✅ Workout completed",
     "viewResults": "📋 View results",
     "resetWorkout": "🔄 Reset workout",
-    "resetWorkoutConfirm": "Reset the last workout? All set completion data will be deleted."
+    "resetWorkoutConfirm": "Reset the last workout? All set completion data will be deleted.",
+    "workoutComplete": "Workout complete!",
+    "workoutSummary": "Workout Summary",
+    "noExercises": "No exercises"
   },
 
   "recovery": {
@@ -269,7 +273,14 @@
     "calisthenicsWeightPlaceholder": "Weight (kg)",
     "calisthenicsRepsPlaceholder": "Reps",
     "calisthenicsEstimatedRM": "Estimated RM: ~ {{rm}} kg",
-    "calisthenicsWeightExample": "Example: 6 pull-ups with +5 kg backpack → enter weight 5, reps 6"
+    "calisthenicsWeightExample": "Example: 6 pull-ups with +5 kg backpack → enter weight 5, reps 6",
+    "sets": "sets",
+    "next": "Next",
+    "complete": "Complete",
+    "skip": "Skip",
+    "back": "Back",
+    "amrapReps": "AMRAP reps",
+    "amrapHint": "Do as many reps as possible"
   },
 
   "rpe": {

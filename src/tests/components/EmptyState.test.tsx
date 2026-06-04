@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
-import EmptyState from '../../ui/components/EmptyState.jsx';
+import EmptyState from '../../ui/components/EmptyState.js';
 
 describe('EmptyState', () => {
   it('renders title', () => {

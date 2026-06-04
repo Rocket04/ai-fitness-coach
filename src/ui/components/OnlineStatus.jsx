@@ -1,6 +1,6 @@
 import React from 'react';
 import { Wifi, WifiOff } from 'lucide-react';
-import useOnlineStatus from '../../hooks/useOnlineStatus.js';
+import useOnlineStatus from '../../shared/hooks/useOnlineStatus.js';
 
 export default function OnlineStatus() {
   const isOnline = useOnlineStatus();

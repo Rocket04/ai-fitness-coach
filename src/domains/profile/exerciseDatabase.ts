@@ -156,6 +156,19 @@ rehabFor: [],
     defaultReps: '12-15',
     frequency: '4x/week',
   },
+  'glute_activation_standing': {
+    id: 'glute_activation_standing',
+    name: 'Активация ягодиц стоя',
+    targetMuscles: ['glutes', 'core'],
+    equipment: [],
+    avoidIf: [],
+    rehabFor: ['hips'],
+    techniqueNotes: 'Стоя, перенос веса на одну ногу, вторая нога отводится назад-вверх с сокращением ягодицы. Без инерции, только мышцами.',
+    defaultSets: '2',
+    defaultReps: '10',
+    perSide: true,
+    frequency: 'pre-workout',
+  },
   'hip_rotations_standing': {
     id: 'hip_rotations_standing',
     name: 'Контролируемые вращения в тазобедренном суставе',
@@ -339,10 +352,27 @@ rehabFor: [],
   'wall_slide': {
     id: 'wall_slide',
     name: 'Wall slide',
-    targetMuscles: ['shoulders', 'upper_back'],
+    targetMuscles: ['shoulders', 'upper_back', 'lower_traps', 'rhomboids'],
     equipment: [],
     avoidIf: [],
-    rehabFor: ['shoulder'],
+    rehabFor: ['shoulder', 'posture'],
+    techniqueNotes: 'Стоя спиной к стене, поясница и плечи прижаты. Руки согнуты в локтях под 90°, предплечья и кисти касаются стены. Медленно скользить руками вверх, не отрывая спины и рук от стены, затем вниз.',
+    defaultSets: '2',
+    defaultReps: '10',
+    frequency: 'pre-workout',
+  },
+  'pallof_press': {
+    id: 'pallof_press',
+    name: 'Жим Паллофа (Pallof Press)',
+    targetMuscles: ['core', 'obliques', 'transverse_abdominis'],
+    equipment: ['resistance_band'],
+    avoidIf: [],
+    rehabFor: ['back'],
+    techniqueNotes: 'Стоя боком к точке крепления ленты на уровне груди. Выжать руки вперёд, удерживая корпус неподвижным. Если нет ленты: сцепить руки в замок перед грудью, давить ладонями друг в друга, выжимая вперёд — корпус остаётся неподвижен.',
+    defaultSets: '2',
+    defaultReps: '10-15',
+    perSide: true,
+    frequency: 'pre-workout',
   },
   'face_pull': {
     id: 'face_pull',
@@ -359,6 +389,23 @@ rehabFor: [],
     equipment: ['resistance_band', 'dumbbell'],
     avoidIf: [],
     rehabFor: ['shoulder'],
+    techniqueNotes: 'Лёжа на боку, согнутая под 90° рука прижата к корпусу. Локоть к боку, предплечье с гантелью/резинкой от пола — ротация наружу без движения корпуса. Медленно, с контролем.',
+    defaultSets: '3',
+    defaultReps: '15',
+    perSide: true,
+    frequency: '3x/week',
+  },
+  'scapular_push_up': {
+    id: 'scapular_push_up',
+    name: 'Сломанная стрела (Scapular Push-Up)',
+    targetMuscles: ['serratus_anterior', 'traps', 'core'],
+    equipment: [],
+    avoidIf: ['shoulder'],
+    rehabFor: ['shoulder', 'back'],
+    techniqueNotes: 'В упоре лёжа на прямых руках, сводить и разводить лопатки, не сгибая локтей. Для начала — с колен или от стены.',
+    defaultSets: '2',
+    defaultReps: '10',
+    frequency: 'pre-workout',
   },
   'scapular_pull_up': {
     id: 'scapular_pull_up',
@@ -505,6 +552,44 @@ rehabFor: [],
     avoidIf: ['shoulder', 'wrist'],
     rehabFor: ['back', 'knees'],
   },
+  'standing_woodchopper': {
+    id: 'standing_woodchopper',
+    name: 'Дроворуб стоя',
+    targetMuscles: ['core', 'obliques', 'shoulders'],
+    equipment: [],
+    avoidIf: [],
+    rehabFor: ['back'],
+    techniqueNotes: 'Стоя, ноги на ширине плеч. Руки сцеплены в замок, имитация рубки дров по диагонали сверху-вниз. Кор в напряжении, движение от кора, а не от рук.',
+    defaultSets: '3',
+    defaultReps: '10-12 per side',
+    perSide: true,
+    frequency: '3x/week',
+  },
+  'rear_delt_fly_standing': {
+    id: 'rear_delt_fly_standing',
+    name: 'Разведение рук стоя (rear delt fly)',
+    targetMuscles: ['rear_delts', 'upper_back', 'rhomboids'],
+    equipment: ['dumbbell'],
+    avoidIf: [],
+    rehabFor: ['shoulder', 'neck'],
+    techniqueNotes: 'Стоя, лёгкий наклон корпуса вперёд, руки с гантелями 1.5-4кг. Разведение рук в стороны-назад с акцентом на заднюю дельту. Локти чуть согнуты, лопатки сведены.',
+    defaultSets: '3',
+    defaultReps: '12-15',
+    frequency: '3x/week',
+  },
+  'bulgarian_split_squat': {
+    id: 'bulgarian_split_squat',
+    name: 'Болгарский сплит-присед с гантелями',
+    targetMuscles: ['glutes', 'quads', 'hamstrings', 'core'],
+    equipment: ['dumbbell'],
+    avoidIf: ['knees'],
+    rehabFor: ['hips'],
+    techniqueNotes: 'Задняя нога на возвышении (стул/скамья), передняя — на полу. Длинный шаг для акцента на ягодицы. Опускаться до параллели бедра, колено не заходит за носок. Гантели 4кг по бокам или у груди.',
+    defaultSets: '3',
+    defaultReps: '8-10 per side',
+    perSide: true,
+    frequency: '3x/week',
+  },
 };
 
 export function getSafeExercises(rehabIssues: string[]): ExerciseInfo[] {
@@ -540,7 +625,6 @@ export function filterExercisesForRehab(
 
   const result: { n: string; s: string; r: string; w?: string }[] = [];
   let wasAdapted = false;
-  let replacedCount = 0;
 
   for (const ex of exercises) {
     const exNameLower = ex.n.toLowerCase();
@@ -552,7 +636,6 @@ export function filterExercisesForRehab(
     if (libEntry && libEntry.substituteWith && libEntry.substituteWith.length > 0 &&
         libEntry.avoidIf.some(i => rehabIssues.includes(i))) {
       wasAdapted = true;
-      replacedCount++;
       for (const subId of libEntry.substituteWith) {
         const subLib = exerciseLibrary[subId];
         if (subLib && (!rehabExercises.length || rehabExercises.includes(subId))) {
@@ -573,7 +656,6 @@ export function filterExercisesForRehab(
       result.push(ex);
     } else {
       wasAdapted = true;
-      replacedCount++;
       const availableRehab = rehabList.filter(r =>
         !result.some(existing => existing.n === r.name) &&
         (!rehabExercises.length || rehabExercises.includes(r.id))

@@ -58,18 +58,20 @@ describe('Achievement System', () => {
   });
 
   describe('checkAchievements', () => {
-    it('first checkin unlocks First Check-in achievement', async () => {
+    it('7 checkins unlocks First Week achievement', async () => {
       mockToArray.mockResolvedValue([]);
       const { checkAchievements } = await import('../achievements.js');
-      const newAchievements = await checkAchievements([], [makeCheckin('2025-01-10')], [], null);
+      const checkins = Array.from({ length: 7 }, (_, i) => makeCheckin(`2025-01-${10 + i}`));
+      const newAchievements = await checkAchievements([], checkins, [], null);
       expect(newAchievements.some(a => a.key === 'checkin_first')).toBe(true);
     });
 
-    it('completed workout unlocks First Workout achievement', async () => {
+    it('30 checkins unlocks First Month achievement', async () => {
       mockToArray.mockResolvedValue([]);
       const { checkAchievements } = await import('../achievements.js');
-      const newAchievements = await checkAchievements([makeSession('2025-01-10', 'A')], [], [], null);
-      expect(newAchievements.some(a => a.key === 'workout_first')).toBe(true);
+      const checkins = Array.from({ length: 30 }, (_, i) => makeCheckin(`2025-01-${i + 1}`));
+      const newAchievements = await checkAchievements([], checkins, [], null);
+      expect(newAchievements.some(a => a.key === 'checkin_month')).toBe(true);
     });
 
     it('no data yields no new achievements', async () => {
@@ -82,34 +84,32 @@ describe('Achievement System', () => {
     it('already-unlocked achievements are skipped', async () => {
       mockToArray.mockResolvedValue([{ achievementKey: 'checkin_first', earnedAt: Date.now() }]);
       const { checkAchievements } = await import('../achievements.js');
-      const newAchievements = await checkAchievements([], [makeCheckin('2025-01-10')], [], null);
+      const checkins = Array.from({ length: 7 }, (_, i) => makeCheckin(`2025-01-${10 + i}`));
+      const newAchievements = await checkAchievements([], checkins, [], null);
       expect(newAchievements.some(a => a.key === 'checkin_first')).toBe(false);
     });
   });
 
   describe('getAchievementStatus', () => {
-    it('shows progress toward workout goal', async () => {
+    it('shows progress toward monthly goal', async () => {
       mockToArray.mockResolvedValue([]);
       const { getAchievementStatus } = await import('../achievements.js');
-      const status = await getAchievementStatus(
-        [makeSession('2025-01-10', 'A'), makeSession('2025-01-11', 'A')],
-        [],
-        [],
-        null
-      );
-      const workoutTrio = status.find(a => a.key === 'workout_trio');
-      expect(workoutTrio).toBeDefined();
-      const progress = (workoutTrio as any).progress;
+      const checkins = Array.from({ length: 10 }, (_, i) => makeCheckin(`2025-01-${i + 1}`));
+      const status = await getAchievementStatus([], checkins, [], null);
+      const monthlyGoal = status.find(a => a.key === 'checkin_month');
+      expect(monthlyGoal).toBeDefined();
+      const progress = (monthlyGoal as any).progress;
       expect(progress).toBeDefined();
-      expect(progress.current).toBe(2);
-      expect(progress.target).toBe(3);
+      expect(progress.current).toBe(10);
+      expect(progress.target).toBe(30);
     });
 
     it('marks unlocked achievements with earnedAt timestamp', async () => {
       const earnedAt = 1700000000000;
       mockToArray.mockResolvedValue([{ achievementKey: 'checkin_first', earnedAt }]);
       const { getAchievementStatus } = await import('../achievements.js');
-      const status = await getAchievementStatus([], [makeCheckin('2025-01-10')], [], null);
+      const checkins = Array.from({ length: 7 }, (_, i) => makeCheckin(`2025-01-${10 + i}`));
+      const status = await getAchievementStatus([], checkins, [], null);
       const firstCheckin = status.find(a => a.key === 'checkin_first');
       expect(firstCheckin?.earnedAt).toBe(earnedAt);
     });

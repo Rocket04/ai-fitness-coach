@@ -1,5 +1,5 @@
 // js/ui/pages/LogPage.jsx
-// Премиум-аналитический центр — дневник с корреляциями, графиками и тепловой картой
+// Логирование чек-инов, тренировок и аналитика
 
 import React from 'react';
 import { useTranslation } from 'react-i18next';
@@ -8,7 +8,6 @@ import { useAppStore } from '../../store/index.js';
 import CheckinForm from './CheckinForm.jsx';
 import SessionLogger from './SessionLogger.jsx';
 import CheckinHistory from '../components/CheckinHistory.jsx';
-import CorrelationCard from '../components/CorrelationCard.jsx';
 import RecoveryVsSleepChart from '../components/RecoveryVsSleepChart.jsx';
 import HeatmapGrid from '../components/HeatmapGrid.jsx';
 
@@ -51,7 +50,6 @@ export default function LogPage() {
     recoveryScore,
     readiness,
     checkins,
-    correlations,
     trendData30,
     weeklySummary,
     monthStats,
@@ -94,40 +92,16 @@ export default function LogPage() {
     /* ═══════════════════ 1. УМНЫЙ ЧЕК-ИН ═══════════════════ */
     React.createElement(CheckinForm, null),
 
-    /* ═══════════════════ 2. ЖИВАЯ АНАЛИТИКА ═══════════════════ */
-    (() => {
-      const hasMeaningfulData = correlations && correlations.some(c => c.sampleSize >= 3 && c.deltaPercent !== null);
-      if (hasMeaningfulData) {
-        return React.createElement(
-          'div',
-          { className: 'card fade-in-up', style: { animationDelay: '0.1s' } },
-          React.createElement('h4', { className: 'mb-sm font-body' }, t('log.habitsImpact')),
-          React.createElement(
-            'div',
-            { className: 'correlation-grid' },
-            correlations.map((c, i) =>
-              React.createElement(CorrelationCard, { key: i, result: c })
-            )
-          )
-        );
-      }
-      return React.createElement(
-        'div',
-        { className: 'card fade-in-up', style: { animationDelay: '0.1s' } },
-        React.createElement('h4', { className: 'mb-sm font-body' }, t('log.habitsImpact')),
-        React.createElement('p', { className: 'text-muted font-body text-sm' }, React.createElement(TrendingUp, { size: 20 }), ' Корреляции между привычками и Recovery Score появятся после накопления достаточного количества данных. Они покажут, как сон, стресс и питание влияют на восстановление.')
-      );
-    })(),
-
+    /* ═══════════════════ 2. ТРЕНДЫ И ГРАФИКИ ═══════════════════ */
     React.createElement(
       'div',
-      { className: 'card fade-in-up', style: { animationDelay: '0.15s' } },
+      { className: 'card fade-in-up', style: { animationDelay: '0.1s' } },
       React.createElement(RecoveryVsSleepChart, { data: chartData })
     ),
 
     React.createElement(
       'div',
-      { className: 'card fade-in-up', style: { animationDelay: '0.2s' } },
+      { className: 'card fade-in-up', style: { animationDelay: '0.15s' } },
       React.createElement(HeatmapGrid, { data: trendData30.slice(-7) })
     ),
 

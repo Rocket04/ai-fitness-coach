@@ -1,30 +1,6 @@
 // global.d.ts
 // Type definitions for external dependencies
 
-import React from 'react';
-
-declare module 'dexie' {
-  export class Dexie {
-    constructor(name: string);
-    version(version: number): this;
-    stores(stores: { [key: string]: string }): this;
-    open(): Promise<void>;
-    transaction(mode: string, tables: any[], callback: () => any): Promise<any>;
-  }
-
-  export interface Table {
-    get(key: any): Promise<any>;
-    toArray(): Promise<any[]>;
-    put(value: any): Promise<any>;
-    delete(key: any): Promise<void>;
-    clear(): Promise<void>;
-    bulkPut(values: any[]): Promise<any>;
-    bulkAdd(values: any[]): Promise<any>;
-    where(key: string): any;
-    filter(callback: (item: any) => boolean): { toArray(): Promise<any[]> };
-  }
-}
-
 // Wildcard fallback for any remaining .jsx imports
 declare module '*.jsx' { const c: any; export default c; }
 

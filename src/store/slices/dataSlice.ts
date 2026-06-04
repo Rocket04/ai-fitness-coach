@@ -33,12 +33,12 @@ export function createDataSlice(): DataSlice {
     trainDays: [1, 2, 3, 4, 5, 6],
     checkinTier: 'medium' as CheckinTier,
     selectedGadgets: [],
-    selectedSports: ['calisthenics', 'walking', 'stretching'],
+    selectedSports: ['calisthenics', 'running', 'walking', 'stretching'],
     virtualTodayOffset: 0,
-    rehabIssues: ['hips', 'shoulder', 'back'],
+    rehabIssues: ['hips', 'shoulder', 'back', 'neck'],
     rehabExercises: [],
-    profileLevel: 'beginner' as FitnessLevel,
-    profileGoals: ['rehabilitation'] as FitnessGoal[],
+    profileLevel: 'intermediate' as FitnessLevel,
+    profileGoals: ['rehabilitation', 'endurance'] as FitnessGoal[],
     profileEquipment: { pullup_bar: true, dumbbells_max_kg: 4 } as Equipment,
   };
 }

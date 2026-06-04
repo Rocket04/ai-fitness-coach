@@ -41,7 +41,7 @@ describe('computeDerivedMemo', () => {
   it('should recompute when sessions array changes (different reference)', () => {
     const result1 = computeDerivedMemo(mockParams);
     
-    const newSessions = []; // Different reference, even though empty
+    const newSessions: typeof mockParams.sessions = []; // Different reference, even though empty
     const newParams = { ...mockParams, sessions: newSessions };
     const result2 = computeDerivedMemo(newParams);
     

@@ -32,7 +32,9 @@ const HIP_SNAPPING_PROTOCOL: RehabProtocol = {
     { exerciseId: 'it_band_stretch', sets: '3', reps: '20 sec', perSide: true, frequency: 'daily' },
     { exerciseId: 'side_lying_hip_abduction', sets: '3', reps: '12-15', perSide: true, frequency: '4x/week' },
     { exerciseId: 'glute_bridge_isometric', sets: '3', reps: '15', perSide: false, frequency: '4x/week' },
+    { exerciseId: 'hip_flexor_kneeling_stretch', sets: '2', reps: '30 sec', perSide: true, frequency: 'pre-workout' },
     { exerciseId: 'hip_rotations_standing', sets: '2', reps: '10', perSide: true, frequency: 'pre-workout' },
+    { exerciseId: 'glute_activation_standing', sets: '2', reps: '10', perSide: true, frequency: 'pre-workout' },
   ],
 };
 
@@ -45,6 +47,11 @@ const SHOULDER_STABILITY_PROTOCOL: RehabProtocol = {
     { exerciseId: 'ring_row_neutral', sets: '3', reps: '10-12', perSide: false, frequency: '3x/week' },
     { exerciseId: 'serratus_anterior_plank', sets: '3', reps: '12', perSide: false, frequency: 'daily' },
     { exerciseId: 'chest_stretch_doorway', sets: '3', reps: '20 sec', perSide: false, frequency: 'daily' },
+    { exerciseId: 'chest_stretch_doorway', sets: '2', reps: '30 sec', perSide: false, frequency: 'pre-workout' },
+    { exerciseId: 'scapular_push_up', sets: '2', reps: '10', perSide: false, frequency: 'pre-workout' },
+    { exerciseId: 'external_rotation', sets: '3', reps: '15', perSide: true, frequency: 'pre-workout', notes: 'Л: 3×15, П: 2×15' },
+    { exerciseId: 'rear_delt_fly_standing', sets: '2', reps: '20', perSide: false, frequency: 'pre-workout' },
+    { exerciseId: 'wall_slide', sets: '2', reps: '10', perSide: false, frequency: 'pre-workout' },
   ],
 };
 
@@ -58,6 +65,8 @@ const POSTURAL_PROTOCOL: RehabProtocol = {
     { exerciseId: 'chin_tuck', sets: '3', reps: '10', perSide: false, frequency: 'daily' },
     { exerciseId: 'thoracic_extension_foam', sets: '2', reps: '10', perSide: false, frequency: 'daily' },
     { exerciseId: 'serratus_anterior_plank', sets: '3', reps: '12', perSide: false, frequency: 'daily' },
+    { exerciseId: 'chest_stretch_doorway', sets: '2', reps: '30 sec', perSide: false, frequency: 'pre-workout' },
+    { exerciseId: 'pallof_press', sets: '2', reps: '10-15', perSide: true, frequency: 'pre-workout' },
   ],
 };
 
@@ -99,10 +108,13 @@ export function buildRehabSession(
 
   for (const protocol of protocols) {
     for (const pe of protocol.exercises) {
-      const includeExercise =
-        config.type === 'daily' ||
-        pe.frequency === config.type ||
-        (config.type === 'weekly' && (pe.frequency === '4x/week' || pe.frequency === 'weekly'));
+      const includeExercise = pe.frequency === 'pre-workout'
+        ? config.type === 'pre-workout'
+        : config.type === 'daily'
+          ? true
+          : config.type === 'weekly'
+            ? pe.frequency === '4x/week' || pe.frequency === 'weekly'
+            : pe.frequency === config.type;
 
       if (!includeExercise) continue;
 

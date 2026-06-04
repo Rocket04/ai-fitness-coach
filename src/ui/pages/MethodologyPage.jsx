@@ -8,7 +8,7 @@ import { RECOVERY_WEIGHTS, SUBJECTIVE_THRESHOLDS } from '../../shared/config/con
 import { calculateRecoveryScore } from '../../domains/recovery/recoveryScore.js';
 import { applyApre, calcNextWeekRM } from '../../domains/training/apre/engine.js';
 import HelpIcon from '../components/HelpIcon.jsx';
-import EmptyState from '../components/EmptyState.jsx';
+import EmptyState from '../components/EmptyState.js';
 
 // ── Module-level helpers for simulators ──
 function SectionCard({ icon, title, id, children }) {

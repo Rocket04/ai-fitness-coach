@@ -20,6 +20,7 @@ import { getBestLiftDelta, getPreviousWeekAvgScore } from '../../domains/analyti
 import { mondayOfWeek, formatISO } from '../../shared/helpers.js';
 import { getWorkoutType } from '../../domains/training/planning/planning.js';
 import { getExplanation } from '../../domains/recovery/advice.js';
+import { getRehabPreWorkoutExercises } from '../../domains/profile/rehabProtocol.js';
 
 // i18n usage example (after installing dependencies):
 // const { t } = useTranslation();
@@ -295,7 +296,7 @@ export default function TodayPage() {
       demoMode, dataLoaded, setActiveTab, postSessionFatigue, trainDays,
       postSessionPain, setPostSessionFatigue, setPostSessionPain, weeklyPlan,
       pendingSetResults, weeklyAdherenceMultiplier, scoreLast30DayAvg,
-      sessions, trendData30, todayISO,
+      sessions, trendData30, todayISO, rehabIssues,
     } = useAppStore();
 
   // Compute set completion progress
@@ -545,14 +546,16 @@ export default function TodayPage() {
   const resolvedExercises = useMemo(() => {
     const plan = sessionPlan;
     if (!plan || !plan.exercises) return [];
-    return plan.exercises.map((slot) => {
+    const exercises = plan.exercises.map((slot) => {
       if (isExercisePool(slot)) {
         const idx = slot.selectedIndex ?? 0;
         return slot.options[Math.max(0, Math.min(idx, slot.options.length - 1))];
       }
       return slot;
     });
-  }, [sessionPlan?.exercises]);
+    const rehabExercises = rehabIssues?.length ? getRehabPreWorkoutExercises(rehabIssues) : [];
+    return [...rehabExercises, ...exercises];
+  }, [sessionPlan?.exercises, rehabIssues]);
 
   return React.createElement(React.Fragment, null,
     React.createElement('div', { className: 'today-page' },

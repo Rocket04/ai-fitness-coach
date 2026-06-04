@@ -21,8 +21,14 @@ export default function WarningsList({ overtrainingWarning, trendWarnings }) {
         className: `severity-badge ${warning && warning.severity === 'critical' ? 'critical' : 'warning'}`,
       },
       warning && warning.severity === 'critical'
-        ? React.createElement(AlertTriangle, { size: 20 }) + ' Критический'
-        : React.createElement(AlertTriangle, { size: 20 }) + ' Внимание'
+        ? React.createElement(React.Fragment, null,
+            React.createElement(AlertTriangle, { size: 20 }),
+            ' Критический'
+          )
+        : React.createElement(React.Fragment, null,
+            React.createElement(AlertTriangle, { size: 20 }),
+            ' Внимание'
+          )
     ),
     warning &&
       React.createElement('h4', null, warning.title),

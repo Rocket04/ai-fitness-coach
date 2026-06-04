@@ -44,13 +44,13 @@ AppStore = CheckinSlice & SessionSlice & UiSlice & DataSlice & DemoSlice & Deriv
 
 ## Orchestrator Actions (40+)
 
-- `initApp()` — bootstrap: open DB → load data → compute derived → handle guest/demo
+- `initApp()` — bootstrap: open DB → load data → compute derived → handle guest/demo; defaults include `running` in sports, `neck` in rehabIssues, `intermediate` level, `['rehabilitation', 'endurance']` goals
 - `handleSaveCheckin()` — persist → check achievements → recompute → show toast
 - `handleToggleTraining()` — toggle session → compute load → save → recompute
 - `handleExportData()` / `handleImportData(file)` — export/import with validation
 - `handleImportHealthSyncCSV(csvContent)` — parse CSV → merge → save checkins
 - `activateDemoMode()` / `activateDemoModeWithProfile(profile)` — backup → demo DB
-- `completeOnboarding(data)` / `completeGuestModeOnboarding(data)` — finalize setup
+- `completeOnboarding(data)` / `completeGuestModeOnboarding(data)` — finalize setup; uses default rehabIssues/equipment instead of empty
 - `_recompute()` — defined but **not called by production code**. Each action inline-calls `computeDerived()` directly. `_recompute()` is only used in test assertions.
 
 ## Re-computation Trigger
@@ -82,8 +82,18 @@ AppStore = CheckinSlice & SessionSlice & UiSlice & DataSlice & DemoSlice & Deriv
 - `pendingAchievement` — achievement popup data
 - `backupList` — backup records list
 
+## Use Case Extraction (in progress)
+
+Heavy business logic is being extracted from `OrchestratorActions` into `src/usecases/` as pure functions with dependency injection. This makes the store thinner and the logic independently testable.
+
+- `src/usecases/data/exportData.ts` — `handleExportData` extracted
+- `src/usecases/data/importData.ts` — `handleImportData` extracted
+
+Each use case function receives its dependencies (storage fns, `showToast`, `computeDerived`, state snapshot) as plain parameters — no direct Zustand access.
+
 ## Related
 - `src/store/computeDerived.ts` (241 lines) — pure function reference
 - `src/store/slices/` — individual slice files (checkin, session, ui, data, demo)
 - `src/domains/checkin/checkinSlice.ts` — checkin slice (lives in domain, not store/slices/)
 - `src/domains/demo/demoSlice.ts` — demo/guest slice (lives in domain)
+- `src/usecases/` — extracted business logic functions

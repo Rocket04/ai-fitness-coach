@@ -2,10 +2,10 @@ import React, { useEffect, lazy, Suspense, useState } from 'react';
 import ReactDOM from 'react-dom/client';
 import { I18nextProvider, useTranslation } from 'react-i18next';
 import { Home, BookOpen, TrendingUp, User, X, Check, RefreshCw } from 'lucide-react';
-import i18n from './i18n/index.js';
+import i18n from './shared/i18n/index.js';
 import { useAppStore } from './store/index.js';
 import { DAYS, DAYS_TO_DOW } from './shared/config/constants.js';
-import Modal from './ui/components/Modal.jsx';
+import Modal from './ui/components/Modal.js';
 import ErrorBoundary from './ui/components/ErrorBoundary.jsx';
 import { SkeletonCard } from './ui/components/Skeleton.jsx';
 import OnboardingWizard from './ui/components/OnboardingWizard.jsx';
@@ -13,7 +13,7 @@ import GuidedTour from './ui/components/GuidedTour.jsx';
 import AchievementToast from './ui/components/AchievementToast.jsx';
 import OnlineStatus from './ui/components/OnlineStatus.jsx';
 import UpdateBanner from './ui/components/UpdateBanner.tsx';
-import { useServiceWorkerUpdate } from './hooks/useServiceWorkerUpdate.js';
+import { useServiceWorkerUpdate } from './shared/hooks/useServiceWorkerUpdate.js';
 import { isOnboardingCompleted } from './domains/onboarding/onboardingStorage.js';
 import { showDailyReminder, showMondaySummary, getStoredNotifyTime, NOTIFY_ENABLED_KEY } from './domains/notifications/notifications.js';
 
@@ -77,7 +77,7 @@ function AppContent() {
   // Tracks when user clicked "Начать трекинг" to manually trigger onboarding
   const [forceShowOnboarding, setForceShowOnboarding] = useState(false);
 
-  useEffect(() => { initApp(); }, []);
+  useEffect(() => { initApp(); /* eslint-disable-line react-hooks/exhaustive-deps */ }, []);
 
   // Check localStorage after data loads to determine if onboarding should show
   useEffect(() => {
@@ -87,7 +87,7 @@ function AppContent() {
       // Only show onboarding if not already completed
       const completed = isOnboardingCompleted();
       if (!completed) {
-        setShowOnboarding(true);
+        setShowOnboarding(true); // eslint-disable-line react-hooks/set-state-in-effect
       }
     }
   }, [dataLoaded, guestMode, forceShowOnboarding]);
@@ -104,7 +104,7 @@ function AppContent() {
     if (now.getDay() === 1) {
       showMondaySummary();
     }
-  }, [dataLoaded]);
+  }, [dataLoaded, checkins, todayISO]);
 
   if (!dataLoaded) {
     return (

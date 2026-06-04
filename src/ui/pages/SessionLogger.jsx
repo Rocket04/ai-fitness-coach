@@ -5,7 +5,7 @@ import React, { useState, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Check, Circle, Sun, Moon, Play, Dumbbell, BarChart } from 'lucide-react';
 import { useAppStore } from '../../store/index.js';
-import EmptyState from '../components/EmptyState.jsx';
+import EmptyState from '../components/EmptyState.js';
 import { Collapsible as CollapsiblePrimitive } from '@base-ui/react/collapsible';
 
 /* ---------- sub-components ---------- */

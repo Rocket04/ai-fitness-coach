@@ -3,7 +3,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { Settings } from 'lucide-react';
-import Modal from './Modal.jsx';
+import Modal from './Modal.js';
 import { estimateCalisthenicsRM } from '../../domains/training/calisthenicsOnboarding.ts';
 import styles from './ExerciseConfigModal.module.css';
 

@@ -92,13 +92,17 @@
     "fatigue": "Усталость (1-10)",
     "pain": "Боль (0-10)",
     "setProgress": "Выполнено подходов: {{completed}} из {{total}}",
+    "exerciseProgress": "Выполнено упражнений: {{completed}} из {{total}}",
     "startWorkout": "Начать тренировку",
     "hint": "Энергия, настроение, болезненность мышц",
     "doCheckin": "Сделайте чек-ин",
     "workoutCompleted": "✅ Тренировка завершена",
     "viewResults": "📋 Посмотреть результаты",
     "resetWorkout": "🔄 Сбросить тренировку",
-    "resetWorkoutConfirm": "Сбросить последнюю тренировку? Все данные о выполненных подходах будут удалены."
+    "resetWorkoutConfirm": "Сбросить последнюю тренировку? Все данные о выполненных подходах будут удалены.",
+    "workoutComplete": "Тренировка завершена!",
+    "workoutSummary": "Итоги тренировки",
+    "noExercises": "Нет упражнений"
   },
 
   "training": {
@@ -269,7 +273,14 @@
     "calisthenicsWeightPlaceholder": "Вес (кг)",
     "calisthenicsRepsPlaceholder": "Повторений",
     "calisthenicsEstimatedRM": "Расчётный максимум: ~ {{rm}} кг",
-    "calisthenicsWeightExample": "Например: подтягиваюсь 6 раз с рюкзаком +5 кг → введи вес 5, повторений 6"
+    "calisthenicsWeightExample": "Например: подтягиваюсь 6 раз с рюкзаком +5 кг → введи вес 5, повторений 6",
+    "sets": "подходов",
+    "next": "Далее",
+    "complete": "Выполнил",
+    "skip": "Пропустить",
+    "back": "Назад",
+    "amrapReps": "AMRAP повторения",
+    "amrapHint": "Сделайте максимальное количество повторений"
   },
 
   "rpe": {

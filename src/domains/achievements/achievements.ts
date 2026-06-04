@@ -4,7 +4,6 @@
 import type { Checkin, Session } from '../../shared/types.js';
 import ACHIEVEMENTS from '../../shared/config/achievements.js';
 import { getActiveDatabase } from '../../data/storage.js';
-import { getAllStreaks } from '../analytics/streak.js';
 
 export interface Achievement {
   key: string;
@@ -39,13 +38,12 @@ export async function checkAchievements(
   const unlocked = await getUnlockedAchievements();
   const unlockedKeys = new Set(unlocked.map(a => a.achievementKey));
 
-  const streaks = getAllStreaks(checkins, sessions, trainDays, startDate);
   const newAchievements: Achievement[] = [];
 
   for (const achievement of ACHIEVEMENTS) {
     if (unlockedKeys.has(achievement.key)) continue;
 
-    if (achievement.test(sessions, checkins, streaks.checkinStreak)) {
+    if (achievement.test(sessions, checkins)) {
       newAchievements.push({
         ...achievement,
         earnedAt: Date.now(),
@@ -82,15 +80,13 @@ export async function getAchievementStatus(
   const unlockedKeys = new Set(unlocked.map(a => a.achievementKey));
   const unlockedMap = new Map(unlocked.map(a => [a.achievementKey, a.earnedAt]));
 
-  const streaks = getAllStreaks(checkins, sessions, trainDays, startDate);
-
   return ACHIEVEMENTS.map(achievement => {
     const isUnlocked = unlockedKeys.has(achievement.key);
     return {
       ...achievement,
       earnedAt: isUnlocked ? unlockedMap.get(achievement.key) : undefined,
       progress: achievement.progress
-        ? achievement.progress(sessions, checkins, streaks.checkinStreak)
+        ? achievement.progress(sessions, checkins)
         : undefined,
     };
   });

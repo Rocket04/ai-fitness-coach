@@ -70,6 +70,7 @@ Don't call placeholders "integrations". Don't call rule-based advice "AI".
 - GitHub PATs in `.kilo/kilo.json` and `.windsurf/mcp_config.json`
 - Brave API key in `.kilo/kilo.json` and `~/.config/opencode/opencode.jsonc`
 - OpenRouter API key in `.env`
+- Context7 API key in `opencode.json` (project root, added to `.gitignore`)
 - All already in `.gitignore`
 
 ## Navigation

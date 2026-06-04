@@ -25,7 +25,7 @@ export interface SessionSlice {
 
 export function createSessionSlice(set: (partial: Record<string, unknown>) => void, get: () => any): SessionSlice {
   return {
-    rpe: 0,
+    rpe: 5,
     sessionNote: '',
     durationMinutes: 45,
     testPullUps: 0,

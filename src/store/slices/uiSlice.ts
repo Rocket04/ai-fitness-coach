@@ -32,8 +32,8 @@ export function createUiSlice(set: (partial: Record<string, unknown>) => void, _
     manualOverride: 'unknown' as ManualStatus,
     toast: { message: '', type: 'success' as ToastType, visible: false },
     weeklyTemplate: {
-      days: ['calisthenics', 'walking', 'stretching', 'calisthenics', 'walking', 'stretching', null] as (string | null)[],
-      sportOrder: ['calisthenics', 'walking', 'stretching'] as string[],
+      days: ['calisthenics', 'running', 'calisthenics', 'stretching', 'calisthenics', 'running', null] as (string | null)[],
+      sportOrder: ['calisthenics', 'running', 'stretching'] as string[],
     },
 
     setActiveTab: (v: number) => set({ activeTab: v }),

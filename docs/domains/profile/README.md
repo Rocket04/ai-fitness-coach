@@ -6,7 +6,7 @@ User profile management: exercise database and rehabilitation protocols.
 
 | File | Description |
 |------|-------------|
-| `exerciseDatabase.ts` | Exercise library (610 lines) — metadata: target muscles, equipment, rehab tags, contraindications, technique notes |
+| `exerciseDatabase.ts` | Exercise library (610 lines, 55 exercises) — metadata: target muscles, equipment, rehab tags, contraindications, technique notes. New: `standing_woodchopper`, `rear_delt_fly_standing`, `bulgarian_split_squat` |
 | `rehabProtocol.ts` | Rehabilitation protocols — 3 protocols (hip snapping, shoulder stability, postural), issue-to-protocol mapping, rehab session builder |
 
 ## Key Functions

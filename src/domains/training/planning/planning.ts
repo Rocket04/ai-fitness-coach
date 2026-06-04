@@ -15,7 +15,6 @@ import { WalkingPlanModule } from '../plans/walking.js';
 import { applyMultiplierToExercises, adjustExercisesForMode } from './loadAdjustments.js';
 import { annotateExercisesWithApre } from '../apre/engine.js';
 import { filterExercisesForRehab, filterStretchingForRehab } from '../../profile/exerciseDatabase.js';
-import { getRehabPreWorkoutExercises } from '../../profile/rehabProtocol.js';
 import { parseLocalDate, getAppDateSync } from '../../../shared/helpers.js';
 
 // Sport module registry
@@ -327,11 +326,7 @@ export function applyReadinessToSession(
       modifications.push('Боль в суставах → упражнения адаптированы для реабилитации');
     }
 
-    const preWorkoutExercises = getRehabPreWorkoutExercises(rehabIssues);
-    if (preWorkoutExercises.length > 0 && !session.isRestDay) {
-      exArr = [...preWorkoutExercises, ...exArr];
-      modifications.push('Добавлены разогревающие реабилитационные упражнения перед тренировкой');
-    }
+    // Pre-workout rehab exercises are handled separately via rehabExercises in weekly plan / daily view
   }
 
   if (session.sport === 'stretching' && rehabIssues.length > 0) {

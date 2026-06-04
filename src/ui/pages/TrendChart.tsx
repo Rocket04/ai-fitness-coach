@@ -76,7 +76,7 @@ export default function TrendChart({
   // Trigger animation on mount / data change
   useEffect(() => {
     if (animated) {
-      setIsAnimating(true);
+      setIsAnimating(true); // eslint-disable-line react-hooks/set-state-in-effect
       const timer = setTimeout(() => setIsAnimating(false), 600);
       return () => clearTimeout(timer);
     }

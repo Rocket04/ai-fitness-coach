@@ -33,7 +33,7 @@ export default function AchievementToast() {
 
   useEffect(() => {
     if (pendingAchievement) {
-      setVisible(true);
+      setVisible(true); // eslint-disable-line react-hooks/set-state-in-effect
       const timer = setTimeout(() => {
         setVisible(false);
         setTimeout(() => clearPendingAchievement(), 300);

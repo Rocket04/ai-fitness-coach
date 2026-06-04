@@ -1,0 +1,487 @@
+
+<!doctype html>
+<html lang="en">
+
+<head>
+    <title>Code coverage report for domains/training/plans/calisthenics.ts</title>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="../../../prettify.css" />
+    <link rel="stylesheet" href="../../../base.css" />
+    <link rel="shortcut icon" type="image/x-icon" href="../../../favicon.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style type='text/css'>
+        .coverage-summary .sorter {
+            background-image: url(../../../sort-arrow-sprite.png);
+        }
+    </style>
+</head>
+    
+<body>
+<div class='wrapper'>
+    <div class='pad1'>
+        <h1><a href="../../../index.html">All files</a> / <a href="index.html">domains/training/plans</a> calisthenics.ts</h1>
+        <div class='clearfix'>
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">53.84% </span>
+                <span class="quiet">Statements</span>
+                <span class='fraction'>7/13</span>
+            </div>
+        
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">75% </span>
+                <span class="quiet">Branches</span>
+                <span class='fraction'>3/4</span>
+            </div>
+        
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">40% </span>
+                <span class="quiet">Functions</span>
+                <span class='fraction'>4/10</span>
+            </div>
+        
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">50% </span>
+                <span class="quiet">Lines</span>
+                <span class='fraction'>6/12</span>
+            </div>
+        
+            
+        </div>
+        <p class="quiet">
+            Press <em>n</em> or <em>j</em> to go to the next uncovered block, <em>b</em>, <em>p</em> or <em>k</em> for the previous block.
+        </p>
+        <template id="filterTemplate">
+            <div class="quiet">
+                Filter:
+                <input type="search" id="fileSearch">
+            </div>
+        </template>
+    </div>
+    <div class='status-line medium'></div>
+    <pre><table class="coverage">
+<tr><td class="line-count quiet"><a name='L1'></a><a href='#L1'>1</a>
+<a name='L2'></a><a href='#L2'>2</a>
+<a name='L3'></a><a href='#L3'>3</a>
+<a name='L4'></a><a href='#L4'>4</a>
+<a name='L5'></a><a href='#L5'>5</a>
+<a name='L6'></a><a href='#L6'>6</a>
+<a name='L7'></a><a href='#L7'>7</a>
+<a name='L8'></a><a href='#L8'>8</a>
+<a name='L9'></a><a href='#L9'>9</a>
+<a name='L10'></a><a href='#L10'>10</a>
+<a name='L11'></a><a href='#L11'>11</a>
+<a name='L12'></a><a href='#L12'>12</a>
+<a name='L13'></a><a href='#L13'>13</a>
+<a name='L14'></a><a href='#L14'>14</a>
+<a name='L15'></a><a href='#L15'>15</a>
+<a name='L16'></a><a href='#L16'>16</a>
+<a name='L17'></a><a href='#L17'>17</a>
+<a name='L18'></a><a href='#L18'>18</a>
+<a name='L19'></a><a href='#L19'>19</a>
+<a name='L20'></a><a href='#L20'>20</a>
+<a name='L21'></a><a href='#L21'>21</a>
+<a name='L22'></a><a href='#L22'>22</a>
+<a name='L23'></a><a href='#L23'>23</a>
+<a name='L24'></a><a href='#L24'>24</a>
+<a name='L25'></a><a href='#L25'>25</a>
+<a name='L26'></a><a href='#L26'>26</a>
+<a name='L27'></a><a href='#L27'>27</a>
+<a name='L28'></a><a href='#L28'>28</a>
+<a name='L29'></a><a href='#L29'>29</a>
+<a name='L30'></a><a href='#L30'>30</a>
+<a name='L31'></a><a href='#L31'>31</a>
+<a name='L32'></a><a href='#L32'>32</a>
+<a name='L33'></a><a href='#L33'>33</a>
+<a name='L34'></a><a href='#L34'>34</a>
+<a name='L35'></a><a href='#L35'>35</a>
+<a name='L36'></a><a href='#L36'>36</a>
+<a name='L37'></a><a href='#L37'>37</a>
+<a name='L38'></a><a href='#L38'>38</a>
+<a name='L39'></a><a href='#L39'>39</a>
+<a name='L40'></a><a href='#L40'>40</a>
+<a name='L41'></a><a href='#L41'>41</a>
+<a name='L42'></a><a href='#L42'>42</a>
+<a name='L43'></a><a href='#L43'>43</a>
+<a name='L44'></a><a href='#L44'>44</a>
+<a name='L45'></a><a href='#L45'>45</a>
+<a name='L46'></a><a href='#L46'>46</a>
+<a name='L47'></a><a href='#L47'>47</a>
+<a name='L48'></a><a href='#L48'>48</a>
+<a name='L49'></a><a href='#L49'>49</a>
+<a name='L50'></a><a href='#L50'>50</a>
+<a name='L51'></a><a href='#L51'>51</a>
+<a name='L52'></a><a href='#L52'>52</a>
+<a name='L53'></a><a href='#L53'>53</a>
+<a name='L54'></a><a href='#L54'>54</a>
+<a name='L55'></a><a href='#L55'>55</a>
+<a name='L56'></a><a href='#L56'>56</a>
+<a name='L57'></a><a href='#L57'>57</a>
+<a name='L58'></a><a href='#L58'>58</a>
+<a name='L59'></a><a href='#L59'>59</a>
+<a name='L60'></a><a href='#L60'>60</a>
+<a name='L61'></a><a href='#L61'>61</a>
+<a name='L62'></a><a href='#L62'>62</a>
+<a name='L63'></a><a href='#L63'>63</a>
+<a name='L64'></a><a href='#L64'>64</a>
+<a name='L65'></a><a href='#L65'>65</a>
+<a name='L66'></a><a href='#L66'>66</a>
+<a name='L67'></a><a href='#L67'>67</a>
+<a name='L68'></a><a href='#L68'>68</a>
+<a name='L69'></a><a href='#L69'>69</a>
+<a name='L70'></a><a href='#L70'>70</a>
+<a name='L71'></a><a href='#L71'>71</a>
+<a name='L72'></a><a href='#L72'>72</a>
+<a name='L73'></a><a href='#L73'>73</a>
+<a name='L74'></a><a href='#L74'>74</a>
+<a name='L75'></a><a href='#L75'>75</a>
+<a name='L76'></a><a href='#L76'>76</a>
+<a name='L77'></a><a href='#L77'>77</a>
+<a name='L78'></a><a href='#L78'>78</a>
+<a name='L79'></a><a href='#L79'>79</a>
+<a name='L80'></a><a href='#L80'>80</a>
+<a name='L81'></a><a href='#L81'>81</a>
+<a name='L82'></a><a href='#L82'>82</a>
+<a name='L83'></a><a href='#L83'>83</a>
+<a name='L84'></a><a href='#L84'>84</a>
+<a name='L85'></a><a href='#L85'>85</a>
+<a name='L86'></a><a href='#L86'>86</a>
+<a name='L87'></a><a href='#L87'>87</a>
+<a name='L88'></a><a href='#L88'>88</a>
+<a name='L89'></a><a href='#L89'>89</a>
+<a name='L90'></a><a href='#L90'>90</a>
+<a name='L91'></a><a href='#L91'>91</a>
+<a name='L92'></a><a href='#L92'>92</a>
+<a name='L93'></a><a href='#L93'>93</a>
+<a name='L94'></a><a href='#L94'>94</a>
+<a name='L95'></a><a href='#L95'>95</a>
+<a name='L96'></a><a href='#L96'>96</a>
+<a name='L97'></a><a href='#L97'>97</a>
+<a name='L98'></a><a href='#L98'>98</a>
+<a name='L99'></a><a href='#L99'>99</a>
+<a name='L100'></a><a href='#L100'>100</a>
+<a name='L101'></a><a href='#L101'>101</a>
+<a name='L102'></a><a href='#L102'>102</a>
+<a name='L103'></a><a href='#L103'>103</a>
+<a name='L104'></a><a href='#L104'>104</a>
+<a name='L105'></a><a href='#L105'>105</a>
+<a name='L106'></a><a href='#L106'>106</a>
+<a name='L107'></a><a href='#L107'>107</a>
+<a name='L108'></a><a href='#L108'>108</a>
+<a name='L109'></a><a href='#L109'>109</a>
+<a name='L110'></a><a href='#L110'>110</a>
+<a name='L111'></a><a href='#L111'>111</a>
+<a name='L112'></a><a href='#L112'>112</a>
+<a name='L113'></a><a href='#L113'>113</a>
+<a name='L114'></a><a href='#L114'>114</a>
+<a name='L115'></a><a href='#L115'>115</a>
+<a name='L116'></a><a href='#L116'>116</a>
+<a name='L117'></a><a href='#L117'>117</a>
+<a name='L118'></a><a href='#L118'>118</a>
+<a name='L119'></a><a href='#L119'>119</a>
+<a name='L120'></a><a href='#L120'>120</a>
+<a name='L121'></a><a href='#L121'>121</a>
+<a name='L122'></a><a href='#L122'>122</a>
+<a name='L123'></a><a href='#L123'>123</a>
+<a name='L124'></a><a href='#L124'>124</a>
+<a name='L125'></a><a href='#L125'>125</a>
+<a name='L126'></a><a href='#L126'>126</a>
+<a name='L127'></a><a href='#L127'>127</a>
+<a name='L128'></a><a href='#L128'>128</a>
+<a name='L129'></a><a href='#L129'>129</a>
+<a name='L130'></a><a href='#L130'>130</a>
+<a name='L131'></a><a href='#L131'>131</a>
+<a name='L132'></a><a href='#L132'>132</a>
+<a name='L133'></a><a href='#L133'>133</a>
+<a name='L134'></a><a href='#L134'>134</a>
+<a name='L135'></a><a href='#L135'>135</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">1728x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">432x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">108x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">756x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">// js/domains/training/plans/calisthenics.ts
+// Calisthenics-focused periodized training plan module
+// Re-engineered for posture improvement, scapular control, and shoulder/hip stabilization
+&nbsp;
+import type { SportPlanModule, SessionPlan, Exercise } from '../../../shared/types.js';
+&nbsp;
+const cal = (n: string, s: string, r: string, w?: string, level?: number): Exercise =&gt; ({
+  n, s, r, ...(w &amp;&amp; { w }), isCalisthenics: true, ...(level ? { calisthenicLevel: level } : <span class="branch-1 cbranch-no" title="branch not covered" >{}),</span>
+});
+&nbsp;
+const session = (
+  sessionType: SessionPlan['sessionType'], name: string, description: string,
+  defaultParams: Record&lt;string, number&gt;, exercises: Exercise[],
+): Omit&lt;SessionPlan, 'date' | 'sessionId'&gt; =&gt; ({
+  sport: 'calisthenics', sessionType, name, description,
+  defaultParameters: defaultParams, exercises, mode: 'full', isDeload: false, isRestDay: false,
+});
+&nbsp;
+function basePhase(_w: number): Omit&lt;SessionPlan, 'date' | 'sessionId'&gt;[] {
+  return [
+    session('strength', 'Калистеника: Тяга и осанка', 'Предактивация лопаток и укрепление верха спины для осанки', { sets: 3, reps: 8 }, [
+      cal('Подтягивания параллельным хватом', '3', '3-5', 'Перед подтягиванием тяньте лопатки вниз, без защемления', 1),
+      cal('Лопаточные подтягивания', '3', '8-10', 'Активное управление плечевыми суставами', 1),
+      cal('Австралийские подтягивания', '3', '8-10', 'Тело прямая, контролируйте опускание', 1),
+      cal('W-подъём лёжа на животе', '3', '10-12', 'Без веса / гантель 1.5кг для нижней трапеции', 1),
+      cal('Дроворуб стоя', '3', '10-12 / сторона', 'Анти-ротация кора, стоя, без инвентаря', 1),
+    ]),
+    null,
+    session('strength', 'Калистеника: Жим и зубчатая', 'Стабилизация плечевого пояса и работа над передней зубчатой мышцей', { sets: 3, reps: 8 }, [
+      cal('Отжимания темп 3-0-1', '3', '6-8', '3 сек вниз, поднять за 1 сек', 1),
+      cal('Отжимания с протракцией', '3', '10', 'Вверху сильно вытягивать грудь вверх', 1),
+      cal('Внешняя ротация плеча с гантелями 1.5кг', '3', '10-12', 'Для стабилизации rotator cuff', 1),
+      cal('Планка на локтях', '3', '30-40 сек', 'Сжать ягодичные, не прогибать поясницу', 1),
+    ]),
+    null,
+    session('strength', 'Калистеника: Низ и глубокий кор', 'Стабилизация таза и бедра, укрепление ягодичной средней', { sets: 3, reps: 10 }, [
+      cal('Болгарский сплит-присед с гантелями 4кг', '3', '8-10 / сторона', 'Ягодицы, квадрицепс, стабильность корпуса', 1),
+      cal('Раскладушка', '3', '12-15 / сторона', 'Стабилизация таза, укрепление ягодичной средней', 1),
+      cal('Выпады назад', '3', '8-10 / сторона', 'Контроль колена, более мягкая нагрузка на ТБС', 1),
+      cal('Соба-охотник', '3', '10 / сторона', 'Контроль равновесия', 1),
+    ]),
+    session('power', 'Калистеника: Лёгкая мобильность', 'Восстановление, мобильность плеч и таза', { sets: 3, reps: 5 }, [
+      cal('Скольжение у стены', '3', '8-10', 'Подвижность thoracic и трапеция', 1),
+      cal('Кошка-корова', '3', '10', 'Мобилизация позвоночника', 1),
+      cal('Мобильность ТБС 90/90', '2', '5-6 / сторона', 'Разблокировка бедра', 1),
+    ]),
+    null,
+  ].filter((s): s is NonNullable&lt;typeof s&gt; =&gt; s !== null);
+}
+&nbsp;
+function <span class="fstat-no" title="function not covered" >buildPhase(_</span>w: number): Omit&lt;SessionPlan, 'date' | 'sessionId'&gt;[] {
+<span class="cstat-no" title="statement not covered" >  return [</span>
+    session('strength', 'Калистеника: Тяга (Увеличение)', 'Увеличение объёма тяги и постуры', { sets: 4, reps: 6 }, [
+      cal('Подтягивания параллельным хватом', '4', '4-6', 'Напрягите плечи, без защемления', 2),
+      cal('Лопаточные подтягивания (задержка 2с)', '3', '8', 'Ударьте вверх', 2),
+      cal('Австралийские подтягивания (низкий угол)', '3', '10', 'Сближение лопаток', 2),
+      cal('W-подъём лёжа на животе (гантель 1.5кг)', '3', '10', 'Нижняя трапеция', 2),
+      cal('Дроворуб стоя (с поворотом)', '3', '12 / сторона', 'Анти-ротация, кор с поворотом', 2),
+    ]),
+    null,
+    session('strength', 'Калистеника: Жим (Контроль)', 'Увеличение силы жима и плечевого контроля', { sets: 4, reps: 6 }, [
+      cal('Отжимания от пола', '4', '10-12', 'Плавно, без рывков', 2),
+      cal('Отжимания с протракцией', '3', '12', 'Максимальное вытягивание вверх', 2),
+      cal('Разведение рук стоя (rear delt fly)', '3', '12', 'Задняя дельта, осанка, с гантелями 1.5-4кг', 2),
+      cal('Скольжение у стены', '3', '10-12', 'Подвижность плеч и груди', 2),
+    ]),
+    null,
+    session('power', 'Калистеника: Низ (Стабилизация)', 'Развитие силы и баланса бедер', { sets: 4, reps: 5 }, [
+      cal('Румынская тяга с гантелями 4кг', '3', '12', 'Контроль бедра, спина прямая', 2),
+      cal('Болгарский сплит-присед с гантелями 4кг (задержка 2с)', '3', '10 / сторона', 'Контроль колена, ягодицы', 2),
+      cal('Раскладушка с резиной', '3', '15', 'Ягодичная средняя', 2),
+      cal('Птица-собака (удержание 3с)', '3', '10', 'Стабильность позвоночника', 2),
+    ]),
+    session('power', 'Калистеника: Навыки и Кор', 'Мёртвый жук и планки для кора', { sets: 3, reps: 5 }, [
+      cal('Подъем колен к груди в висе', '3', '8-10', 'Медленно, без раскачивания', 2),
+      cal('Планка с касанием плеча', '3', '8-10 / сторона', 'Не раскачивать таз', 2),
+    ]),
+    null,
+  ].<span class="fstat-no" title="function not covered" >filter((s</span>): s is NonNullable&lt;typeof s&gt; =&gt; <span class="cstat-no" title="statement not covered" >s !== null)</span>;
+}
+&nbsp;
+function <span class="fstat-no" title="function not covered" >peakPhase(_</span>w: number): Omit&lt;SessionPlan, 'date' | 'sessionId'&gt;[] {
+<span class="cstat-no" title="statement not covered" >  return [</span>
+    session('strength', 'Калистеника: Тяга (Макс)', 'Максимальная работа на подтягиваниях', { sets: 5, reps: 3 }, [
+      cal('Подтягивания параллельным хватом', '4', '6', 'Контроль негативной фазы', 3),
+      cal('Лопаточные подтягивания в висе', '3', '10', 'Максимальная амплитуда лопаток', 3),
+      cal('Австралийские подтягивания (угол 30°)', '3', '10-12', 'Максимальное сведение лопаток', 3),
+      cal('W-подъём лёжа на животе (гантели 1.5кг)', '3', '12', 'Осанка и плечи', 3),
+    ]),
+    null,
+    session('strength', 'Калистеника: Жим (Макс)', 'Укрепление rotator cuff и силы жима', { sets: 5, reps: 3 }, [
+      cal('Отжимания от пола (темп 3-1-1)', '4', '12', '1 сек ударить вниз', 3),
+      cal('Отжимания с протракцией (медленно)', '3', '12', 'Контроль зубчатой', 3),
+      cal('Скольжение у стены (концептуально)', '3', '12', 'Подвижность thoracic и трапеция', 3),
+      cal('Пик-жим от стола / стула', '3', '6-8', 'Умеренная вертикальная стабилизация', 3),
+    ]),
+    null,
+    session('power', 'Калистеника: Низ (Макс)', 'Максимальный баланс ног и бедер', { sets: 5, reps: 3 }, [
+      cal('Румынская тяга на одной ноге с гантелями', '3', '8 / сторона', 'Укрепление стоп и стабилизаторов бедра', 3),
+      cal('Раскладушка (с поясом, интенсивно)', '3', '15-20 / сторона', 'Ягодичная средняя в огне', 3),
+      cal('Приседания (гантель 4кг у груди)', '3', '12', 'Темп медленный, контроль кликания бедра', 3),
+      cal('Птица-собака (задержка 5с)', '3', '8 / сторона', 'Кор в напряжении', 3),
+    ]),
+    session('power', 'Калистеника: Кор и Прехаб', 'Комплекс для защиты плеч и пойаснцы', { sets: 3, reps: 2 }, [
+      cal('Планка с вытягиванием руки вперед', '3', '8 / сторона', 'Кор', 3),
+      cal('Внешняя ротация плеча с гантелями 4кг', '3', '10', 'Rotator cuff увеличение', 3),
+    ]),
+    null,
+  ].<span class="fstat-no" title="function not covered" >filter((s</span>): s is NonNullable&lt;typeof s&gt; =&gt; <span class="cstat-no" title="statement not covered" >s !== null)</span>;
+}
+&nbsp;
+function <span class="fstat-no" title="function not covered" >deloadPhase(): Omit&lt;SessionPlan, 'date' | 'sessionId'&gt;[] {</span>
+<span class="cstat-no" title="statement not covered" >  return [</span>
+    session('recovery', 'Калистеника: Декомпрессия', 'Защита плеч, детская поза, box breathing', { sets: 2, reps: 5 }, [
+      cal('Лопаточные подтягивания (легко)', '2', '8', 'Мягкая активация', 1),
+      cal('Кошка-корова', '3', '10', 'Мягкая мобилизация', 1),
+      cal('Детская поза с дыханием', '3', '1 min', 'Восстановление плеч и бедер', 1),
+      cal('Дроворуб стоя (медленно)', '2', '8 / сторона', 'Мягкая активация кора стоя', 1),
+      cal('Квадратное дыхание', '1', '5 min', 'Активное восстановление &amp; понижение RHR', 1),
+    ]),
+    null, null, null,
+    session('recovery', 'Калистеника: Декомпрессия', 'Защита плеч, детская поза, box breathing', { sets: 2, reps: 5 }, [
+      cal('Скольжение у стены (мягко)', '2', '8', 'Подвижность thoracic', 1),
+      cal('Мобильность ТБС 90/90', '2', '5 / сторона', 'Разблокировка бедра', 1),
+      cal('Шавасана (Расслабление)', '1', '10 min', 'Снижение стресса', 1),
+    ]),
+    null, null,
+  ].<span class="fstat-no" title="function not covered" >filter((s</span>): s is NonNullable&lt;typeof s&gt; =&gt; <span class="cstat-no" title="statement not covered" >s !== null)</span>;
+}
+&nbsp;
+export const CalisthenicsPlanModule: SportPlanModule = {
+  sport: 'calisthenics',
+  phases: { base: basePhase, build: buildPhase, peak: peakPhase, deload: deloadPhase },
+};
+&nbsp;</pre></td></tr></table></pre>
+
+                <div class='push'></div><!-- for sticky footer -->
+            </div><!-- /wrapper -->
+            <div class='footer quiet pad2 space-top1 center small'>
+                Code coverage generated by
+                <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
+                at 2026-06-04T10:43:42.239Z
+            </div>
+        <script src="../../../prettify.js"></script>
+        <script>
+            window.onload = function () {
+                prettyPrint();
+            };
+        </script>
+        <script src="../../../sorter.js"></script>
+        <script src="../../../block-navigation.js"></script>
+    </body>
+</html>
+    

@@ -96,6 +96,7 @@ export function useFitnessData() {
     const configs = loadExerciseConfig();
     setExercises(configs);
     setLoaded(true);
+  // eslint-disable-next-line react-hooks/set-state-in-effect
   }, []);
 
   const updateExerciseById = useCallback((id: string, updates: Partial<ExerciseConfig>) => {

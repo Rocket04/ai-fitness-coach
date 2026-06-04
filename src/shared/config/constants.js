@@ -329,21 +329,6 @@ export const TRAINING_PLANS = [
     rehabIssues: ['hips', 'shoulder', 'back'],
   },
   {
-    key: 'running',
-    name: 'Бег 5К–10К',
-    label: 'Беговая программа (12 недель)',
-    description: 'Подготовка к 5K–10K с умеренными нагрузками и 2 тренировками в неделю.',
-    sport: 'running',
-    sports: ['running', 'stretching'],
-    template: {
-      days: ['running', null, 'running', null, null, 'stretching', null],
-      sportOrder: ['running', 'stretching'],
-    },
-    level: 'beginner',
-    goals: ['endurance'],
-    rehabIssues: [],
-  },
-  {
     key: 'strength',
     name: 'Сила с собой',
     label: 'Сила телом (12 недель)',
@@ -358,21 +343,6 @@ export const TRAINING_PLANS = [
     goals: ['strength'],
     rehabIssues: [],
   },
-  {
-    key: 'full',
-    name: 'Фулл-боди',
-    label: 'Полный комплекс (12 недель)',
-    description: 'Равномерное распределение нагрузки между силовыми, кардио и мобильностью.',
-    sport: 'strength_gym',
-    sports: ['strength_gym', 'running', 'stretching'],
-    template: {
-      days: ['strength_gym', 'running', 'stretching', 'strength_gym', 'running', 'stretching', null],
-      sportOrder: ['strength_gym', 'running', 'stretching'],
-    },
-    level: 'intermediate',
-    goals: ['hypertrophy'],
-    rehabIssues: [],
-  },
 ];
 
 /* ───────────────────────────────────────────────────────────
@@ -380,44 +350,12 @@ export const TRAINING_PLANS = [
   * ─────────────────────────────────────────────────────────── */
 export const SPORT_CATEGORIES = [
   {
-    key: 'cardio',
-    label: 'Кардио',
-    emoji: '🏃',
-    sports: [
-      { key: 'running', label: 'Бег' },
-      { key: 'cycling', label: 'Велосипед' },
-      { key: 'swimming', label: 'Плавание' },
-      { key: 'walking', label: 'Ходьба' },
-    ],
-  },
-  {
     key: 'strength',
-    label: 'Силовые',
+    label: 'Силовые тренировки',
     emoji: '💪',
     sports: [
-      { key: 'strength_gym', label: 'Тренажёрный зал' },
       { key: 'calisthenics', label: 'Калистеника' },
-      { key: 'powerlifting', label: 'Пауэрлифтинг' },
-    ],
-  },
-  {
-    key: 'mindbody',
-    label: 'Тело и разум',
-    emoji: '🧘',
-    sports: [
-      { key: 'yoga', label: 'Йога' },
-      { key: 'pilates', label: 'Пилатес' },
       { key: 'stretching', label: 'Растяжка' },
-    ],
-  },
-  {
-    key: 'combat',
-    label: 'Единоборства',
-    emoji: '🥊',
-    sports: [
-      { key: 'boxing', label: 'Бокс' },
-      { key: 'mma', label: 'ММА' },
-      { key: 'bjj', label: 'БЖЖ' },
     ],
   },
 ];
