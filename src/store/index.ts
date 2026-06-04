@@ -1,4 +1,6 @@
 import { create } from 'zustand';
+import { AppMode } from '../shared/types/appMode.js';
+export { AppMode } from '../shared/types/appMode.js';
 import type {
   Session,
   Checkin,
@@ -13,6 +15,7 @@ import type {
 import { isExercisePool } from '../shared/types.js';
 import type { CheckinTier } from '../domains/recovery/recoveryScore.js';
 import { cancelDailyReminder } from '../domains/notifications/notifications.js';
+
 import {
   init,
   saveSession,
@@ -122,6 +125,14 @@ function clearGuestData() {
   sessionStorage.removeItem(GUEST_SESSIONS_KEY);
   sessionStorage.removeItem(GUEST_CHECKINS_KEY);
   sessionStorage.removeItem(GUEST_SETTINGS_KEY);
+}
+
+/**
+ * Helper: Update appMode and sync guestMode/demoMode flags
+ * This ensures backward compatibility while migrating to AppMode enum
+ */
+function syncAppMode(appMode: typeof AppMode[keyof typeof AppMode], guestMode: boolean = false, demoMode: boolean = false): { appMode: typeof AppMode[keyof typeof AppMode]; guestMode: boolean; demoMode: boolean } {
+  return { appMode, guestMode, demoMode };
 }
 
 const DEFAULT_SPORTS: string[] = ['calisthenics', 'running', 'walking', 'stretching'];

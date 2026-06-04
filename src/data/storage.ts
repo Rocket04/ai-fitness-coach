@@ -33,6 +33,7 @@ const db = new Dexie('FitnessAppDB') as Dexie & {
   settings: Dexie.Table<{ key: string; value: string }, string>;
   achievements: Dexie.Table<{ id?: number; achievementKey: string; earnedAt: number }, number>;
   backups: Dexie.Table<BackupRecord, number>;
+  dailyStatus: Dexie.Table<{ date: string; status: ManualStatus }, string>;
 };
 
 db.version(2).stores({
@@ -48,6 +49,15 @@ db.version(3).stores({
   settings: 'key',
   achievements: '++id, achievementKey, earnedAt',
   backups: '++id, createdAt',
+});
+
+db.version(4).stores({
+  sessions: 'key, date, type',
+  checkins: 'date',
+  settings: 'key',
+  achievements: '++id, achievementKey, earnedAt',
+  backups: '++id, createdAt',
+  dailyStatus: 'date',  // Primary key: date (e.g., "2025-01-15")
 });
 
 export async function init() {
@@ -214,19 +224,35 @@ export async function getSettings() {
 }
 
 export async function saveManualStatus(date: string, status: ManualStatus): Promise<void> {
+  // Write to both tables for backward compatibility
   await saveSetting(`status_${date}`, status);
+  try {
+    await db.dailyStatus.put({ date, status });
+  } catch (err) {
+    console.warn('Failed to save to dailyStatus table:', err);
+  }
 }
 
 export async function getManualStatus(date: string): Promise<ManualStatus | null> {
+  // Try to read from new table first, fallback to settings
+  try {
+    const record = await db.dailyStatus.get(date);
+    if (record) return record.status;
+  } catch (err) {
+    console.warn('Failed to read from dailyStatus table:', err);
+  }
+  
+  // Fallback to settings table (old format)
   return (await getSetting(`status_${date}`)) as ManualStatus | null;
 }
 
 export async function exportAllData(): Promise<any> {
-  const [sessions, checkins, achievements, settings] = await Promise.all([
+  const [sessions, checkins, achievements, settings, dailyStatus] = await Promise.all([
     _db().sessions.toArray(),
     _db().checkins.toArray(),
     _db().achievements.toArray(),
     _db().settings.toArray(),
+    _db().dailyStatus?.toArray?.() ?? [],  // Safely handle if table doesn't exist
   ]);
   return {
     version: 2,
@@ -235,6 +261,7 @@ export async function exportAllData(): Promise<any> {
     checkins,
     achievements,
     settings,
+    dailyStatus,
   };
 }
 
@@ -279,16 +306,14 @@ export async function importAllData(data: unknown): Promise<void> {
 
   await _db().transaction(
     'rw',
-    _db().sessions,
-    _db().checkins,
-    _db().achievements,
-    _db().settings,
+    [_db().sessions, _db().checkins, _db().achievements, _db().settings, _db().dailyStatus],
     async () => {
       await Promise.all([
         _db().sessions.clear(),
         _db().checkins.clear(),
         _db().achievements.clear(),
         _db().settings.clear(),
+        _db().dailyStatus?.clear?.(),  // Safely handle if table doesn't exist
       ]);
 
       const writeOps = [];
@@ -305,6 +330,11 @@ export async function importAllData(data: unknown): Promise<void> {
       const settingsArr = Object.values(settingsMap);
       if (settingsArr.length) {
         writeOps.push(_db().settings.bulkPut(settingsArr));
+      }
+
+      // Import dailyStatus if available
+      if (Array.isArray(validatedData.dailyStatus) && validatedData.dailyStatus.length) {
+        writeOps.push(_db().dailyStatus.bulkPut(validatedData.dailyStatus));
       }
 
       await Promise.all(writeOps);
