@@ -93,7 +93,7 @@ export default function ProfilePage() {
     checkinTier, setCheckinTier,
     sessions, checkins,
     trainDays, startDate,
-    streak, demoMode,
+    streak, appMode,
     rehabIssues, setRehabIssues,
     editStartDate, setEditStartDate,
     editTrainDays, setEditTrainDays,
@@ -430,21 +430,21 @@ export default function ProfilePage() {
 
             <div className="profile-dev-actions">
               <button
-                className={`btn btn-sm ${demoMode ? 'btn-red' : 'btn-accent'}`}
+                className={`btn btn-sm ${appMode === 'demo' ? 'btn-red' : 'btn-accent'}`}
                 onClick={async () => {
                   const store = useAppStore.getState();
-                  if (store.demoMode) {
+                  if (store.appMode === 'demo') {
                     await store.deactivateDemoMode();
                   } else {
                     await store.activateDemoMode();
                   }
                 }}
               >
-                {demoMode ? t('profile.devTools.exitDemo') : t('profile.devTools.activateDemo')}
+                {appMode === 'demo' ? t('profile.devTools.exitDemo') : t('profile.devTools.activateDemo')}
               </button>
             </div>
 
-            {!demoMode && (
+            {appMode !== 'demo' && (
               <div className="profile-dev-profiles">
                 <span className="profile-dev-profiles__label">{t('profile.devTools.profileLabel')}</span>
                 <div className="profile-dev-profiles__grid">

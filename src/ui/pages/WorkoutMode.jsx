@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { X, Menu, Check, SkipForward, ChevronLeft } from 'lucide-react';
-import { calcApreSets, calcNextWeekRM } from '../../domains/training/apre/engine.js';
+import { calcApreSets, calcNextWeekRM } from '../../domains/training/apre/engine';
 import ExerciseMenu from '../components/ExerciseMenu.jsx';
 import styles from './WorkoutMode.module.css';
 

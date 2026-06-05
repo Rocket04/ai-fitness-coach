@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="description" content="Умный тренер тренировок с авторегуляцией APRE и Recovery Score. Полностью бесплатно, все данные на устройстве.">
   <meta name="theme-color" content="#4f7c44">
   <meta http-equiv="Content-Security-Policy" content="__CSP__">
@@ -63,6 +63,10 @@
 
     /* ── Reset & Base (Critical) ── */
     *, *::before, *::after { box-sizing: border-box; }
+    html {
+      touch-action: manipulation; /* remove 300ms tap delay on mobile */
+      -webkit-text-size-adjust: 100%; /* prevent iOS font scaling on rotate */
+    }
     html, body { margin: 0; padding: 0; height: 100%; }
     body {
       background-color: var(--bg);
@@ -208,7 +212,14 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏃</text></svg>">
 </head>
 <body>
+  <a href="#main-content" class="skip-link">К содержанию</a>
   <div id="root"></div>
+  <noscript>
+    <div style="padding:2rem;text-align:center;color:var(--text);background:var(--surface);">
+      <p>Для работы приложения необходим JavaScript.</p>
+      <p>Please enable JavaScript to use this app.</p>
+    </div>
+  </noscript>
   <script src="/sw-register.js" defer></script>
   <script type="module" src="src/app.tsx"></script>
 </body>

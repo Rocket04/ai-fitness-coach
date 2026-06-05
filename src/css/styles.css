@@ -2680,3 +2680,320 @@ input[type='range']::-moz-range-track {
 .collapsible-content {
   padding: 0 var(--spacing-md) var(--spacing-md);
 }
+
+/* ═══════════════════════════════════════════════════════════════
+   UX POLISH — Animations, Micro-interactions & Visual Refinements
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ── Scrollbar (dark theme) ─────────────────────────────────── */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--surface3);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--border);
+}
+/* Firefox scrollbar */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--surface3) transparent;
+}
+
+/* ── Button ripple effect ───────────────────────────────────── */
+.btn,
+.btn-accent,
+.btn-outline,
+.btn-green,
+.btn-red,
+.chip,
+.quick-action,
+.bottom-nav__item,
+.tab {
+  position: relative;
+  overflow: hidden;
+}
+.btn::after,
+.btn-accent::after,
+.btn-outline::after,
+.btn-green::after,
+.btn-red::after,
+.chip::after,
+.quick-action::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, rgba(255,255,255,0.2) 10%, transparent 10%);
+  background-position: center;
+  background-repeat: no-repeat;
+  opacity: 0;
+  transition: opacity 0.6s ease, background-size 0.6s ease;
+  background-size: 0 0;
+  pointer-events: none;
+}
+.btn:active::after,
+.btn-accent:active::after,
+.btn-outline:active::after,
+.btn-green:active::after,
+.btn-red::after,
+.chip:active::after,
+.quick-action:active::after {
+  background-size: 500px 500px;
+  opacity: 0;
+  transition: opacity 0.4s ease, background-size 0s;
+}
+
+/* ── Status glow effects ────────────────────────────────────── */
+.status-pill--ready {
+  box-shadow: 0 0 12px rgba(74, 222, 128, 0.25);
+}
+.status-pill--average {
+  box-shadow: 0 0 12px rgba(250, 204, 21, 0.2);
+}
+.status-pill--rest {
+  box-shadow: 0 0 12px rgba(248, 113, 113, 0.2);
+}
+@keyframes readinessPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
+.hero-ring--large .readiness-ring__progress {
+  animation: readinessPulse 3s ease-in-out infinite;
+  filter: drop-shadow(0 0 6px currentColor);
+}
+
+/* ── Skeleton shimmer improvement ───────────────────────────── */
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+.skeleton-line {
+  background: linear-gradient(
+    90deg,
+    var(--surface2) 25%,
+    var(--surface3) 50%,
+    var(--surface2) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s ease-in-out infinite;
+}
+
+/* ── Toast notification improvements ────────────────────────── */
+@keyframes toastSlideIn {
+  from { opacity: 0; transform: translateY(-20px) scale(0.95); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes toastSlideOut {
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to { opacity: 0; transform: translateY(-10px) scale(0.95); }
+}
+.toast {
+  position: fixed;
+  top: calc(var(--spacing-lg) + env(safe-area-inset-top, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-sm) var(--spacing-md);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  z-index: 2000;
+  font-size: var(--font-size-body);
+  font-weight: 500;
+  color: var(--text);
+  min-width: 200px;
+  max-width: calc(100vw - var(--spacing-xl));
+  animation: toastSlideIn 0.3s ease-out;
+  pointer-events: auto;
+}
+.toast.success {
+  border-color: rgba(74, 222, 128, 0.3);
+}
+.toast.error {
+  border-color: rgba(248, 113, 113, 0.3);
+}
+.toast-icon {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+/* ── Check-in completion celebration ────────────────────────── */
+@keyframes celebrateScale {
+  0% { transform: scale(1); }
+  30% { transform: scale(1.05); }
+  60% { transform: scale(0.98); }
+  100% { transform: scale(1); }
+}
+@keyframes confettiFall {
+  0% { opacity: 1; transform: translateY(-10px) rotate(0deg); }
+  100% { opacity: 0; transform: translateY(60px) rotate(720deg); }
+}
+.checkin-celebrate {
+  animation: celebrateScale 0.6s ease-out;
+}
+.checkin-confetti {
+  position: fixed;
+  pointer-events: none;
+  z-index: 3000;
+  animation: confettiFall 1.2s ease-in forwards;
+}
+
+/* ── Card elevation improvements ────────────────────────────── */
+.card--elevated {
+  box-shadow: var(--shadow-sm);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+.card--interactive {
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.card--interactive:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+.card--interactive:active {
+  transform: translateY(0);
+}
+
+/* ── Page transition improvements ───────────────────────────── */
+.page-wrapper {
+  animation: pageEnter 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+}
+@keyframes pageEnter {
+  from { opacity: 0; transform: translateY(12px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* ── Active tab indicator animation ─────────────────────────── */
+.bottom-nav__item.active .bottom-nav__icon {
+  animation: tabPopIn 0.3s ease-out;
+}
+@keyframes tabPopIn {
+  0% { transform: scale(0.8); }
+  50% { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+
+/* ── Empty state improvements ───────────────────────────────── */
+.empty-state-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-xl) var(--spacing-md);
+  text-align: center;
+  color: var(--text2);
+}
+.empty-state-card__icon {
+  font-size: 3rem;
+  opacity: 0.4;
+  margin-bottom: var(--spacing-xs);
+}
+.empty-state-card__title {
+  font-size: var(--font-size-h3);
+  font-weight: 600;
+  color: var(--text);
+}
+.empty-state-card__desc {
+  font-size: var(--font-size-body);
+  max-width: 280px;
+  line-height: var(--line-height-relaxed);
+}
+
+/* ── Skip-link for keyboard navigation ──────────────────────── */
+.skip-link {
+  position: absolute;
+  top: -100px;
+  left: var(--spacing-md);
+  z-index: 9999;
+  padding: var(--spacing-sm) var(--spacing-md);
+  background: var(--accent);
+  color: #fff;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  text-decoration: none;
+  transition: top 0.2s ease;
+}
+.skip-link:focus {
+  top: var(--spacing-md);
+}
+
+/* ── Drag-to-refresh visual hint (PWA) ──────────────────────── */
+@keyframes pullHint {
+  0%, 100% { opacity: 0.3; transform: translateY(0); }
+  50% { opacity: 0.6; transform: translateY(4px); }
+}
+.pull-hint {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--spacing-sm) 0;
+  color: var(--text3);
+  font-size: var(--font-size-caption);
+  animation: pullHint 2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* ── Progress bar animation ─────────────────────────────────── */
+.progress-bar {
+  height: 4px;
+  background: var(--surface3);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.progress-bar__fill {
+  height: 100%;
+  border-radius: 2px;
+  transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.progress-bar__fill--green { background: var(--green); }
+.progress-bar__fill--yellow { background: var(--yellow); }
+.progress-bar__fill--red { background: var(--red); }
+.progress-bar__fill--blue { background: var(--blue); }
+
+/* ── Number transition animation ────────────────────────────── */
+@keyframes countUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.count-animate {
+  display: inline-block;
+  animation: countUp 0.4s ease-out;
+}
+
+/* ── Media: High contrast / forced colors ───────────────────── */
+@media (prefers-contrast: high) {
+  .card,
+  .btn,
+  .chip,
+  .pill,
+  .toast {
+    border: 2px solid currentColor;
+  }
+}
+
+/* ── Landscape phone adjustments ────────────────────────────── */
+@media (max-width: 500px) and (orientation: landscape) {
+  body {
+    max-width: 100%;
+    padding: var(--spacing-sm);
+  }
+  .hero-ring--large .readiness-ring__svg {
+    width: 140px;
+    height: 140px;
+  }
+  .hero-ring--large .readiness-ring__score {
+    font-size: 2.5rem;
+  }
+}

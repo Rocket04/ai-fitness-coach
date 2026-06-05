@@ -2,8 +2,8 @@
 // TDD behavior tests: user actions through public store interface
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import type { Session, Checkin } from '../../shared/types.js';
 import { computeDerived } from '../../store/computeDerived.js';
+import { AppMode } from '../../shared/types/appMode.js';
 
 vi.mock('../../data/storage.js', () => ({
   init: vi.fn().mockResolvedValue(undefined),
@@ -24,10 +24,13 @@ vi.mock('../../data/storage.js', () => ({
   saveManualStatus: vi.fn().mockResolvedValue(undefined),
   activateDemoData: vi.fn().mockResolvedValue(undefined),
   deactivateDemoData: vi.fn().mockResolvedValue(undefined),
+  setActiveDatabase: vi.fn().mockResolvedValue(undefined),
   getActiveDatabase: vi.fn(() => ({
     sessions: { bulkPut: vi.fn().mockResolvedValue(undefined) },
     checkins: { bulkPut: vi.fn().mockResolvedValue(undefined) },
   })),
+  getBackups: vi.fn().mockResolvedValue([]),
+  restoreFromBackup: vi.fn().mockResolvedValue(undefined),
 }));
 
 vi.mock('../../domains/recovery/advice.js', () => ({
@@ -71,8 +74,7 @@ async function resetStore() {
     selectedGadgets: [],
     selectedSports: [],
     virtualTodayOffset: 0,
-    demoMode: false,
-    guestMode: false,
+    appMode: AppMode.REAL,
     showGuestModal: false,
     showSettings: false,
     showResetConfirm: false,
@@ -399,32 +401,12 @@ describe('demo mode management', () => {
     await resetStore();
   });
 
-  it('sets demo mode flag', async () => {
+  it('sets demo mode flag via appMode', async () => {
     const { useAppStore } = await import('../../store/index.js');
+    const { AppMode } = await import('../../shared/types/appMode.js');
 
-    useAppStore.getState().setDemoMode(true);
-    expect(useAppStore.getState().demoMode).toBe(true);
-  });
-});
-
-describe('guest mode management', () => {
-  beforeEach(async () => {
-    vi.clearAllMocks();
-    await resetStore();
-  });
-
-  it('sets guest mode flag', async () => {
-    const { useAppStore } = await import('../../store/index.js');
-
-    useAppStore.getState().setGuestMode(true);
-    expect(useAppStore.getState().guestMode).toBe(true);
-  });
-
-  it('shows guest modal', async () => {
-    const { useAppStore } = await import('../../store/index.js');
-
-    useAppStore.getState().setShowGuestModal(true);
-    expect(useAppStore.getState().showGuestModal).toBe(true);
+    useAppStore.setState({ appMode: AppMode.DEMO });
+    expect(useAppStore.getState().appMode).toBe(AppMode.DEMO);
   });
 });
 
@@ -806,111 +788,6 @@ describe('onboarding — completeOnboarding', () => {
   });
 });
 
-describe('onboarding — completeGuestModeOnboarding', () => {
-  const guestSessions: Session[] = [
-    { key: '2026-05-26_training', date: '2026-05-26', type: 'A', completed: true, readiness: 'green', rpe: 7, notes: '', updatedAt: Date.now() },
-  ];
-  const guestCheckins: Checkin[] = [
-    { date: '2026-05-26', sleepHours: 7, restHR: 65, hrv: 70, hipPain: 0, shoulderPain: 0, breathing: 'good', weight: 85, muscleSoreness: 2, energy: 4, mood: 5, sleepQuality: 4, stress: 2 },
-  ];
-  const guestSettings = { startDate: '2026-05-26', trainDays: [1, 3, 5] };
-
-  beforeEach(async () => {
-    vi.clearAllMocks();
-    await resetStore();
-
-    // Set guest mode state
-    const { useAppStore } = await import('../../store/index.js');
-    useAppStore.setState({ guestMode: true, sessions: guestSessions, checkins: guestCheckins });
-
-    // Populate sessionStorage with guest data (simulating guest mode)
-    sessionStorage.setItem('fitness-tracker-guest-sessions', JSON.stringify(guestSessions));
-    sessionStorage.setItem('fitness-tracker-guest-checkins', JSON.stringify(guestCheckins));
-    sessionStorage.setItem('fitness-tracker-guest-settings', JSON.stringify(guestSettings));
-  });
-
-  afterEach(() => {
-    sessionStorage.removeItem('fitness-tracker-guest-sessions');
-    sessionStorage.removeItem('fitness-tracker-guest-checkins');
-    sessionStorage.removeItem('fitness-tracker-guest-settings');
-  });
-
-  it('migrates guest data from sessionStorage to IndexedDB', async () => {
-    const { useAppStore } = await import('../../store/index.js');
-    const { getActiveDatabase } = await import('../../data/storage.js');
-    const { markOnboardingCompleted } = await import('../../domains/onboarding/onboardingStorage.js');
-
-    await useAppStore.getState().completeGuestModeOnboarding({
-      trainDays: [1, 3, 5],
-      selectedGoal: 'fitness',
-      selectedSports: ['running', 'yoga'],
-      selectedGadgets: ['smart_watch'],
-    });
-
-    // Guest data migrated to IndexedDB via bulkPut on active database
-    const activeDb = vi.mocked(getActiveDatabase).mock.results[0].value;
-    expect(activeDb.sessions.bulkPut).toHaveBeenCalledWith(guestSessions);
-    expect(activeDb.checkins.bulkPut).toHaveBeenCalledWith(guestCheckins);
-
-    // Settings saved with profile data
-    const { saveSettings } = await import('../../data/storage.js');
-    expect(vi.mocked(saveSettings)).toHaveBeenCalledOnce();
-    const settingsCall = vi.mocked(saveSettings).mock.calls[0][0];
-    expect(settingsCall.rehabIssues).toEqual(['hips', 'shoulder', 'back', 'neck']);
-    expect(settingsCall.goals).toEqual(['hypertrophy', 'endurance']);
-
-    // Onboarding marked as completed
-    expect(vi.mocked(markOnboardingCompleted)).toHaveBeenCalledOnce();
-  });
-
-  it('turns off guest mode after completion', async () => {
-    const { useAppStore } = await import('../../store/index.js');
-
-    await useAppStore.getState().completeGuestModeOnboarding({
-      trainDays: [1, 3, 5],
-      selectedGoal: 'strength',
-      selectedSports: ['running'],
-      selectedGadgets: ['smart_watch'],
-    });
-
-    const state = useAppStore.getState();
-    expect(state.guestMode).toBe(false);
-    expect(state.showGuestModal).toBe(false);
-  });
-
-  it('clears guest data from sessionStorage after migration', async () => {
-    const { useAppStore } = await import('../../store/index.js');
-
-    await useAppStore.getState().completeGuestModeOnboarding({
-      trainDays: [1, 3, 5],
-      selectedGoal: 'strength',
-      selectedSports: ['running'],
-      selectedGadgets: ['smart_watch'],
-    });
-
-    expect(sessionStorage.getItem('fitness-tracker-guest-sessions')).toBeNull();
-    expect(sessionStorage.getItem('fitness-tracker-guest-checkins')).toBeNull();
-    expect(sessionStorage.getItem('fitness-tracker-guest-settings')).toBeNull();
-  });
-
-  it('handles errors gracefully with error toast', async () => {
-    const { useAppStore } = await import('../../store/index.js');
-    const { saveSettings } = await import('../../data/storage.js');
-    vi.mocked(saveSettings).mockRejectedValueOnce(new Error('DB error'));
-
-    await expect(
-      useAppStore.getState().completeGuestModeOnboarding({
-        trainDays: [1, 3, 5],
-        selectedGoal: 'strength',
-        selectedSports: ['running'],
-        selectedGadgets: ['smart_watch'],
-      })
-    ).resolves.toBeUndefined();
-
-    expect(useAppStore.getState().toast.message).toBe('Ошибка при сохранении настроек');
-  });
-});
-
 describe('toast actions', () => {
   beforeEach(async () => {
     vi.useFakeTimers();
@@ -934,5 +811,160 @@ describe('toast actions', () => {
     await Promise.resolve();
     
     expect(useAppStore.getState().toast.visible).toBe(false);
+  });
+});
+
+describe('checkinActions — manual override', () => {
+  beforeEach(async () => {
+    vi.clearAllMocks();
+    await resetStore();
+  });
+
+  it('sets readiness to red via handleManualOverrideChange', async () => {
+    const { useAppStore } = await import('../../store/index.js');
+
+    await useAppStore.getState().handleManualOverrideChange('red');
+    expect(useAppStore.getState().manualOverride).toBe('red');
+  });
+
+  it('resets readiness to unknown via handleManualOverrideChange', async () => {
+    const { useAppStore } = await import('../../store/index.js');
+
+    await useAppStore.getState().handleManualOverrideChange('green');
+    expect(useAppStore.getState().manualOverride).toBe('green');
+
+    await useAppStore.getState().handleManualOverrideChange('unknown');
+    expect(useAppStore.getState().manualOverride).toBe('unknown');
+  });
+});
+
+describe('orchestratorSlice — refreshBackupList', () => {
+  beforeEach(async () => {
+    vi.clearAllMocks();
+    await resetStore();
+  });
+
+  it('loads backup list from storage', async () => {
+    const { useAppStore } = await import('../../store/index.js');
+    const { getBackups } = await import('../../data/storage.js');
+    const mockBackups = [
+      { id: 1, createdAt: 1000, label: 'Backup 1', data: '{}' },
+      { id: 2, createdAt: 2000, label: 'Backup 2', data: '{}' },
+    ];
+    vi.mocked(getBackups).mockResolvedValueOnce(mockBackups);
+
+    await useAppStore.getState().refreshBackupList();
+
+    expect(getBackups).toHaveBeenCalledOnce();
+    expect(useAppStore.getState().backupList).toEqual(mockBackups);
+  });
+
+  it('handles errors gracefully', async () => {
+    const { useAppStore } = await import('../../store/index.js');
+    const { getBackups } = await import('../../data/storage.js');
+    vi.mocked(getBackups).mockRejectedValueOnce(new Error('DB error'));
+
+    await expect(useAppStore.getState().refreshBackupList()).resolves.toBeUndefined();
+  });
+});
+
+describe('sessionActions — handleToggleTraining (cancel)', () => {
+  beforeEach(async () => {
+    vi.clearAllMocks();
+    await resetStore();
+  });
+
+  it('cancels an existing completed session', async () => {
+    const { useAppStore } = await import('../../store/index.js');
+    const { deleteSession } = await import('../../data/storage.js');
+
+    // Add an existing completed session with key matching computed format
+    const existingSession = {
+      key: '2026-05-26_unknown',
+      date: '2026-05-26',
+      type: 'A' as const,
+      completed: true,
+      readiness: 'green' as const,
+      rpe: 7,
+      notes: '',
+      updatedAt: Date.now(),
+    };
+    useAppStore.setState({
+      sessions: [existingSession],
+      rpe: 7,
+      durationMinutes: 45,
+      sessionNote: '',
+      pendingApreResults: [],
+      pendingSetResults: [],
+    });
+
+    await useAppStore.getState().handleToggleTraining();
+
+    expect(deleteSession).toHaveBeenCalledWith('2026-05-26_unknown');
+    expect(useAppStore.getState().sessions).toHaveLength(0);
+    expect(useAppStore.getState().toast.message).toBe('Тренировка отменена');
+  });
+});
+
+describe('dataActions — reset and CSV import edge cases', () => {
+  beforeEach(async () => {
+    vi.clearAllMocks();
+    await resetStore();
+  });
+
+  it('confirmResetData clears all data and resets state', async () => {
+    const { useAppStore } = await import('../../store/index.js');
+    const { clearAllData, saveSettings } = await import('../../data/storage.js');
+
+    useAppStore.setState({ sessions: [{ key: '1', date: '2026-05-26', type: 'A' as const, completed: true, readiness: 'green' as const, rpe: 5, notes: '', updatedAt: Date.now() }] });
+
+    await useAppStore.getState().confirmResetData();
+
+    expect(clearAllData).toHaveBeenCalled();
+    expect(saveSettings).toHaveBeenCalled();
+    expect(useAppStore.getState().sessions).toEqual([]);
+    expect(useAppStore.getState().showResetConfirm).toBe(false);
+  });
+
+  it('handleImportHealthSyncCSV shows error for empty CSV', async () => {
+    const { useAppStore } = await import('../../store/index.js');
+
+    await useAppStore.getState().handleImportHealthSyncCSV('');
+
+    expect(useAppStore.getState().toast.message).toContain('CSV файл пуст');
+    expect(useAppStore.getState().toast.type).toBe('error');
+  });
+});
+
+describe('dataActions — handleRestoreBackup', () => {
+  beforeEach(async () => {
+    vi.clearAllMocks();
+    await resetStore();
+  });
+
+  it('restores data from backup and refreshes state', async () => {
+    const { useAppStore } = await import('../../store/index.js');
+    const { restoreFromBackup, getAllSessions, getAllCheckins } = await import('../../data/storage.js');
+
+    vi.mocked(getAllSessions).mockResolvedValueOnce([{ key: 'restored', date: '2026-05-26', type: 'A' as const, completed: true, readiness: 'green' as const, rpe: 5, notes: '', updatedAt: Date.now() }]);
+    vi.mocked(getAllCheckins).mockResolvedValueOnce([]);
+
+    await useAppStore.getState().handleRestoreBackup(1);
+
+    expect(restoreFromBackup).toHaveBeenCalledWith(1);
+    expect(getAllSessions).toHaveBeenCalled();
+    expect(useAppStore.getState().sessions).toHaveLength(1);
+    expect(useAppStore.getState().sessions[0].key).toBe('restored');
+  });
+
+  it('shows error toast when restore fails', async () => {
+    const { useAppStore } = await import('../../store/index.js');
+    const { restoreFromBackup } = await import('../../data/storage.js');
+    vi.mocked(restoreFromBackup).mockRejectedValueOnce(new Error('Corrupt backup'));
+
+    await useAppStore.getState().handleRestoreBackup(99);
+
+    expect(useAppStore.getState().toast.message).toContain('Ошибка');
+    expect(useAppStore.getState().toast.type).toBe('error');
   });
 });

@@ -18,7 +18,7 @@ vi.mock('../../store/index.js', () => ({
     apreReasons: [], durationMinutes: 45, lastCheckin: null, streak: 0,
     trendData7: [], rpeTrend7: [], coachAdvice: [], checkinTier: mockCheckinTier,
     checkins: [], planModifications: [],
-     demoMode: false, dataLoaded: true,
+    appMode: 'real', dataLoaded: true,
      weeklyPlan: null,
      pendingSetResults: [],
      postSessionFatigue: 0, postSessionPain: 0,

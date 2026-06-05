@@ -2,6 +2,7 @@
 // TDD behavior tests: user shifts virtual date through public store interface
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { AppMode } from '../../shared/types/appMode.js';
 
 vi.mock('../../data/storage.js', () => ({
   init: vi.fn().mockResolvedValue(undefined),
@@ -49,8 +50,7 @@ async function resetStore() {
     selectedGadgets: [],
     selectedSports: [],
     virtualTodayOffset: 0,
-    demoMode: false,
-    guestMode: false,
+    appMode: AppMode.REAL,
     showGuestModal: false,
     showSettings: false,
     showResetConfirm: false,

@@ -293,7 +293,7 @@ export default function TodayPage() {
     setRpe, setSessionNote, setDurationMinutes, setTestPullUps, setTestPushUps, setTestPlank,
     handleToggleTraining,
       coachAdvice, updateApreResult, updateSetResult, checkinTier, checkins, planModifications,
-      demoMode, dataLoaded, setActiveTab, postSessionFatigue, trainDays,
+      dataLoaded, setActiveTab, postSessionFatigue, trainDays,
       postSessionPain, setPostSessionFatigue, setPostSessionPain, weeklyPlan,
       pendingSetResults, weeklyAdherenceMultiplier, scoreLast30DayAvg,
       sessions, trendData30, todayISO, rehabIssues,

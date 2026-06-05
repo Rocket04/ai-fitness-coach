@@ -1,6 +1,6 @@
 // js/domains/achievements/tests/achievements.test.ts
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import type { Checkin, Session } from '../../../shared/types.js';
+import type { Checkin } from '../../../shared/types.js';
 
 function makeCheckin(date: string, overrides: Partial<Checkin> = {}): Checkin {
   return {
@@ -20,19 +20,6 @@ function makeCheckin(date: string, overrides: Partial<Checkin> = {}): Checkin {
     readiness: 'green',
     ts: Date.now(),
     ...overrides,
-  };
-}
-
-function makeSession(date: string, type: 'A' | 'B' | 'C' | 'morning' | 'evening' = 'A', completed = true): Session {
-  return {
-    key: `${date}_${type}`,
-    date,
-    type,
-    completed,
-    readiness: 'green',
-    rpe: 7,
-    notes: '',
-    updatedAt: Date.now(),
   };
 }
 

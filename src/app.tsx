@@ -14,6 +14,7 @@ import AchievementToast from './ui/components/AchievementToast.jsx';
 import OnlineStatus from './ui/components/OnlineStatus.jsx';
 import UpdateBanner from './ui/components/UpdateBanner.tsx';
 import { useServiceWorkerUpdate } from './shared/hooks/useServiceWorkerUpdate.js';
+import { useSwipeGesture } from './shared/hooks/useSwipeGesture.js';
 import { isOnboardingCompleted } from './domains/onboarding/onboardingStorage.js';
 import { showDailyReminder, showMondaySummary, getStoredNotifyTime, NOTIFY_ENABLED_KEY } from './domains/notifications/notifications.js';
 
@@ -62,15 +63,23 @@ function BottomNav({ activeTab, setActiveTab }: BottomNavProps) {
 function AppContent() {
   const { t } = useTranslation();
   const {
-    dataLoaded, toast, showSettings, editStartDate, editTrainDays, activeTab, demoMode,
-    guestMode, showGuestModal, todayISO, checkins, showAchievements,
+    dataLoaded, toast, showSettings, editStartDate, editTrainDays, activeTab, appMode,
+    todayISO, checkins, showAchievements,
     setActiveTab, setShowSettings, setEditStartDate, toggleDay, handleSaveSettings,
-    initApp, completeOnboarding, startTracking, completeGuestModeOnboarding,
-    setShowGuestModal, setShowAchievements,
+    initApp, completeOnboarding,
+    setShowAchievements,
   } = useAppStore();
 
   // Service worker update detection
   const { updateAvailable, activateUpdate, dismissUpdate } = useServiceWorkerUpdate();
+
+  // Swipe gesture for tab navigation
+  const totalTabs = 5; // Today, Log, Analytics, Profile, Methodology
+  const swipeHandlers = useSwipeGesture({
+    onSwipeLeft: () => setActiveTab(Math.min(activeTab + 1, totalTabs - 1)),
+    onSwipeRight: () => setActiveTab(Math.max(activeTab - 1, 0)),
+    threshold: 60,
+  });
 
   // Onboarding state managed in localStorage (survives i18n remounts)
   const [showOnboarding, setShowOnboarding] = useState(false);
@@ -82,15 +91,12 @@ function AppContent() {
   // Check localStorage after data loads to determine if onboarding should show
   useEffect(() => {
     if (dataLoaded) {
-      // Skip onboarding in guest mode unless user explicitly clicked "Начать трекинг"
-      if (guestMode && !forceShowOnboarding) return;
-      // Only show onboarding if not already completed
       const completed = isOnboardingCompleted();
       if (!completed) {
         setShowOnboarding(true); // eslint-disable-line react-hooks/set-state-in-effect
       }
     }
-  }, [dataLoaded, guestMode, forceShowOnboarding]);
+  }, [dataLoaded, forceShowOnboarding]);
 
   // Schedule daily reminder notification after data load
   useEffect(() => {
@@ -126,8 +132,13 @@ function AppContent() {
 
   return (
     <>
+      {/* Screen reader announcements */}
+      <div className="sr-only" aria-live="polite" aria-atomic="true">
+        {toast.visible ? toast.message : ''}
+      </div>
+
       {/* Main content area */}
-      <main className="app-content">
+      <main className="app-content" id="main-content" {...swipeHandlers}>
         <Suspense fallback={<div className="skeleton-page"><SkeletonCard rows={3} /></div>}>
           <div className="pages-container">
             {pages.map((p, i) => {
@@ -181,7 +192,7 @@ function AppContent() {
       {updateAvailable && React.createElement(UpdateBanner, { onActivate: activateUpdate, onDismiss: dismissUpdate })}
 
       {/* Demo Mode Badge (dev mode only) */}
-      {demoMode && !guestMode && React.createElement('div', {
+      {appMode === 'demo' && React.createElement('div', {
         className: 'demo-badge',
         style: {
           position: 'fixed', top: 0, left: 0, right: 0, zIndex: 2000,
@@ -190,20 +201,10 @@ function AppContent() {
         },
       }, '🎮 ДЕМО-РЕЖИМ')}
 
-      {/* Guest Mode Badge */}
-      {guestMode && React.createElement('div', {
-        className: 'guest-badge',
-        style: {
-          position: 'fixed', top: 0, left: 0, right: 0, zIndex: 2000,
-          background: '#6366f1', color: '#fff', textAlign: 'center',
-          padding: '4px 0', fontSize: '11px', fontWeight: 600, letterSpacing: '0.5px',
-        },
-      }, '👤 ГОСТЕВОЙ РЕЖИМ')}
-
-      {/* Header: Online Status + Start Tracking button */}
+      {/* Header: Online Status */}
       <div style={{
         position: 'fixed',
-        top: (demoMode || guestMode) ? 24 : 'var(--spacing-sm)',
+        top: appMode === 'demo' ? 24 : 'var(--spacing-sm)',
         right: 'var(--spacing-sm)',
         zIndex: 1500,
         transition: 'all var(--transition-normal)',
@@ -211,18 +212,6 @@ function AppContent() {
         alignItems: 'center',
         gap: 'var(--spacing-sm)',
       }}>
-        {guestMode && (
-          <button
-            className="btn btn-sm btn-accent"
-            style={{ fontSize: '12px', padding: '4px 12px', whiteSpace: 'nowrap' }}
-            onClick={() => {
-              startTracking();
-              setForceShowOnboarding(true);
-            }}
-          >
-            Начать трекинг
-          </button>
-        )}
         <OnlineStatus />
       </div>
 
@@ -294,11 +283,7 @@ function AppContent() {
       <OnboardingWizard
         isOpen={showOnboarding}
         onComplete={(data) => {
-          if (guestMode) {
-            completeGuestModeOnboarding(data as Parameters<typeof completeGuestModeOnboarding>[0]);
-          } else {
-            completeOnboarding(data as Parameters<typeof completeOnboarding>[0]);
-          }
+          completeOnboarding(data as Parameters<typeof completeOnboarding>[0]);
           setShowOnboarding(false);
           setForceShowOnboarding(false);
         }}
@@ -308,43 +293,6 @@ function AppContent() {
         }}
       />
 
-      {/* Guest Mode Modal — shown when user tries to save in guest mode */}
-      {showGuestModal && (
-        <Modal
-          isOpen={true}
-          onClose={() => setShowGuestModal(false)}
-          title="Сохранение данных"
-        >
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', textAlign: 'center' }}>
-            <p style={{ fontSize: '0.95rem', color: 'var(--text)' }}>
-              Чтобы сохранить данные, пройдите быстрый онбординг
-            </p>
-            <p style={{ fontSize: '0.85rem', color: 'var(--text2)' }}>
-              В гостевом режиме данные хранятся временно и будут потеряны при выходе
-            </p>
-            <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'center', marginTop: '0.5rem' }}>
-              <button
-                className="btn"
-                onClick={() => setShowGuestModal(false)}
-              >
-                Позже
-              </button>
-              <button
-                className="btn btn-accent"
-                onClick={() => {
-                  setShowGuestModal(false);
-                  startTracking();
-                  setForceShowOnboarding(true);
-                }}
-              >
-                Начать онбординг
-              </button>
-            </div>
-          </div>
-        </Modal>
-      )}
-
-      {/* Guided Tour */}
       <GuidedTour t={t} />
 
       {/* Achievement Toast */}

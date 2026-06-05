@@ -32,8 +32,8 @@ export async function getUnlockedAchievements(): Promise<UserAchievement[]> {
 export async function checkAchievements(
   sessions: Session[],
   checkins: Checkin[],
-  trainDays: number[],
-  startDate: string | null
+  _trainDays: number[],
+  _startDate: string | null
 ): Promise<Achievement[]> {
   const unlocked = await getUnlockedAchievements();
   const unlockedKeys = new Set(unlocked.map(a => a.achievementKey));
@@ -73,8 +73,8 @@ export async function saveUnlockedAchievements(achievements: Achievement[]): Pro
 export async function getAchievementStatus(
   sessions: Session[],
   checkins: Checkin[],
-  trainDays: number[],
-  startDate: string | null
+  _trainDays: number[],
+  _startDate: string | null
 ): Promise<Achievement[]> {
   const unlocked = await getUnlockedAchievements();
   const unlockedKeys = new Set(unlocked.map(a => a.achievementKey));

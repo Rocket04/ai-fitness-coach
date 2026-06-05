@@ -446,40 +446,64 @@ export function getActiveDatabase() {
   return _demoMode && _demoDb ? _demoDb : db;
 }
 
-export async function activateDemoData(demoData: { sessions: Session[]; checkins: Checkin[]; settings: Partial<Settings> }) {
-  _demoDb = new Dexie('SmartFitnessCoachDemo') as any;
-  _demoDb!.version(3).stores({
-    sessions: 'key, date, type',
-    checkins: 'date',
-    settings: 'key',
-    achievements: '++id, achievementKey, earnedAt',
-    backups: '++id, createdAt',
-  });
-  await _demoDb!.open();
+/**
+ * Unified database mode switcher.
+ * Consolidates activateDemoData / deactivateDemoData into a single entry point.
+ * In 'demo' mode, creates/opens a separate Dexie instance and populates it.
+ * In 'real' mode, cleans up the demo instance and switches back to the main DB.
+ */
+export async function setActiveDatabase(
+  mode: 'real' | 'demo',
+  demoData?: { sessions: Session[]; checkins: Checkin[]; settings: Partial<Settings> }
+) {
+  if (mode === 'demo') {
+    if (_demoMode && _demoDb) return; // already in demo mode
+    if (_demoDb) { _demoDb.close(); _demoDb = null; }
 
-  await _demoDb!.transaction('rw', _demoDb!.sessions, _demoDb!.checkins, _demoDb!.settings, async () => {
-    if (demoData.sessions.length) await _demoDb!.sessions.bulkPut(demoData.sessions);
-    if (demoData.checkins.length) await _demoDb!.checkins.bulkPut(demoData.checkins);
-    const settingsArr: Array<{ key: string; value: string }> = [];
-    if (demoData.settings.startDate) settingsArr.push({ key: 'startDate', value: JSON.stringify(demoData.settings.startDate) });
-    if (demoData.settings.trainDays) settingsArr.push({ key: 'trainDays', value: JSON.stringify(demoData.settings.trainDays) });
-    if (settingsArr.length) await _demoDb!.settings.bulkPut(settingsArr);
-  });
+    _demoDb = new Dexie('SmartFitnessCoachDemo') as any;
+    _demoDb!.version(3).stores({
+      sessions: 'key, date, type',
+      checkins: 'date',
+      settings: 'key',
+      achievements: '++id, achievementKey, earnedAt',
+      backups: '++id, createdAt',
+    });
+    await _demoDb!.open();
 
-  _demoMode = true;
-  localStorage.setItem('fitness-tracker-demo-mode', '1');
+    if (demoData) {
+      await _demoDb!.transaction('rw', _demoDb!.sessions, _demoDb!.checkins, _demoDb!.settings, async () => {
+        if (demoData.sessions.length) await _demoDb!.sessions.bulkPut(demoData.sessions);
+        if (demoData.checkins.length) await _demoDb!.checkins.bulkPut(demoData.checkins);
+        const settingsArr: Array<{ key: string; value: string }> = [];
+        if (demoData.settings.startDate) settingsArr.push({ key: 'startDate', value: JSON.stringify(demoData.settings.startDate) });
+        if (demoData.settings.trainDays) settingsArr.push({ key: 'trainDays', value: JSON.stringify(demoData.settings.trainDays) });
+        if (settingsArr.length) await _demoDb!.settings.bulkPut(settingsArr);
+      });
+    }
+
+    _demoMode = true;
+    localStorage.setItem('fitness-tracker-demo-mode', '1');
+  } else {
+    if (_demoDb) {
+      await _demoDb.transaction('rw', _demoDb.sessions, _demoDb.checkins, _demoDb.settings, _demoDb.achievements, async () => {
+        await Promise.all([_demoDb!.sessions.clear(), _demoDb!.checkins.clear(), _demoDb!.settings.clear(), _demoDb!.achievements.clear()]);
+      });
+      _demoDb.close();
+      _demoDb = null;
+    }
+    _demoMode = false;
+    localStorage.removeItem('fitness-tracker-demo-mode');
+  }
 }
 
+/** @deprecated Use setActiveDatabase('demo', demoData) instead */
+export async function activateDemoData(demoData: { sessions: Session[]; checkins: Checkin[]; settings: Partial<Settings> }) {
+  await setActiveDatabase('demo', demoData);
+}
+
+/** @deprecated Use setActiveDatabase('real') instead */
 export async function deactivateDemoData() {
-  if (_demoDb) {
-    await _demoDb.transaction('rw', _demoDb.sessions, _demoDb.checkins, _demoDb.settings, _demoDb.achievements, async () => {
-      await Promise.all([_demoDb!.sessions.clear(), _demoDb!.checkins.clear(), _demoDb!.settings.clear(), _demoDb!.achievements.clear()]);
-    });
-    _demoDb.close();
-    _demoDb = null;
-  }
-  _demoMode = false;
-  localStorage.removeItem('fitness-tracker-demo-mode');
+  await setActiveDatabase('real');
 }
 
 export function loadDemoModeState(): boolean {

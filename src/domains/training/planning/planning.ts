@@ -13,7 +13,7 @@ import { YogaPlanModule } from '../plans/yoga.js';
 import { StretchingPlanModule } from '../plans/stretching.js';
 import { WalkingPlanModule } from '../plans/walking.js';
 import { applyMultiplierToExercises, adjustExercisesForMode } from './loadAdjustments.js';
-import { annotateExercisesWithApre } from '../apre/engine.js';
+import { annotateExercisesWithApre } from '../apre/engine';
 import { filterExercisesForRehab, filterStretchingForRehab } from '../../profile/exerciseDatabase.js';
 import { parseLocalDate, getAppDateSync } from '../../../shared/helpers.js';
 

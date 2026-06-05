@@ -6,7 +6,7 @@ import { BarChart3, Target, Scale, AlertTriangle, TrendingUp, Activity, Circle, 
 import { useAppStore } from '../../store/index.js';
 import { RECOVERY_WEIGHTS, SUBJECTIVE_THRESHOLDS } from '../../shared/config/constants.js';
 import { calculateRecoveryScore } from '../../domains/recovery/recoveryScore.js';
-import { applyApre, calcNextWeekRM } from '../../domains/training/apre/engine.js';
+import { applyApre, calcNextWeekRM } from '../../domains/training/apre/engine';
 import HelpIcon from '../components/HelpIcon.jsx';
 import EmptyState from '../components/EmptyState.js';
 

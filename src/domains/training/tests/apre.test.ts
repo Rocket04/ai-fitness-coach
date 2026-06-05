@@ -7,7 +7,7 @@ import {
   isStrengthExercise,
   annotateExercisesWithApre,
   inferApreProtocol,
-} from '../apre/engine.js';
+} from '../apre/engine';
 
 // ── applyApre ──────────────────────────────────────────────────────────────
 

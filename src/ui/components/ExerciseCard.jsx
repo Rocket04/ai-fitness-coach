@@ -5,7 +5,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { Settings, Dumbbell } from 'lucide-react';
-import { calcApreSets, calcNextWeekRM, CALISTHENICS_PROGRESSIONS } from '../../domains/training/apre/engine.js';
+import { calcApreSets, calcNextWeekRM, CALISTHENICS_PROGRESSIONS } from '../../domains/training/apre/engine';
 import { useTranslation } from 'react-i18next';
 import HelpIcon from './HelpIcon.jsx';
 import styles from './ExerciseCard.module.css';
