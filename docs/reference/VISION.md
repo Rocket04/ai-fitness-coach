@@ -1,3 +1,5 @@
+> **Note:** This is the original vision document. The product is now named **Smart Fitness Coach** and has evolved past Stage 0 into Stages 1-2 (Algorithmic Mentor level). See [current-state-audit.md](../vision/current-state-audit.md) for the actual implementation status.
+
 # VISION: Health Operating System (Codename "Aetos")
 
 ## Mission
@@ -64,7 +66,7 @@ The entire app is built around three components that reinforce each other:
 
 ## Roadmap (Development Vector)
 
-### Stage 0: "Digital Journal" (current)
+### Stage 0: "Digital Journal" (completed — now between Stage 1 & 2)
 
 - Manual data entry.
 - Calculation of readiness status and ACWR from entered numbers.

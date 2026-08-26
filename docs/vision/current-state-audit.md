@@ -58,7 +58,6 @@ Input → IndexedDB (Dexie) → Zustand Store → Derived State → UI
 |---|---|---|
 | calculateRecoveryScore(checkin, allCheckins, tier) | Weighted z-score: HRV 40% + Sleep 30% + RHR 10% + Subjective 20% | ✅ |
 | getWeightsForTier(tier) | full (HRV-heavy), medium (RHR+sleep+subj), light (100% subj) | ✅ |
-| detectOptimalTier(checkins) | Auto-detect from last 14 days data patterns | ✅ |
 | calcReadiness(checkin) | Multi-metric red/yellow/green (10 thresholds) | ✅ |
 | getEffectiveReadiness(auto, manual) | Manual override (unknown→auto, else→manual) | ✅ |
 | detectRecoveryDebt(recentCheckins) | 3-day accumulated fatigue (≥4 points) | ✅ |

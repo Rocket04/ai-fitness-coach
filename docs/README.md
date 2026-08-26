@@ -6,12 +6,13 @@ This directory contains all project documentation organized by purpose.
 
 | Directory | Purpose | Files |
 |-----------|---------|-------|
-| `guides/` | How-to and conventions | CONVENTIONS.md, I18N_SETUP.md |
+| `guides/` | How-to and conventions | CONVENTIONS.md, I18N_SETUP.md, README_AI_STACK.md |
 | `reference/` | Architecture, vision, strategy | VISION.md, PROJECT_CONTEXT.md |
-| `reports/` | Audits, test reports, analysis | ANALYSIS_REPORT.md, audit-report.md, diagnostic-workout-plan.md, e2e-test-report.md, onboarding-e2e-report.md, rnd-report.md |
-| `maintenance/` | Logs and maintenance records | (empty) |
-| `agents/` | Cascade agent configuration | AGENTS.md |
-| `domains/` | Domain-specific documentation | core/, planning/, storage/, ui/ |
+| `reports/` | Audits, test reports, analysis | ANALYSIS_REPORT.md, audit-report.md, e2e-test-report.md, rnd-report.md, security-audit.md, ui-audit-fixes.md |
+| `domains/` | Domain-specific documentation | analytics/, core/, ui/ |
+| `vision/` | Product vision and audits | golden-path.md, current-state-audit.md, smart-fitness-coach-audit.md |
+| `testing/` | Test suite documentation | README.md, e2e.md |
+| `sessions/` | Session logs | YYYY-MM-DD-*.md |
 | `screenshots/` | UI screenshots for docs | *.png |
 
 ## Quick Links
@@ -19,13 +20,14 @@ This directory contains all project documentation organized by purpose.
 **For developers:**
 - Start with `reference/PROJECT_CONTEXT.md` for project overview
 - Read `guides/CONVENTIONS.md` before contributing code
-- Check `agents/AGENTS.md` for Cascade agent rules
+- Check `AGENTS.md` (root) for Kilo agent rules
 
 **For product:**
 - `reference/VISION.md` — product vision
 - `reference/PROJECT_CONTEXT.md` — current implementation status
-- `reports/rnd-report.md` — R&D analysis
+- `vision/golden-path.md` — user experience vision
 
 **For QA:**
-- `reports/e2e-test-report.md` — end-to-end test report
-- `reports/audit-report.md` — architecture audit
+- `testing/README.md` — test suite overview
+- `testing/e2e.md` — E2E test guide
+- `vision/current-state-audit.md` — comprehensive code audit

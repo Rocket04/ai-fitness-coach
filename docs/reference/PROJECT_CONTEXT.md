@@ -161,8 +161,7 @@
 | Фаза 2 — Персонализация | ✅ 100% | Модульные планы (8 спортов), онбординг (5 шагов), tiered check-in, геймификация, мульти-спорт |
 | Фаза 3 — Адаптивность | ✅ 100% | Виртуальная дата, 30-дневная лента, Demo Mode, AI-советы |
 | Фаза 4 — Профиль и реабилитация | ✅ 100% | UserProfileEditor, exerciseDatabase, фильтрация по инвентарю/реабилитации |
-| Фаза 5 — Экосистема | ⏳ 20% | LiveWorkoutMode (планируется), гранулярное логирование (планируется), Apple Health / Google Fit, PDF-отчёты |
-| Архитектурная миграция | ✅ 100% | Перенос логики в `js/domains/` (8 модулей), выделение `js/shared/`, re-export мосты через `js/core/` |
+| Фаза 5 — Экосистема | ⏳ 20% | LiveWorkoutMode, гранулярное логирование, Apple Health / Google Fit интеграция, PDF-отчёты |
 
 ---
 
@@ -171,7 +170,6 @@
 - **i18n English** — переводы готовы (en.json), переключатель языка активирован в ProfilePage
 - **Интеграция с Apple Health / Google Fit** — улучшает качество данных (Фаза 5)
 - **Экспорт отчётов в PDF** — полезно для тренера или врача (Фаза 5)
-- **Адаптивный Recovery Score** — detectOptimalTier() реализован, автодетекция по паттернам чек-инов
 - **LiveWorkoutMode** — режим живой тренировки с таймером и по-сетовым вводом (Фаза 5)
 - **Гранулярное логирование** — повторения по подходам, RPE, рабочий вес (Фаза 5)
 - ~~Сравнение с друзьями~~ — удалено, противоречит философии приватности
@@ -207,42 +205,18 @@
 
 ## 🧪 11. Тесты (текущее состояние)
 
-**724+ тестов, 61 файл, 0 failures.**
+**783 теста, 67 файлов, 0 failures.**
 
-| Файл | Тесты | Покрывает |
-|------|:-----:|-----------|
-| `js/tests/core/apre.test.ts` | ~56 | APRE-движок (Mann tables) |
-| `js/tests/core/correlations.test.ts` | ~7 | Корреляции |
-| `js/tests/core/planning.test.ts` | ~16 | Планирование тренировок |
-| `js/tests/core/readiness.test.ts` | ~17 | Readiness, detectRecoveryDebt |
-| `js/tests/core/stats.test.ts` | ~12 | Статистика, streak |
-| `js/tests/core/validation.test.ts` | ~6 | Валидация чек-ина |
-| `js/tests/components/EmptyState.test.tsx` | ~8 | Компонент EmptyState |
-| `js/tests/components/StatBox.test.tsx` | ~8 | Компонент StatBox |
-| `js/tests/components/ScaleSelector.test.tsx` | ~7 | Компонент ScaleSelector |
-| `js/tests/components/Skeleton.test.tsx` | ~7 | Компонент Skeleton |
-| `js/tests/stores/useAppStore.test.ts` | ~9 | Центральный стор |
-| `js/tests/ui/TodayPage.weekly.test.tsx` | ~3 | 30-дневная лента дат |
-| `js/tests/core/demoData.test.ts` | ~8 | Демо-данные |
-| `js/tests/core/helpers.test.ts` | ~6 | Утилиты дат |
-| `js/tests/core/useAppStore.offset.test.ts` | ~4 | Виртуальная дата |
-| `js/tests/core/storage.demo.test.ts` | ~2 | Хранилище демо |
-| `js/tests/core/deriveTier.test.ts` | ~8 | Определение уровня |
-| `js/tests/core/recoveryScore.test.ts` | ~11 | Recovery Score |
-| `js/tests/ui/OnboardingWizard.test.tsx` | ~6 | Онбординг |
-| `js/tests/ui/CheckinForm.test.tsx` | ~4 | Форма чек-ина |
-| `js/tests/core/storage.test.ts` | ~25 | Хранилище Dexie |
-| `js/tests/core/completionRate.test.ts` | ~6 | Completion rate |
-| `js/tests/core/adherenceMultiplier.test.ts` | ~7 | Adherence multiplier |
-| `js/domains/achievements/tests/achievements.test.ts` | ~8 | Достижения |
-| `js/domains/analytics/tests/streak.test.ts` | ~12 | Streak-трекинг |
-| `js/domains/training/tests/planning.test.ts` | ~11 | Планирование (domain) |
-| `js/domains/training/tests/sessionLoad.test.ts` | ~6 | Нагрузка сессии |
-| `js/domains/checkin/tests/validation.test.ts` | ~9 | Валидация (domain) |
-| `js/domains/profile/tests/exerciseDatabase.test.ts` | ~4 | База упражнений |
-| `js/domains/profile/tests/rehabProtocol.test.ts` | ~4 | Реабилитация |
-| `js/domains/training/tests/loadAdjustments.test.ts` | ~6 | Adjustments |
-| `js/domains/import/tests/csvParser.test.ts` | ~4 | CSV парсер |
-| ... | ... | ... |
+| Группа | Файлов | Тестов | Покрытие (stmts) |
+|--------|:------:|:------:|:-----------------:|
+| Domain unit tests (`js/domains/*/tests/`) | 15 | ~160 | 72-100% |
+| Core legacy tests (`js/tests/core/`) | 27 | ~350 | 43-95% |
+| Component tests (`js/tests/components/`) | 8 | ~60 | — |
+| Store tests (`js/tests/stores/`) | 2 | ~15 | 25% |
+| UI page tests (`js/tests/ui/`) | 3 | ~20 | — |
+| Integration tests (`tests/integration/`) | 1 | ~8 | — |
+| E2E (Playwright, `e2e/tests/`) | 10 | 51 specs | — |
+| Demo domain tests (`js/domains/demo/tests/`) | 1 | ~7 | 50% |
+| **Итого** | **67** | **783** | **62.57% overall** |
 
 **Инвариант:** `tsc --noEmit` + `vite build` + `npm test` — всегда зелёные.

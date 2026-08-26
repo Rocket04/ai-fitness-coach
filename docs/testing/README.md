@@ -1,8 +1,8 @@
 # Test Suite Report — Smart Fitness Coach
 
-> **Status:** `GREEN` — all 27 Vitest test files passing (244 tests)
-> **Last verified:** 2026-05-26
-> **Vitest version:** 4.1.7
+> **Status:** `GREEN` — all 67 Vitest test files passing (783 tests)
+> **Last verified:** 2026-05-31
+> **Vitest version:** 4.1.6
 
 ---
 
@@ -30,17 +30,21 @@
 
 ## Executive Summary
 
-The project currently maintains **28 active Vitest test files** covering **250 individual tests**, all passing. The test suite is split across four layers:
+The project currently maintains **67 active Vitest test files** covering **783 individual tests**, all passing. The test suite is split across multiple layers:
 
 | Layer | Files | Tests | Status |
 |-------|-------|-------|--------|
-| Core domain (pure logic) | 16 | 185 | All green |
-| Stores & utilities | 3 | 23 | All green |
-| React components | 6 | 26 | All green |
-| UI pages | 3 | 20 | All green |
-| **Total** | **28** | **250** | **100 % pass** |
+| Domain unit tests (co-located) | 15 | ~160 | All green |
+| Core legacy tests (`js/tests/core/`) | 27 | ~350 | All green |
+| React components | 8 | ~60 | All green |
+| Store & offset tests | 2 | ~15 | All green |
+| UI page integration tests | 3 | ~20 | All green |
+| Integration tests | 1 | ~8 | All green |
+| Demo domain tests | 1 | ~7 | All green |
+| **Total** | **67** | **783** | **100 % pass** |
+| E2E (Playwright) | 10 specs | **51** | All green |
 
-**Coverage is 43.76 %** (statements) for the instrumented modules (`js/core/**/*.ts` + `js/stores/**/*.ts`). UI code, hooks, and configuration files are **not tracked by the coverage reporter at all**.
+**Coverage is 62.57 %** (statements) for the instrumented modules (`js/core/**/*.ts` + `js/stores/**/*.ts` + `js/domains/**/*.ts`). UI code, hooks, and configuration files are **not tracked by the coverage reporter**.
 
 ---
 
@@ -48,13 +52,13 @@ The project currently maintains **28 active Vitest test files** covering **250 i
 
 | Item | Configuration |
 |------|---------------|
-| Runner | Vitest 4.1.7 |
+| Runner | Vitest 4.1.6 |
 | Environment | `jsdom` |
 | Globals | Enabled (`globals: true`) |
 | Setup file | `js/tests/setup.ts` |
-| Test file pattern | `js/tests/**/*.test.{ts,tsx}` |
+| Test file pattern | `js/shared/tests/**/*.test.{ts,tsx}`, `js/tests/**/*.test.{ts,tsx}`, `js/domains/**/tests/*.test.{ts,tsx}`, `tests/integration/**/*.test.{ts,tsx}` |
 | Coverage provider | `@vitest/coverage-v8` |
-| Coverage includes | `js/core/**/*.ts`, `js/stores/**/*.ts` |
+| Coverage includes | `js/stores/**/*.ts`, `js/domains/**/*.ts`, `js/config/**/*.ts` |
 | Coverage reporters | `text`, `lcov` |
 | DOM helpers | `@testing-library/react`, `@testing-library/jest-dom`, `@testing-library/user-event` |
 
@@ -71,18 +75,19 @@ The setup file (`js/tests/setup.ts`) polyfills `ResizeObserver` for jsdom, which
 
 ### E2E Inventory
 
-| # | File | Tests | Flow | Notes |
-|---|------|-------|------|-------|
-| 1 | `onboarding.spec.ts` | 4 | Onboarding wizard | 5-step flow, validation, tier auto-detect |
-| 2 | `checkin.spec.ts` | 7 | Check-in form | Fill, submit, tier selector, validation errors |
-| 3 | `recovery.spec.ts` | 5 | Recovery score | Ring rendering, status pill, metric panel |
-| 4 | `workout.spec.ts` | 6 | Workout logging | Session creation, APRE adjustment |
-| 5 | `analytics.spec.ts` | 6 | Analytics page | Charts, toggles, empty state, warnings |
-| 6 | `profile.spec.ts` | 7 | Profile settings | Tier selector, achievements, language switcher |
-| 7 | `navigation.spec.ts` | 5 | Bottom nav | Tab switching, active state, methodology link |
-| 8 | `guest.spec.ts` | 5 | Guest mode | Badge, start tracking, data persistence |
-| 9 | `data.spec.ts` | 8 | Data management | Import, export, clear, demo mode |
-| 10 | `settings.spec.ts` | 8 | App settings | Theme, notifications, units, about |
+| # | File | Flow | Notes |
+|---|------|------|-------|
+| 1 | `golden-path.spec.ts` | Golden path: onboarding→checkin→training→adaptation | Full user journey |
+| 2 | `onboarding.spec.ts` | Onboarding wizard (5-step flow) | Validation, tier auto-detect |
+| 3 | `checkin.spec.ts` | Check-in form | Fill, submit, tier selector, validation errors |
+| 4 | `recovery.spec.ts` | Recovery score | Ring rendering, status pill, metric panel |
+| 5 | `workout.spec.ts` | Workout logging | Session creation, APRE adjustment |
+| 6 | `analytics.spec.ts` | Analytics page | Charts, toggles, empty state, warnings |
+| 7 | `profile.spec.ts` | Profile settings | Tier selector, achievements, language switcher |
+| 8 | `navigation.spec.ts` | Bottom nav | Tab switching, active state |
+| 9 | `guest.spec.ts` | Guest mode | Badge, start tracking, data persistence |
+| 10 | `data.spec.ts` | Data management | Import, export, clear, demo mode |
+| 11 | `settings.spec.ts` | App settings | Theme, notifications, units, about |
 
 ### Running E2E Tests
 
@@ -122,28 +127,27 @@ See `e2e/README.md` for the full guide.
 
 ### Core Domain Tests
 
-Located in `js/tests/core/`. These exercise the pure/domain logic under `js/core/`.
+Located in `js/tests/core/` and `js/domains/*/tests/`. These exercise the pure/domain logic.
 
-| # | File | Tests | Target Module(s) | Notes |
-|---|------|-------|------------------|-------|
-| 1 | `achievements.test.ts` | 8 | `js/core/achievements.ts` | Badge unlock logic |
-| 2 | `adaptiveTier.test.ts` | 6 | `js/core/adaptiveTier.ts` | Tier recommendation engine |
-| 3 | `advice.test.ts` | 6 | `js/core/advice.ts` | Coach-advice generation |
-| 4 | `analytics.test.ts` | 4 | `js/core/analytics.ts` | Trend & aggregation helpers |
-| 5 | `apre.test.ts` | **56** | `js/core/apre/engine.js` | APRE autoregulation protocol (largest single suite) |
-| 6 | `correlations.test.ts` | 7 | `js/core/correlations.ts` | Sleep/recovery correlation maths |
-| 7 | `demoData.test.ts` | 7 | `js/core/demoData.ts` | Demo-mode data generation |
-| 8 | `helpers.test.ts` | 5 | `js/core/helpers.ts` | Generic pure helpers |
-| 9 | `planning.test.ts` | 11 | `js/core/planning.ts` | Workout-type scheduling logic |
-| 10 | `readiness.test.ts` | 17 | `js/core/readiness.ts` | Readiness flag calculation (green/yellow/red) |
-| 11 | `recoveryScore.test.ts` | 11 | `js/core/recoveryScore.ts` | Recovery-score algorithm |
-| 12 | `stats.test.ts` | 12 | `js/core/stats.ts` | Statistics & rolling-window helpers |
-| 13 | `streak.test.ts` | 12 | `js/core/streak.ts` | Training-streak calculation |
-| 14 | `storage.demo.test.ts` | 4 | `js/core/storage.ts` (demo branch) | Demo-mode activation / deactivation |
-| 15 | `sessionLoad.test.ts` | 6 | `js/core/sessionLoad.ts` | Foster TRIMP session-load calculation |
-| 16 | `validation.test.ts` | 9 | `js/core/validation.ts` | Input-validation rules |
+| Area | Files | Key Tests | Coverage |
+|------|:-----:|-----------|:--------:|
+| APRE engine | 1 | 56 — Mann tables, RM calc, conversions, calisthenics | 90%+ |
+| Planning | 3 | 29 — scheduling, weekly plan, completion rate | 55%/90% |
+| Recovery | 4 | 47 — recoveryScore, readiness, advice, correlations | 78-95% |
+| Analytics | 3 | 28 — stats, streak, trends, warnings | 62-95% |
+| Profile | 2 | 20 — exercise database, rehab protocol | 90%+ |
+| Achievements | 2 | 16 — badge unlock, progress, streak | 92% |
+| Import | 3 | 46 — CSV parser, schemas, merge | 90-100% |
+| Checkin | 1 | 9 — validation rules | 100% |
+| Storage | 3 | 33 — CRUD, demo mode | 57% |
+| Helpers | 1 | 5 — date utilities | 55% |
+| Demo data | 1 | 7 — synthetic data generation | 50% |
+| Load adjustments | 1 | 18 — volume multiplier, mode | 71% |
+| Adherence | 1 | 7 — adherence multiplier | (new) |
+| Session load | 1 | 6 — RPE x duration | 100% |
+| Tier derivation | 1 | 8 — tier auto-detection | (new) |
 
-**Subtotal:** 16 files · 185 tests
+**Subtotal:** 27 files · ~350 tests (core legacy) + 15 files · ~160 tests (domain co-located)
 
 ### Store & Utility Tests
 
@@ -196,51 +200,52 @@ Generated with `npx vitest run --coverage`.
 
 | Metric | Value |
 |--------|-------|
-| Statements | 43.76 % |
-| Branches | 40.35 % |
-| Functions | 47.83 % |
-| Lines | 42.74 % |
+| Statements | 62.57 % |
+| Branches | 57.1 % |
+| Functions | 70.84 % |
+| Lines | 62.95 % |
 
-### Well-Covered Modules
+### Well-Covered Modules (75%+ stmts)
 
-| Module | Stmts | Branches | Funcs | Lines | Uncovered Lines |
-|--------|-------|----------|-------|-------|-----------------|
-| `validation.ts` | 100 % | 100 % | 100 % | 100 % | — |
-| `correlations.ts` | 95.09 % | 71.07 % | 100 % | 95.52 % | 127, 141, 182 |
-| `recoveryScore.ts` | 94.73 % | 80.48 % | 100 % | 96.15 % | 101-103 |
-| `achievements.ts` | 92.68 % | 93.75 % | 92.85 % | 91.17 % | 32, 83, 118 |
-| `stats.ts` | 88.33 % | 78.18 % | 100 % | 95.55 % | 88-89 |
-| `readiness.ts` | 77.5 % | 81.41 % | 100 % | 100 % | 77-81, 86, 89-113 |
+| Module | Stmts | Branches | Funcs | Lines |
+|--------|-------|----------|-------|-------|
+| `validation.ts` | 100 % | 100 % | 100 % | 100 % |
+| `sessionLoad.ts` | 100 % | 100 % | 100 % | 100 % |
+| `checkinSlice.ts` | 100 % | 100 % | 100 % | 100 % |
+| `importSchemas.ts` | 100 % | 95.23 % | 100 % | 100 % |
+| `correlations.ts` | 95.09 % | 71.07 % | 100 % | 95.52 % |
+| `recoveryScore.ts` | 94.73 % | 80.48 % | 100 % | 96.15 % |
+| `exerciseDatabase.ts` | 92.53 % | 77.77 % | 94.11 % | 94.73 % |
+| `achievements.ts` | 92.68 % | 93.75 % | 92.85 % | 91.17 % |
+| `completionRate.ts` | 90 % | 77.27 % | 88.88 % | 100 % |
+| `csvParser.ts` | 90.14 % | 75.34 % | 100 % | 97.61 % |
+| `rehabProtocol.ts` | 90.38 % | 65.85 % | 100 % | 97.72 % |
 
-### Under-Covered Modules
+### Under-Covered Modules (<50% stmts)
 
 | Module | Stmts | Branches | Funcs | Lines | Why it matters |
 |--------|-------|----------|-------|-------|----------------|
-| `sessionLoad.ts` | 0 % | 0 % | 0 % | 0 % | Simple `RPE × duration` formula; trivial but untested |
+| `useTourStore.ts` | 0 % | 0 % | 0 % | 0 % | Tour state (Zustand) — 111 lines, no tests |
+| `onboardingStorage.ts` | 9.09 % | 0 % | 0 % | 10 % | Onboarding persistence — localStorage wrapper |
 | `types.ts` | 0 % | 0 % | 0 % | 0 % | Type-only file; no runtime code to cover |
-| `exerciseDatabase.ts` | 2.63 % | 0 % | 0 % | 3.12 % | Large exercise catalogue; mostly static data |
-| `loadAdjustments.ts` | 1.06 % | 0 % | 0 % | 1.36 % | Load-modification rules (deload, injury, etc.) |
-| `onboardingStorage.ts` | 9.09 % | 0 % | 0 % | 10 % | Onboarding wizard persistence |
-| `useTourStore.ts` | 0 % | 0 % | 0 % | 0 % | Tour state (Zustand) |
-| `useAppStore.ts` | 25.05 % | 18.18 % | 26.37 % | 24.48 % | **1 200+ lines store**; huge surface area, lightly touched |
-| `storage.ts` | 15.24 % | 7 % | 17.14 % | 17.12 % | IndexedDB wrapper; hard to test without heavy mocking |
-| `importSchemas.ts` | 22.22 % | 0 % | 0 % | 22.22 % | Data-import validation schemas |
-| `advice.ts` | 30.33 % | 23.8 % | 50 % | 29.54 % | Coach-advice heuristics |
-| `demoData.ts` | 50 % | 31.57 % | 66.66 % | 50.53 % | Demo-mode data factory |
-| `helpers.ts` | 55.55 % | 28.57 % | 50 % | 62.5 % | Generic helpers |
-| `streak.ts` | 68.11 % | 75 % | 70 % | 67.79 % | Streak logic edge cases |
+| `storage.ts` | 57.57 % | 39.62 % | 77.14 % | 59.86 % | IndexedDB wrapper; error paths untested |
+| `planning.ts` | 55.19 % | 48.69 % | 76 % | 57.23 % | Core planning engine — largest coverage gap |
+| `demoData.ts` | 50 % | 31.57 % | 66.66 % | 50.53 % | Profile generation untested |
+| `useAppStore.ts` | 26.5 % | 18 % | 26.15 % | 26.38 % | 950-line orchestrator; integration-level |
+| `uiSlice.ts` | 42.85 % | 100 % | 42.85 % | 42.85 % | Basic UI state setters |
+| `sessionSlice.ts` | 47.82 % | 0 % | 69.23 % | 47.82 % | Session form state |
 
 ### Excluded from Coverage Config
 
 The following code is **not instrumented at all** by the current coverage settings:
 
-- **All UI components** (`js/ui/components/*.jsx|tsx`) — 24 files
-- **All UI pages** (`js/ui/pages/*.jsx|tsx|css`) — 11 files
-- **React hooks** (`js/hooks/*.ts`) — 3 files
-- **Configuration** (`js/config/*`) — 3 files
-- **i18n layer** (`js/i18n/*`) — 1 directory
+- **All UI components** (`js/ui/components/*.jsx|tsx`) — 30+ files
+- **All UI pages** (`js/ui/pages/*.jsx|tsx`) — 6 files
+- **React hooks** (`js/hooks/*.ts`) — 1 file (re-export stubs)
+- **Configuration** (`js/config/*`) — 3 files (re-export stubs)
+- **i18n layer** (`js/shared/i18n/*`) — 1 directory
 - **App entry** (`js/app.tsx`)
-- **Legacy engine test** (`js/core/engine.test.js`)
+- **E2E tests** (`e2e/`) — tested by Playwright, not Vitest
 
 ---
 
@@ -277,12 +282,12 @@ Per the project skill and the swarm plan (`test-suite-green-54cd62.md`):
 
 | # | Issue | Severity | File(s) | Recommended Fix |
 |---|-------|----------|---------|---------------|
-| 1 | `loadAdjustments.ts` has **~1 %** coverage | Medium | `js/core/loadAdjustments.ts` | Add tests for deload, injury, and travel adjustment rules. |
-| 2 | `sessionLoad.ts` has tests but **0 %** reported coverage | Low | `js/core/sessionLoad.ts` | Coverage tool does not see the defensive branches; functional tests exist and pass. Not urgent. |
-| 3 | `useAppStore.ts` is huge (1 200+ lines) and only ~25 % covered | Medium | `js/stores/useAppStore.ts` | Split store into smaller focused slices or add targeted tests for the uncovered action branches. |
-| 4 | No tests for hooks | Low | `js/hooks/*.ts` | Add tests for `useFitnessData`, `useOnlineStatus`, `useServiceWorkerUpdate`. |
-| 5 | No tests for i18n | Low | `js/i18n/*` | Add minimal smoke test for language switching. |
-| 6 | Coverage config ignores UI layer | Low | `vite.config.ts` | Consider expanding `coverage.include` to `js/ui/**/*.{ts,tsx,jsx}` for visibility. |
+| 1 | `planning.ts` has **55 %** coverage with **49 %** branches | High | `js/domains/training/planning/planning.ts` | Add tests for equipment filtering, profile-based set/rep adjustment, rehab exercise injection. |
+| 2 | `useTourStore.ts` has **0 %** coverage | Medium | `js/domains/onboarding/useTourStore.ts` | Add unit tests for tour step navigation, persistence, reset. |
+| 3 | `useAppStore.ts` is huge (950+ lines) and only ~26 % covered | Medium | `js/stores/useAppStore.ts` | Add integration tests for orchestrator actions with mocked storage. |
+| 4 | `storage.ts` has only **57 %** coverage | Medium | `js/data/storage.ts` | Add tests for error handling, backup restores, export edge cases. |
+| 5 | `onboardingStorage.ts` has **9 %** coverage | Low | `js/domains/onboarding/onboardingStorage.ts` | Add unit tests for get/set/clear onboarding status. |
+| 6 | Coverage config ignores UI layer | Low | `vite.config.ts` | Consider expanding `coverage.include` to `js/ui/**/*.{ts,tsx,jsx}`. |
 
 ---
 
@@ -310,82 +315,15 @@ npm run type-check
 
 ---
 
-## Appendix: Source vs. Test Matrix
+## Appendix: Coverage Summary by Module
 
-### Core modules (`js/core/`)
-
-| Source File | Test File | Coverage | Notes |
-|-------------|-----------|----------|-------|
-| `achievements.ts` | `tests/core/achievements.test.ts` | 92.68 % | |
-| `advice.ts` | `tests/core/advice.test.ts` | 30.33 % | |
-| `analytics.ts` | `tests/core/analytics.test.ts` | 55.81 % | |
-| `correlations.ts` | `tests/core/correlations.test.ts` | 95.09 % | |
-| `demoData.ts` | `tests/core/demoData.test.ts` | 50 % | |
-| `helpers.ts` | `tests/core/helpers.test.ts` | 55.55 % | |
-| `planning.ts` | `tests/core/planning.test.ts` | 37.03 % | |
-| `readiness.ts` | `tests/core/readiness.test.ts` | 77.5 % | |
-| `recoveryScore.ts` | `tests/core/recoveryScore.test.ts` | 94.73 % | |
-| `sessionLoad.ts` | `tests/core/sessionLoad.test.ts` | 0 %* | Coverage reported as 0 % because the file uses inline defensive logic (`Number(...)`, `Math.max(...)`) not hit by the simple multiplier path; tests exist and pass |
-| `stats.ts` | `tests/core/stats.test.ts` | 88.33 % | |
-| `streak.ts` | `tests/core/streak.test.ts` | 68.11 % | |
-| `storage.ts` | `tests/core/storage.demo.test.ts` | 15.24 % | Only demo branch tested |
-| `validation.ts` | `tests/core/validation.test.ts` | 100 % | |
-| `exerciseDatabase.ts` | — | 2.63 % | Static data, incidental coverage |
-| `importSchemas.ts` | — | 22.22 % | |
-| `loadAdjustments.ts` | — | 1.06 % | |
-| `onboardingStorage.ts` | — | 9.09 % | |
-| `types.ts` | — | 0 % | Type-only file |
-| `apre/engine.js` | `tests/core/apre.test.ts` | (not instrumented) | 56 tests, separate engine file |
-
-### Stores (`js/stores/`)
-
-| Source File | Test File | Coverage | Notes |
-|-------------|-----------|----------|-------|
-| `useAppStore.ts` | `tests/stores/useAppStore.test.ts`<br>`tests/stores/useAppStore.offset.test.ts` | 25.05 % | 15 tests total |
-| `useTourStore.ts` | — | 0 % | No dedicated test |
-
-### UI Components (`js/ui/components/`)
-
-| Source File | Test File | Notes |
-|-------------|-----------|-------|
-| `CorrelationCard.jsx` | `tests/components/CorrelationCard.test.tsx` | |
-| `EmptyState.jsx` | `tests/components/EmptyState.test.tsx` | |
-| `MiniSparkline.jsx` | `tests/components/MiniSparkline.test.tsx` | |
-| `ScaleSelector.jsx` | `tests/components/ScaleSelector.test.tsx` | |
-| `Skeleton.jsx` | `tests/components/Skeleton.test.tsx` | |
-| `StatBox.jsx` | `tests/components/StatBox.test.tsx` | |
-| `AchievementToast.tsx` | — | Untested |
-| `CheckinHistory.jsx` | — | Untested |
-| `Collapsible.jsx` | — | Untested |
-| `ErrorBoundary.jsx` | — | Untested |
-| `ExerciseCard.jsx` | — | Untested |
-| `ExerciseConfigModal.jsx` | — | Untested |
-| `GuidedTour.jsx` | — | Untested |
-| `HeatmapGrid.jsx` | — | Untested |
-| `HelpIcon.jsx` | — | Untested |
-| `Modal.jsx` | — | Untested |
-| `OnboardingWizard.jsx` | — | Page tests cover parent flow |
-| `OnlineStatus.jsx` | — | Untested |
-| `RecoveryVsSleepChart.jsx` | — | Untested |
-| `TrendIndicator.jsx` | — | Untested |
-| `UpdateBanner.tsx` | — | Untested |
-
-### UI Pages (`js/ui/pages/`)
-
-| Source File | Test File | Notes |
-|-------------|-----------|-------|
-| `CheckinForm.jsx` | `tests/ui/CheckinForm.test.tsx` | |
-| `OnboardingWizard.jsx` | `tests/ui/OnboardingWizard.test.tsx` | |
-| `TodayPage.jsx` | `tests/ui/TodayPage.test.tsx` | |
-| `AchievementsPage.css` | — | Untested |
-| `AnalyticsPage.jsx` | — | Untested |
-| `LogPage.jsx` | — | Untested |
-| `MethodologyPage.jsx` | — | Untested |
-| `ProfilePage.jsx` | — | Untested |
-| `SessionLogger.jsx` | — | Untested |
-| `TrendChart.tsx` | — | Untested |
-| `WarningsList.jsx` | — | Untested |
-| `WeeklySummary.jsx` | — | Untested |
+| Module | Stmts | Branches | Funcs | Lines |
+|--------|:-----:|:--------:|:-----:|:-----:|
+| **Core domain** (js/core/) | 72.67 % | 65.55 % | 83.87 % | 74.57 % |
+| **Core import** (js/core/import/) | 90.14 % | 75.34 % | 100 % | 97.61 % |
+| **Store** (js/stores/) | 24.49 % | 17.19 % | 22.36 % | 24.21 % |
+| **Store slices** (js/stores/slices/) | 65.21 % | 0 % | 77.77 % | 65.21 % |
+| **Overall** | **62.57 %** | **57.1 %** | **70.84 %** | **62.95 %** |
 
 ---
 
@@ -393,5 +331,6 @@ npm run type-check
 
 | Date | Change |
 |------|--------|
-| 2026-05-26 | Initial report created. All 27 Vitest files green (244 tests). Coverage at 43.76 % statements. `engine.test.js` identified as broken/legacy. |
-| 2026-05-26 | Migrated `engine.test.js` → `js/tests/core/sessionLoad.test.ts` (6 tests). Deleted `js/core/engine.test.js`. Suite now 28 files / 250 tests, still 100 % green. |
+| 2026-05-31 | Updated to 67 files / 783 tests / 62.57 % coverage. Added domain co-located tests, integration tests, E2E specs. New sections: exercise pools, adherence multiplier, ExerciseConfigModal. |
+| 2026-05-26 | Migrated `engine.test.js` → `js/tests/core/sessionLoad.test.ts` (6 tests). Suite at 28 files / 250 tests. |
+| 2026-05-26 | Initial report. 27 Vitest files, 244 tests, 43.76 % coverage. |

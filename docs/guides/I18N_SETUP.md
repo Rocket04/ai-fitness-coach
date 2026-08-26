@@ -105,7 +105,7 @@ The app detects language in this order:
 
 - **Russian (ru):** ✅ Complete — all UI strings translated
 - **English (en):** ✅ Complete — all UI strings translated
-- **Language switcher in UI:** ⏳ Not yet activated (translations are ready)
+- **Language switcher in UI:** ✅ Activated — in ProfilePage under настройки (Settings)
 
 ## Adding New Languages
 

@@ -13,7 +13,7 @@
 | **React** | 18.2.0 | UI-фреймворк |
 | **ReactDOM** | 18.2.0 | Рендеринг |
 | **Vite** | 8.x | Бандлер и дев-сервер |
-| **TypeScript** | 5.x | Строгая типизация (strict mode) |
+| **TypeScript** | 6.x | Строгая типизация (strict mode) |
 | **Zustand** | 5.x | Глобальный стор (единый) |
 | **Dexie.js** | 4.x | IndexedDB-обёртка |
 | **@base-ui/react** | 1.5 | UI-примитивы (Collapsible, Dialog) |
@@ -32,43 +32,41 @@
 ```
 js/
 ├── app.tsx                    # Точка входа, layout, lazy pages
-├── config/
-│   ├── constants.js           # Константы, зоны, категории спорта
-│   └── tour-steps.js          # Шаги guided tour
-├── core/
-│   ├── types.ts               # Все TypeScript-типы (Checkin, Session, UserProfile, Equipment...)
-│   ├── storage.ts             # Dexie CRUD (sessions, checkins, settings, achievements)
-│   ├── helpers.ts             # Утилиты дат (getAppDate, parseLocalDate, formatISO)
-│   ├── readiness.ts           # calcReadiness, detectRecoveryDebt
-│   ├── recoveryScore.ts       # Tiered Recovery Score (full/medium/light)
-│   ├── planning.ts            # Планирование (getAdaptedSessionForDate, combineSportPlans)
-│   ├── exerciseDatabase.ts    # Библиотека упражнений с метаданными реабилитации 🆕
-│   ├── apre/engine.js         # APRE-движок (Mann tables)
-│   ├── analytics.ts           # Тренды, предупреждения
-│   ├── stats.ts               # Статистика, streak
-│   └── advice.ts              # AI-советы
-├── plans/                     # Модульные планы тренировок (8 видов спорта) 🆕
-│   ├── running.ts             # RunningPlanModule
-│   ├── strength.ts            # StrengthGymPlanModule (sport: 'strength_gym')
-│   ├── cycling.ts             # CyclingPlanModule
-│   ├── swimming.ts            # SwimmingPlanModule
-│   ├── calisthenics.ts        # CalisthenicsPlanModule
-│   ├── yoga.ts                # YogaPlanModule
-│   ├── stretching.ts          # StretchingPlanModule
-│   └── walking.ts             # WalkingPlanModule
+├── domains/                   # 10 модулей предметной области
+│   ├── training/              # planning, APRE, session, plans (8 спортов)
+│   ├── recovery/              # recoveryScore, readiness, advice
+│   ├── checkin/               # checkinSlice, validation
+│   ├── analytics/             # analytics, stats, streak, correlations
+│   ├── profile/               # exerciseDatabase, rehabProtocol
+│   ├── achievements/          # achievements, badges
+│   ├── import/                # csvParser, importSchemas, mergeImportedData
+│   ├── demo/                  # demoData, demoSlice
+│   ├── onboarding/            # onboardingStorage, useTourStore
+│   └── notifications/         # notifications (push API)
+├── shared/                    # Общий слой
+│   ├── types.ts               # Все TypeScript-типы
+│   ├── helpers.ts             # Утилиты дат
+│   ├── config/                # constants, achievements, tour-steps
+│   ├── hooks/                 # useOnlineStatus
+│   ├── i18n/                  # react-i18next (ru/en)
+│   └── ui/                    # UI-примитивы (modal, collapse)
+├── data/
+│   └── storage.ts             # Dexie CRUD (IndexedDB)
 ├── stores/
-│   └── useAppStore.ts         # Центральный Zustand-стор
-└── ui/
-    ├── pages/
-    │   ├── TodayPage.jsx      # Дашборд (React.createElement, НЕ JSX)
-    │   ├── ProfilePage.jsx    # Настройки, реабилитация, демо-режим
-    │   ├── CheckinForm.jsx    # Форма чек-ина (tier-adaptive)
-    │   └── AnalyticsPage.jsx  # Тренды, сравнение периодов
-    └── components/
-        ├── OnboardingWizard.jsx    # 5-шаговый онбординг
-        ├── UserProfileEditor.jsx   # Редактор профиля (уровень/цели/инвентарь) 🆕
-        ├── GuidedTour.jsx          # Spotlight tour
-        └── ... (другие компоненты)
+│   ├── index.ts               # orchestrator store + slices
+│   └── slices/                # checkin, session, ui, data, demo
+├── core/                      # Re-export мосты (legacy, backward compat)
+├── config/                    # Re-export мосты (legacy, backward compat)
+├── hooks/                     # Re-export мосты (legacy, backward compat)
+├── ui/
+│   ├── pages/                 # 6 страниц-вкладок
+│   └── components/            # 30+ переиспользуемых компонентов
+└── tests/                     # Тесты (Vitest)
+    ├── setup.ts
+    ├── core/                  # Юнит-тесты
+    ├── components/            # Компонентные тесты
+    ├── stores/                # Тесты сторов
+    └── ui/                    # Интеграционные тесты страниц
 ```
 
 ### Ключевые паттерны
@@ -79,91 +77,55 @@ js/
 
 3. **Exercise filtering chain**: rehab (avoidIf) → profile (level/sets, goal/reps, equipment) → readiness (mode) → APRE.
 
-4. **Sport plan modules**: Каждый `js/plans/{sport}.ts` экспортирует `{SportKey}PlanModule` с 4 фазами. Регистрируется в `SPORT_MODULES` в planning.ts.
+4. **Sport plan modules**: Каждый `js/domains/training/plans/{sport}.ts` экспортирует `{SportKey}PlanModule` с 4 фазами. Регистрируется в `SPORT_MODULES` в `js/domains/training/planning/planning.ts`.
 
 5. **TodayPage.jsx**: Использует `React.createElement` + emoji, НЕ JSX/Lucide. Это legacy-code, не расширять.
 
-6. **Сохранение данных**: Для сохранения настроек используйте `saveSetting(key, value)` из `js/core/storage.ts`. Для реабилитации/профиля — отдельные setter-actions в store.
+6. **Сохранение данных**: Для сохранения настроек используйте `saveSetting(key, value)` из `js/data/storage.ts`. Для реабилитации/профиля — отдельные setter-actions в store.
 
 7. **write_file line endings**: `write_file` создаёт LF line endings. Для TS/JS файлов нормализуйте в CRLF (иначе TSC может выдавать ошибки на Windows).
 
 ```
 js/
-  app.tsx                     — точка входа, рендеринг, навигация
-  config/
-    constants.js              — все статические данные (зоны, планы, пороги)
-    tooltips.js               — конфиг тултипов
-    tour-steps.js             — шаги guided tour
-  core/
-    types.ts                  — все TypeScript-типы
-    storage.ts                — CRUD над Dexie (IndexedDB)
-    readiness.ts              — calcReadiness, detectRecoveryDebt
-    recoveryScore.ts          — calculateRecoveryScore (tiered: full/medium/light)
-    planning.ts               — getWorkoutType, buildSessionFromMonth
-    loadAdjustments.ts        — applyMultiplier, applyApre, adjustForMode
-    sessionLoad.ts            — calculateSessionLoad
-    stats.ts                  — getWeeklySummary, getMonthStats, getStreak
-    analytics.ts              — getTrendData, getRpeTrend, detectNegativeTrends
-    advice.ts                 — getCoachAdvice, getApreExplanation
-    helpers.ts                — parseLocalDate, formatISO, addDays
-    onboardingStorage.ts      — хранение статуса онбординга (localStorage)
-    apre/
-      engine.js               — APRE-движок (Mann tables)
-    engine.test.js            — Node.js тест-раннер (legacy, не Vitest)
-  stores/
-    useAppStore.ts            — центральный Zustand-стор (данные + derived + actions)
-    useSessionStore.ts        — состояние формы сессии
-    useTourStore.ts           — состояние для guided tour
-  i18n/
-    index.ts                  — i18n конфигурация
-    locales/
-      ru.json                 — русские переводы
-      en.json                 — английские переводы
-  hooks/
-    useFitnessData.ts         — хук для фитнес-данных
-  ui/
-    components/               — переиспользуемые кирпичики
-      CheckinHistory.jsx      — история чек-инов
-      Collapsible.jsx         — сворачиваемая секция (@base-ui)
-      CorrelationCard.jsx     — карточка корреляции
-      EmptyState.jsx          — пустое состояние
-      ErrorBoundary.jsx       — граница ошибок
-      ExerciseCard.jsx        — карточка упражнения
-      ExerciseConfigModal.jsx — модалка конфигурации упражнений
-      GuidedTour.jsx          — пошаговый тур
-      HeatmapGrid.jsx         — heatmap-сетка
-      HelpIcon.jsx            — иконка помощи с тултипом
-      MiniSparkline.jsx       — мини-спарклайн
-      Modal.jsx               — модальное окно (@base-ui)
-      OnboardingWizard.jsx    — онбординг (Value→Goal→Sports→Gadgets→Recovery)
-      ScaleSelector.jsx       — селектор шкалы
-      Skeleton.jsx            — скелетон загрузки
-      StatBox.jsx             — блок статистики
-      TrendIndicator.jsx      — индикатор тренда
-    pages/                    — страницы-вкладки и подкомпоненты
-      TodayPage.jsx           — главная (Recovery Score + план дня)
-      LogPage.jsx             — лог тренировок + чек-ин
-      AnalyticsPage.jsx       — тренды и аналитика
-      ProfilePage.jsx         — профиль и настройки
-      MethodologyPage.jsx     — методология и наука
-      CheckinForm.jsx         — форма чек-ина (вложен в LogPage)
-      SessionLogger.jsx       — логгер сессии (вложен в LogPage)
-      TrendChart.jsx          — компонент графика (вложен в AnalyticsPage)
-      WarningsList.jsx        — список предупреждений (вложен в AnalyticsPage)
-      WeeklySummary.jsx       — недельная сводка (вложен в AnalyticsPage)
-  tests/
-    setup.ts                  — глобальный setup (@testing-library/jest-dom)
-    components/               — компонентные тесты
-    core/                     — юнит-тесты core-модулей
-    stores/                   — тесты сторов
-css/
-  design-tokens.css           — единый источник CSS-переменных
-  styles.css                  — базовые стили (импортирует design-tokens.css)
-public/
-  manifest.json               — PWA манифест
-  sw.js                       — Service Worker (Workbox)
-index.html                    — App shell (critical CSS inline)
-vite.config.ts                — конфигурация Vite + Vitest
+├── app.tsx                   # Точка входа, React.createRoot, nav
+├── domains/                  # 10 модулей предметной области
+│   ├── training/             # planning · APRE · session · 8 sport plans
+│   ├── recovery/             # recoveryScore · readiness · advice
+│   ├── checkin/              # checkinSlice · validation
+│   ├── analytics/            # analytics · stats · streak · correlations
+│   ├── profile/              # exerciseDatabase · rehabProtocol
+│   ├── achievements/         # achievements
+│   ├── import/               # csvParser · importSchemas · mergeImportedData
+│   ├── demo/                 # demoData · demoSlice
+│   ├── onboarding/           # onboardingStorage · useTourStore
+│   └── notifications/        # notifications (push API)
+├── shared/                   # Общий слой
+│   ├── types.ts              # Все TypeScript-типы
+│   ├── helpers.ts            # Утилиты дат
+│   ├── config/               # constants, achievements, tour-steps
+│   ├── hooks/                # useOnlineStatus
+│   ├── i18n/                 # react-i18next (ru/en)
+│   └── ui/                   # UI-примитивы (Modal, Collapsible, etc.)
+├── data/
+│   └── storage.ts            # Dexie CRUD (IndexedDB)
+├── stores/                   # Zustand
+│   ├── index.ts              # Оркестратор (5 slices + actions)
+│   └── slices/               # checkin · session · ui · data · demo
+├── core/                     # Re-export мосты (legacy)
+├── config/                   # Re-export мосты (legacy)
+├── hooks/                    # Re-export мосты (legacy)
+├── ui/
+│   ├── pages/                # 6 страниц (Today, Log, Analytics, Profile, Methodology, CheckinForm)
+│   └── components/           # 30+ компонентов
+├── tests/
+│   ├── setup.ts              # Глобальный setup
+│   ├── core/                 # Юнит-тесты
+│   ├── components/           # Компонентные тесты (@testing-library)
+│   ├── stores/               # Тесты сторов
+│   └── ui/                   # Интеграционные тесты страниц
+css/                          # design-tokens.css + styles.css
+e2e/                          # Playwright E2E (10 specs, 51 тест)
+public/                       # manifest.json, sw.js
 ```
 
 ---
@@ -201,8 +163,8 @@ const dispatch = useAppStore();
 
 ## Правила типизации
 
-- Все новые типы — в `js/core/types.ts`.
-- Запрещены `any` в доменных модулях (`js/core/`). Допустимы временно в `useAppStore.ts` с комментарием `// TODO: типизировать`.
+- Все новые типы — в `js/shared/types.ts`.
+- Запрещены `any` в доменных модулях (`js/domains/`). Допустимы временно в `useAppStore.ts` с комментарием `// TODO: типизировать`.
 - `unknown` в интерфейсах стора должен быть заменён конкретным типом до мерджа фичи.
 - `AppState` в `types.ts` должен оставаться синхронизированным с интерфейсом `AppStore` в `useAppStore.ts`.
 
@@ -224,19 +186,22 @@ const dispatch = useAppStore();
 
 **Скрипты:**
 ```bash
-npm test                  # запуск всех тестов (153 теста, 11 файлов)
+npm test                  # запуск всех тестов (783 теста, 67 файлов)
 npm run test:watch        # watch-режим
 npm run test:coverage     # покрытие (v8)
+npm run test:e2e          # E2E (Playwright, 51 spec)
 ```
 
 **Структура:**
-- `js/tests/core/` — юнит-тесты чистых функций из `js/core/`
+- `js/domains/*/tests/` — юнит-тесты чистых функций (co-located с доменами)
+- `js/tests/core/` — legacy юнит-тесты (через re-export мосты)
 - `js/tests/components/` — компонентные тесты через `@testing-library/react`
+- `js/tests/ui/` — интеграционные тесты страниц
 - `js/tests/stores/` — тесты сторов
-- `js/tests/setup.ts` — глобальный импорт `@testing-library/jest-dom`
+- `e2e/` — Playwright E2E (Page Object Model)
 
 **Правила:**
-- Новая доменная функция → тест в `js/tests/core/`
+- Новая доменная функция → тест в `js/domains/<domain>/tests/`
 - Новый компонент с нетривиальной логикой → тест в `js/tests/components/`
 - Не удалять и не ослаблять существующие тесты без явной причины.
 - Цель: `tsc --noEmit` + `vite build` + все тесты — зелёные после каждого изменения.
@@ -259,9 +224,9 @@ npm run test:coverage     # покрытие (v8)
 
 After every significant code or feature change, update documentation in this order:
 
-1. **memory-bank/progress.md** - Add to "Bug Fixes (This Session)" and update feature inventory
-2. **memory-bank/master-plan.md** - Update phase status and roadmap items
-3. **README.md** - Update test counts, features, and file structure
-4. **PROJECT_CONTEXT.md** - Update technical details and phase status
-
-**Mandatory:** The "Documentation Update Reminder" section in progress.md must be read before merging any feature branch.
+1. **docs/README.md** — Update structure table and links
+2. **docs/reference/PROJECT_CONTEXT.md** — Update test counts, features, and phase status
+3. **docs/testing/README.md** — Update test inventory and coverage
+4. **README.md** — Update test counts, features, and file structure
+5. **AGENTS.md** — Update architecture paths if needed
+6. **docs/guides/CONVENTIONS.md** — Update structure and conventions
