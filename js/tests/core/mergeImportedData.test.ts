@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { mergeImportedBiometrics } from '../../core/import/mergeImportedData.js';
-import type { Checkin } from '../../core/types.js';
+import { mergeImportedBiometrics } from '../../domains/import/mergeImportedData.js';
+import type { Checkin } from '../../shared/types.js';
 
 function makeCheckin(overrides: Partial<Checkin> & { date: string }): Checkin {
   return {

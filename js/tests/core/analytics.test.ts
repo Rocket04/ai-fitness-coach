@@ -4,13 +4,13 @@ import { describe, it, expect } from 'vitest';
 
 describe('getPeriodComparison (Phase 3)', () => {
   it('returns null when trend data is empty', async () => {
-    const { getPeriodComparison } = await import('../../core/analytics.js');
+    const { getPeriodComparison } = await import('../../domains/analytics/analytics.js');
     const result = getPeriodComparison([], []);
     expect(result).toBeNull();
   });
 
   it('returns null when trend data has fewer than 2 points', async () => {
-    const { getPeriodComparison } = await import('../../core/analytics.js');
+    const { getPeriodComparison } = await import('../../domains/analytics/analytics.js');
     const result = getPeriodComparison(
       [{ date: '2026-05-24', recoveryScore: 70, hrv: 55, restHR: 60, sleepHours: 7 }],
       []
@@ -19,7 +19,7 @@ describe('getPeriodComparison (Phase 3)', () => {
   });
 
   it('compares current week vs previous week (up trend)', async () => {
-    const { getPeriodComparison } = await import('../../core/analytics.js');
+    const { getPeriodComparison } = await import('../../domains/analytics/analytics.js');
     const trendData = [
       // Previous week (lower scores)
       { date: '2026-05-11', recoveryScore: 50, hrv: 45, restHR: 65, sleepHours: 6 },
@@ -46,7 +46,7 @@ describe('getPeriodComparison (Phase 3)', () => {
   });
 
   it('shows down trend when scores decrease', async () => {
-    const { getPeriodComparison } = await import('../../core/analytics.js');
+    const { getPeriodComparison } = await import('../../domains/analytics/analytics.js');
     const trendData = [
       // Previous week (higher)
       { date: '2026-05-11', recoveryScore: 80, hrv: 65, restHR: 55, sleepHours: 8 },
@@ -72,7 +72,7 @@ describe('getPeriodComparison (Phase 3)', () => {
   });
 
   it('handles flat trend (no change)', async () => {
-    const { getPeriodComparison } = await import('../../core/analytics.js');
+    const { getPeriodComparison } = await import('../../domains/analytics/analytics.js');
     const trendData = [
       // Previous week
       { date: '2026-05-11', recoveryScore: 70, hrv: 55, restHR: 60, sleepHours: 7 },
@@ -98,7 +98,7 @@ describe('getPeriodComparison (Phase 3)', () => {
   });
 
   it('compares RPE when sessions data provided', async () => {
-    const { getPeriodComparison } = await import('../../core/analytics.js');
+    const { getPeriodComparison } = await import('../../domains/analytics/analytics.js');
     // Use fixed past dates (assuming today is around 2026-05-29)
     // twoWeeksAgo = 2026-05-15, oneWeekAgo = 2026-05-22
     const prevDate = '2026-05-16'; // between twoWeeksAgo and oneWeekAgo
@@ -123,7 +123,7 @@ describe('getPeriodComparison (Phase 3)', () => {
   });
 
   it('returns null when sessions list is empty for RPE calculation', async () => {
-    const { getPeriodComparison } = await import('../../core/analytics.js');
+    const { getPeriodComparison } = await import('../../domains/analytics/analytics.js');
     const trendData = [
       { date: '2026-05-11', recoveryScore: 70, hrv: 55, restHR: 60, sleepHours: 7 },
       { date: '2026-05-12', recoveryScore: 72, hrv: 57, restHR: 58, sleepHours: 7.5 },
@@ -138,12 +138,12 @@ describe('getPeriodComparison (Phase 3)', () => {
 
 describe('calculateWeeklyCompletionRate', () => {
   it('returns 0 for empty sessions array', async () => {
-    const { calculateWeeklyCompletionRate } = await import('../../core/analytics.js');
+    const { calculateWeeklyCompletionRate } = await import('../../domains/analytics/analytics.js');
     expect(calculateWeeklyCompletionRate([], new Date('2026-05-25'))).toBe(0);
   });
 
   it('returns 0 when sessions have no exerciseResults', async () => {
-    const { calculateWeeklyCompletionRate } = await import('../../core/analytics.js');
+    const { calculateWeeklyCompletionRate } = await import('../../domains/analytics/analytics.js');
     const sessions = [
       { key: '2026-05-25_A', date: '2026-05-25', type: 'A' as const, completed: true, readiness: 'green' as const, rpe: 7, notes: '', updatedAt: Date.now() },
     ];
@@ -151,7 +151,7 @@ describe('calculateWeeklyCompletionRate', () => {
   });
 
   it('returns 1.0 when all sets completed', async () => {
-    const { calculateWeeklyCompletionRate } = await import('../../core/analytics.js');
+    const { calculateWeeklyCompletionRate } = await import('../../domains/analytics/analytics.js');
     const sessions = [
       { key: '2026-05-25_A', date: '2026-05-25', type: 'A' as const, completed: true, readiness: 'green' as const, rpe: 7, notes: '', updatedAt: Date.now(), exerciseResults: [{ exerciseName: 'Push-ups', plannedSets: 3, completedSets: 3, sets: [], completed: true }] },
       { key: '2026-05-27_A', date: '2026-05-27', type: 'A' as const, completed: true, readiness: 'green' as const, rpe: 7, notes: '', updatedAt: Date.now(), exerciseResults: [{ exerciseName: 'Pull-ups', plannedSets: 2, completedSets: 2, sets: [], completed: true }] },
@@ -160,7 +160,7 @@ describe('calculateWeeklyCompletionRate', () => {
   });
 
   it('returns 0.5 when half the sets completed', async () => {
-    const { calculateWeeklyCompletionRate } = await import('../../core/analytics.js');
+    const { calculateWeeklyCompletionRate } = await import('../../domains/analytics/analytics.js');
     const sessions = [
       { key: '2026-05-25_A', date: '2026-05-25', type: 'A' as const, completed: true, readiness: 'green' as const, rpe: 7, notes: '', updatedAt: Date.now(), exerciseResults: [{ exerciseName: 'Push-ups', plannedSets: 4, completedSets: 2, sets: [], completed: true }] },
     ];
@@ -168,7 +168,7 @@ describe('calculateWeeklyCompletionRate', () => {
   });
 
   it('ignores sessions outside the week window', async () => {
-    const { calculateWeeklyCompletionRate } = await import('../../core/analytics.js');
+    const { calculateWeeklyCompletionRate } = await import('../../domains/analytics/analytics.js');
     const sessions = [
       { key: '2026-05-25_A', date: '2026-05-25', type: 'A' as const, completed: true, readiness: 'green' as const, rpe: 7, notes: '', updatedAt: Date.now(), exerciseResults: [{ exerciseName: 'A', plannedSets: 3, completedSets: 3, sets: [], completed: true }] },
       { key: '2026-06-01_A', date: '2026-06-01', type: 'A' as const, completed: true, readiness: 'green' as const, rpe: 7, notes: '', updatedAt: Date.now(), exerciseResults: [{ exerciseName: 'A', plannedSets: 3, completedSets: 3, sets: [], completed: true }] },

@@ -6,7 +6,8 @@ import type {
   BreathingStatus,
   ToastType,
   WeeklyTemplate,
-} from '../core/types.js';
+} from '../shared/types.js';
+import { isExercisePool } from '../shared/types.js';
 import type { CheckinTier } from '../domains/recovery/recoveryScore.js';
 import { cancelDailyReminder } from '../domains/notifications/notifications.js';
 import {
@@ -33,13 +34,13 @@ import {
   restoreFromBackup,
 } from '../data/storage.js';
 import type { BackupRecord } from '../data/storage.js';
-import { markOnboardingCompleted, isOnboardingCompleted } from '../core/onboardingStorage.js';
-import { generateDemoData } from '../core/demoData.js';
-import { calculateSessionLoad } from '../core/sessionLoad.js';
-import { checkAchievements } from '../core/achievements.js';
-import { formatISO, getAppDateSync, setVirtualTodayOffset as setVirtualTodayOffsetHelper } from '../core/helpers.js';
-import { parseHealthSyncCSV } from '../core/import/csvParser.js';
-import { mergeImportedBiometrics } from '../core/import/mergeImportedData.js';
+import { markOnboardingCompleted, isOnboardingCompleted } from '../domains/onboarding/onboardingStorage.js';
+import { generateDemoData } from '../domains/demo/demoData.js';
+import { calculateSessionLoad } from '../domains/training/session/sessionLoad.js';
+import { checkAchievements } from '../domains/achievements/achievements.js';
+import { formatISO, getAppDateSync, setVirtualTodayOffset as setVirtualTodayOffsetHelper } from '../shared/helpers.js';
+import { parseHealthSyncCSV } from '../domains/import/csvParser.js';
+import { mergeImportedBiometrics } from '../domains/import/mergeImportedData.js';
 
 import { createCheckinSlice, type CheckinSlice } from '../domains/checkin/checkinSlice.js';
 import { createDemoSlice, type DemoSlice } from '../domains/demo/demoSlice.js';
@@ -481,52 +482,6 @@ export const useAppStore = create<AppStore>((set, get) => {
       set({ manualOverride: status, ...derived });
     },
 
-  // TODO: Remove if not used elsewhere
-  // handleMarkMorning: async () => {
-  //   const s = get();
-  //   const key = `${s.todayISO}_morning`;
-  //   const existing = s.sessions.find(sess => sess.key === key);
-  //   let newSessions: Session[];
-  //   if (existing) {
-  //     if (!s.guestMode) await deleteSession(key);
-  //     newSessions = s.sessions.filter(sess => sess.key !== key);
-  //   } else {
-  //     const session: Session = { key, date: s.todayISO, type: 'morning', completed: true, readiness: s.autoReadiness, rpe: 0, notes: '', updatedAt: Date.now() };
-  //     if (!s.guestMode) await saveSession(session);
-  //     newSessions = [...s.sessions.filter(sess => sess.key !== key), session];
-  //   }
-  //   if (s.guestMode) saveGuestSessions(newSessions);
-  //   const derived = computeDerived(
-  //     newSessions, s.checkins, s.startDate, s.trainDays, s.manualOverride,
-  //     s.todayISO, s.checkinTier, 0, s.selectedSports, s.weeklyTemplate,
-  //     s.rehabIssues, s.rehabExercises, s.profileLevel, s.profileGoals, s.profileEquipment
-  //   );
-  //   set({ sessions: newSessions, ...derived, ...(s.guestMode ? { showGuestModal: true } : {}) });
-  // },
-
-  // TODO: Remove if not used elsewhere
-  // handleMarkEvening: async () => {
-  //   const s = get();
-  //   const key = `${s.todayISO}_evening`;
-  //   const existing = s.sessions.find(sess => sess.key === key);
-  //   let newSessions: Session[];
-  //   if (existing) {
-  //     if (!s.guestMode) await deleteSession(key);
-  //     newSessions = s.sessions.filter(sess => sess.key !== key);
-  //   } else {
-  //     const session: Session = { key, date: s.todayISO, type: 'evening', completed: true, readiness: s.autoReadiness, rpe: 0, notes: '', updatedAt: Date.now() };
-  //     if (!s.guestMode) await saveSession(session);
-  //     newSessions = [...s.sessions.filter(sess => sess.key !== key), session];
-  //   }
-  //   if (s.guestMode) saveGuestSessions(newSessions);
-  //   const derived = computeDerived(
-  //     newSessions, s.checkins, s.startDate, s.trainDays, s.manualOverride,
-  //     s.todayISO, s.checkinTier, 0, s.selectedSports, s.weeklyTemplate,
-  //     s.rehabIssues, s.rehabExercises, s.profileLevel, s.profileGoals, s.profileEquipment
-  //   );
-  //   set({ sessions: newSessions, ...derived, ...(s.guestMode ? { showGuestModal: true } : {}) });
-  // },
-
   handleToggleTraining: async () => {
       const s = get();
       const key = `${s.todayISO}_${s.sessionPlan?.sport || s.sessionPlan?.sessionType || 'unknown'}`;
@@ -541,14 +496,22 @@ export const useAppStore = create<AppStore>((set, get) => {
 
         const plannedSetsMap: Record<string, number> = {};
         if (s.sessionPlan?.exercises) {
-          for (const ex of s.sessionPlan.exercises) {
+          for (const slot of s.sessionPlan.exercises) {
+            let ex: { n: string; s: string };
+            if (isExercisePool(slot)) {
+              const idx = slot.selectedIndex ?? 0;
+              const opt = slot.options[Math.max(0, Math.min(idx, slot.options.length - 1))];
+              ex = { n: opt.n, s: opt.s };
+            } else {
+              ex = slot;
+            }
             const match = ex.s ? ex.s.match(/(\d+)/) : null;
             const ns = match ? parseInt(match[1], 10) : 3;
             plannedSetsMap[ex.n] = ns;
           }
         }
 
-        const exerciseMap: Record<string, { plannedSets: number; sets: import('../core/types.js').SetResult[] }> = {};
+        const exerciseMap: Record<string, { plannedSets: number; sets: import('../shared/types.js').SetResult[] }> = {};
         for (const sr of s.pendingSetResults) {
           const name = sr.exerciseName || 'unknown';
           if (!exerciseMap[name]) {
@@ -556,7 +519,7 @@ export const useAppStore = create<AppStore>((set, get) => {
           }
           exerciseMap[name].sets.push(sr);
         }
-        const exerciseResults: import('../core/types.js').ExerciseResult[] = Object.entries(exerciseMap).map(([exerciseName, data]) => {
+        const exerciseResults: import('../shared/types.js').ExerciseResult[] = Object.entries(exerciseMap).map(([exerciseName, data]) => {
           const completedSets = data.sets.filter(st => st.completed).length;
           return { exerciseName, plannedSets: data.plannedSets, completedSets, sets: data.sets, completed: completedSets > 0 };
         });
@@ -778,7 +741,7 @@ export const useAppStore = create<AppStore>((set, get) => {
         } catch (backupErr) { console.warn('Failed to create backup before demo:', backupErr); }
       }
 
-      const { generateDemoData: generateDemo } = await import('../core/demoData.js');
+      const { generateDemoData: generateDemo } = await import('../domains/demo/demoData.js');
       const demoData = generateDemo();
       await activateDemoData(demoData);
       const [allSessions, allCheckins] = await Promise.all([
@@ -820,7 +783,7 @@ export const useAppStore = create<AppStore>((set, get) => {
         } catch (backupErr) { console.warn('Failed to create backup before demo:', backupErr); }
       }
 
-      const { generateDemoDataForProfile, DEMO_PROFILES } = await import('../core/demoData.js');
+      const { generateDemoDataForProfile, DEMO_PROFILES } = await import('../domains/demo/demoData.js');
       const profileConfig = (DEMO_PROFILES as any)[profile];
       const demoData = generateDemoDataForProfile(profile);
       await activateDemoData(demoData);

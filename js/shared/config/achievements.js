@@ -169,8 +169,8 @@ const ACHIEVEMENTS = [
     category: ACHIEVEMENT_CATEGORIES.STREAK,
     icon: '🔥🔥',
     description: 'Maintain a 7-day check-in streak',
-    test: (_, streak) => streak >= 7,
-    progress: (_, streak) => ({ current: streak, target: 7 }),
+    test: (_, __, streak) => streak >= 7,
+    progress: (_, __, streak) => ({ current: streak, target: 7 }),
   },
   
   // Gold: 30-day check-in streak
@@ -181,8 +181,8 @@ const ACHIEVEMENTS = [
     category: ACHIEVEMENT_CATEGORIES.STREAK,
     icon: '🔥🔥🔥',
     description: 'Maintain a 30-day check-in streak',
-    test: (_, streak) => streak >= 30,
-    progress: (_, streak) => ({ current: streak, target: 30 }),
+    test: (_, __, streak) => streak >= 30,
+    progress: (_, __, streak) => ({ current: streak, target: 30 }),
   },
 
   // ============================================

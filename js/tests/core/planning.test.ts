@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { getWorkoutType, getLastSessionByType, getMonthAndDayIndex, buildSessionFromMonth, maybeAddTestExercises, getVolumeMultiplierFromAdherence } from '../../core/planning.js';
-import type { Session } from '../../core/types.js';
+import { getWorkoutType, getLastSessionByType, maybeAddTestExercises, getVolumeMultiplierFromAdherence } from '../../domains/training/planning/planning.js';
+import type { Session } from '../../shared/types.js';
 
 function makeSession(overrides: Partial<Session> = {}): Session {
   return {
@@ -82,34 +82,6 @@ describe('getLastSessionByType', () => {
 
   it('returns null for null type', () => {
     expect(getLastSessionByType([makeSession()], null as any)).toBeNull();
-  });
-});
-
-describe('getMonthAndDayIndex', () => {
-  it('returns nulls for weekNumber=0', () => {
-    const r = getMonthAndDayIndex(0, 'A');
-    expect(r.month).toBeNull();
-    expect(r.dayIndex).toBeNull();
-  });
-
-  it('returns nulls for null trainType', () => {
-    const r = getMonthAndDayIndex(1, null);
-    expect(r.month).toBeNull();
-    expect(r.dayIndex).toBeNull();
-  });
-
-  // Note: getMonthAndDayIndex is deprecated and returns null for backward compatibility.
-  // Tests for specific dayIndex/month values removed — use getSessionForDate instead.
-});
-
-describe('buildSessionFromMonth (deprecated)', () => {
-  it('returns null (deprecated function)', () => {
-    const result = buildSessionFromMonth(null, 0, 'green', false, 1.0, null, 1);
-    expect(result).toBeNull();
-  });
-
-  it('returns null with various inputs', () => {
-    expect(buildSessionFromMonth({}, 1, 'red', true, 0.8, { key: 'test' } as any, 2)).toBeNull();
   });
 });
 

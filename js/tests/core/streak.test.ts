@@ -5,8 +5,8 @@ import {
   getTrainingStreak, 
   getGreenStreak,
   getAllStreaks,
-} from '../../core/streak.js';
-import type { Checkin, Session } from '../../core/types.js';
+} from '../../domains/analytics/streak.js';
+import type { Checkin, Session } from '../../shared/types.js';
 
 function makeCheckin(date: string, overrides: Partial<Checkin> = {}): Checkin {
   return {

@@ -15,18 +15,20 @@ import type {
   FitnessLevel,
   FitnessGoal,
   Equipment,
-} from '../core/types.js';
+} from '../shared/types.js';
 import type { CheckinTier } from '../domains/recovery/recoveryScore.js';
-import type { WeeklyPlan } from '../core/weeklyPlan.js';
+import type { WeeklyPlan } from '../domains/training/planning/weeklyPlan.js';
 import { calcReadiness, getEffectiveReadiness, detectRecoveryDebt } from '../domains/recovery/readiness.js';
 import { calculateRecoveryScore } from '../domains/recovery/recoveryScore.js';
-import { getWeeklySummary, getMonthStats, getStreak } from '../core/stats.js';
+import { getWeeklySummary, getMonthStats, getStreak } from '../domains/analytics/stats.js';
 import { getCoachAdvice } from '../domains/recovery/advice.js';
 import {
   getCurrentPhaseAndWeek,
   getAdaptedSessionForDate,
+  getSessionForDate,
+  getLastSessionByType,
   getVolumeMultiplierFromAdherence,
-} from '../core/planning.js';
+} from '../domains/training/planning/planning.js';
 import {
   getTrendData,
   getRpeTrend,
@@ -34,10 +36,10 @@ import {
   getWeeklyAverages,
   getOvertrainingWarning,
   calculateWeeklyCompletionRate,
-} from '../core/analytics.js';
-import { getAllCorrelations } from '../core/correlations.js';
-import { parseLocalDate, formatISO, getAppDateSync, mondayOfWeek, addDays } from '../core/helpers.js';
-import { buildWeeklyPlanDays } from '../core/weeklyPlan.js';
+} from '../domains/analytics/analytics.js';
+import { getAllCorrelations } from '../domains/analytics/correlations.js';
+import { parseLocalDate, formatISO, getAppDateSync, mondayOfWeek, addDays } from '../shared/helpers.js';
+import { buildWeeklyPlanDays } from '../domains/training/planning/weeklyPlan.js';
 
 export interface DerivedState {
   todayDate: Date;
@@ -64,7 +66,7 @@ export interface DerivedState {
   trainingDone: boolean;
   streak: number;
   coachAdvice: string[];
-  correlations: import('../core/correlations.js').CorrelationResult[];
+  correlations: import('../domains/analytics/correlations.js').CorrelationResult[];
   trendData7: TrendPoint[];
   trendData30: TrendPoint[];
   rpeTrend7: RpeTrendPoint[];
@@ -139,9 +141,17 @@ export function computeDerived(
     }
   }
 
+  // Compute the last completed session for today's sport (used for APRE currentRM)
+  const baseToday = startDate
+    ? getSessionForDate(todayISO, selectedSports, startDate, template, virtualTodayOffset)
+    : null;
+  const lastApreToday = baseToday?.sport
+    ? getLastSessionByType(sessions, baseToday.sport)
+    : null;
+
   const adaptedToday = getAdaptedSessionForDate(
     todayISO, selectedSports, startDate, template,
-    readiness, recoveryDebt, totalWeek, 1.0, null,
+    readiness, recoveryDebt, totalWeek, 1.0, lastApreToday,
     rehabIssues, rehabExercises, virtualTodayOffset,
     profileLevel, profileGoals, profileEquipment
   );
@@ -149,9 +159,15 @@ export function computeDerived(
   const planModifications = adaptedToday?.modifications ?? [];
 
   const tomorrowISO = formatISO(makeTomorrowDate(todayISO, virtualTodayOffset));
+  const baseTomorrow = startDate
+    ? getSessionForDate(tomorrowISO, selectedSports, startDate, template, virtualTodayOffset)
+    : null;
+  const lastApreTomorrow = baseTomorrow?.sport
+    ? getLastSessionByType(sessions, baseTomorrow.sport)
+    : null;
   const tomorrowAdapted = getAdaptedSessionForDate(
     tomorrowISO, selectedSports, startDate, template,
-    readiness, recoveryDebt, totalWeek, weeklyAdherenceMultiplier, null,
+    readiness, recoveryDebt, totalWeek, weeklyAdherenceMultiplier, lastApreTomorrow,
     rehabIssues, rehabExercises, 0
   );
   const tomorrowPlan = tomorrowAdapted?.session ?? null;
@@ -169,10 +185,10 @@ export function computeDerived(
 
   const streak = getStreak(checkins);
   const coachAdvice = getCoachAdvice(recoveryScore, lastCheckin || {}, [], weeklySummary);
-  const correlations = getAllCorrelations(checkins);
+  const correlations = getAllCorrelations(checkins, checkinTier);
 
-  const trendData7 = getTrendData(checkins, checkins, 7);
-  const trendData30 = getTrendData(checkins, checkins, 30);
+  const trendData7 = getTrendData(checkins, checkins, 7, checkinTier);
+  const trendData30 = getTrendData(checkins, checkins, 30, checkinTier);
   const rpeTrend7 = getRpeTrend(sessions, 7);
   const rpeTrend30 = getRpeTrend(sessions, 30);
   const weeklyAverages = getWeeklyAverages(trendData30);
@@ -184,7 +200,8 @@ export function computeDerived(
     selectedSports, startDate, template, virtualTodayOffset,
     readiness, recoveryDebt, totalWeek, weeklyAdherenceMultiplier, null,
     rehabIssues, rehabExercises,
-    profileLevel, profileGoals, profileEquipment
+    profileLevel, profileGoals, profileEquipment,
+    0, sessions
   );
 
   return {

@@ -10,7 +10,7 @@ async function ensureOnboardingShows(page: Page) {
 
   // Seed 1 checkin so app sees existing data → no guest mode
   await page.evaluate(async () => {
-    const { saveCheckin } = await import('/js/core/storage.js');
+    const { saveCheckin } = await import('/src/data/storage.js');
     const today = new Date().toISOString().slice(0, 10);
     await saveCheckin({
       date: today,

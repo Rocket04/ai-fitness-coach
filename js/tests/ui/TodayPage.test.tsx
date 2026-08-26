@@ -6,7 +6,6 @@ import { render, screen } from '@testing-library/react';
 import React from 'react';
 
 let mockCheckinTier: 'full' | 'medium' | 'light' = 'full';
-let mockDetectResult: 'full' | 'medium' | 'light' | null = null;
 let mockRecoveryScore = 0;
 let mockSessionPlan: any = null;
 
@@ -23,7 +22,7 @@ vi.mock('../../store/index.js', () => ({
      weeklyPlan: null,
      pendingSetResults: [],
      postSessionFatigue: 0, postSessionPain: 0,
-     setPostSessionFatigue: vi.fn(), setPostSessionPain: vi.fn(),
+    setPostSessionFatigue: vi.fn(), setPostSessionPain: vi.fn(),
     setRpe: vi.fn(), setSessionNote: vi.fn(), setDurationMinutes: vi.fn(),
     setTestPullUps: vi.fn(), setTestPushUps: vi.fn(), setTestPlank: vi.fn(),
     handleToggleTraining: vi.fn(),
@@ -35,7 +34,6 @@ vi.mock('../../store/index.js', () => ({
 vi.mock('../../domains/recovery/recoveryScore.js', () => ({
   calculateRecoveryScore: () => 0,
   getWeightsForTier: () => ({ hrv: 0, sleep: 0, rhr: 0, subjective: 0 }),
-  detectOptimalTier: () => mockDetectResult,
 }));
 
 vi.mock('../../domains/recovery/advice.js', () => ({
@@ -88,7 +86,6 @@ let TodayPage: any;
 beforeEach(async () => {
   vi.clearAllMocks();
   mockCheckinTier = 'full';
-  mockDetectResult = null;
   mockRecoveryScore = 0;
   mockSessionPlan = null;
   const mod = await import('../../ui/pages/TodayPage.jsx');
@@ -128,32 +125,5 @@ describe('TodayPage — user sees training readiness', () => {
     render(React.createElement(TodayPage));
 
     expect(screen.getByText('Начать тренировку')).toBeInTheDocument();
-  });
-});
-
-describe('TodayPage — adaptive tier suggestion banner', () => {
-  it('does not show banner when detectOptimalTier returns null', () => {
-    mockCheckinTier = 'full';
-    mockDetectResult = null;
-    render(React.createElement(TodayPage));
-
-    expect(screen.queryByText(/совет/i)).not.toBeInTheDocument();
-  });
-
-  it('does not show banner when suggested tier matches current tier', () => {
-    mockCheckinTier = 'full';
-    mockDetectResult = 'full';
-    render(React.createElement(TodayPage));
-
-    expect(screen.queryByText(/совет/i)).not.toBeInTheDocument();
-  });
-
-  it('shows banner suggesting different tier when data indicates change', () => {
-    mockCheckinTier = 'full';
-    mockDetectResult = 'light';
-    render(React.createElement(TodayPage));
-
-    expect(screen.getByText(/совет/i)).toBeInTheDocument();
-    expect(screen.getByText(/переключите уровень чек-ина/i)).toBeInTheDocument();
   });
 });

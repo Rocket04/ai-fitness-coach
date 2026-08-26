@@ -2,7 +2,7 @@
 // TDD: sessionLoad public interface — Foster TRIMP calculation
 
 import { describe, it, expect } from 'vitest';
-import { calculateSessionLoad } from '../../core/sessionLoad.js';
+import { calculateSessionLoad } from '../../domains/training/session/sessionLoad.js';
 
 describe('calculateSessionLoad', () => {
   it('returns rpe × duration for normal inputs', () => {

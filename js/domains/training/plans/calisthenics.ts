@@ -2,7 +2,7 @@
 // Calisthenics-focused periodized training plan module
 // Re-engineered for posture improvement, scapular control, and shoulder/hip stabilization
 
-import type { SportPlanModule, SessionPlan, Exercise } from '../../../core/types.js';
+import type { SportPlanModule, SessionPlan, Exercise } from '../../../shared/types.js';
 
 const cal = (n: string, s: string, r: string, w?: string, level?: number): Exercise => ({
   n, s, r, ...(w && { w }), isCalisthenics: true, ...(level ? { calisthenicLevel: level } : {}),

@@ -1,8 +1,7 @@
-import type { SessionPlan, WeeklyTemplate, ReadinessStatus, Session, FitnessLevel, FitnessGoal, Equipment } from '../../../core/types.js';
-import { getAdaptedSessionForDate, getCurrentPhaseAndWeek } from './planning.js';
-import { parseLocalDate, formatISO, addDays, mondayOfWeek, dateLabel } from '../../../core/helpers.js';
-import { getRehabPreWorkoutExercises } from '../../../core/rehabProtocol.js';
-import type { Exercise } from '../../../core/types.js';
+import type { SessionPlan, WeeklyTemplate, ReadinessStatus, Session, FitnessLevel, FitnessGoal, Equipment, Exercise } from '../../../shared/types.js';
+import { getAdaptedSessionForDate, getCurrentPhaseAndWeek, getLastSessionByType } from './planning.js';
+import { parseLocalDate, formatISO, addDays, mondayOfWeek, dateLabel } from '../../../shared/helpers.js';
+import { getRehabPreWorkoutExercises } from '../../profile/rehabProtocol.js';
 
 export interface WeeklyPlanDay {
   date: string;
@@ -37,7 +36,8 @@ export function buildWeeklyPlanDays(
   profileLevel: FitnessLevel = 'intermediate',
   profileGoals: FitnessGoal[] = [],
   profileEquipment: Equipment = {},
-  completionRate: number = 0
+  completionRate: number = 0,
+  sessions: Session[] = []
 ): WeeklyPlan {
   const weekStart = parseLocalDate(weekStartISO);
   if (!weekStart) {
@@ -46,6 +46,14 @@ export function buildWeeklyPlanDays(
 
   const today = new Date();
   const todayISO = formatISO(today);
+
+  // Build sport -> last completed session map for APRE weight progression
+  const apreSessionsBySport = new Map<string, Session | null>();
+  for (const daySport of weeklyTemplate.days) {
+    if (daySport && !apreSessionsBySport.has(daySport)) {
+      apreSessionsBySport.set(daySport, getLastSessionByType(sessions, daySport));
+    }
+  }
 
   const dayLabels: string[] = [];
   for (let i = 0; i < 7; i++) {
@@ -59,10 +67,16 @@ export function buildWeeklyPlanDays(
     const iso = formatISO(date);
     const isToday = iso === todayISO;
 
+    // Use per-sport last session if available, fall back to the single apreSession
+    const daySport = weeklyTemplate.days[i];
+    const apreForDay = daySport
+      ? (apreSessionsBySport.get(daySport) ?? apreSession)
+      : apreSession;
+
     const adapted = getAdaptedSessionForDate(
       iso, selectedSports, startDate, weeklyTemplate,
       readiness, recoveryDebt, weekNumber, totalMultiplier,
-      apreSession, rehabIssues, rehabExercises, virtualTodayOffset,
+      apreForDay, rehabIssues, rehabExercises, virtualTodayOffset,
       profileLevel, profileGoals, profileEquipment, completionRate
     );
 

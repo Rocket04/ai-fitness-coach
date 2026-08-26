@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { buildWeeklyPlanDays } from '../planning/weeklyPlan.js';
-import { formatISO } from '../../../core/helpers.js';
-import type { WeeklyTemplate } from '../../../core/types.js';
+import { formatISO } from '../../../shared/helpers.js';
+import type { WeeklyTemplate } from '../../../shared/types.js';
 
 const makeTemplate = (sports: string[]): WeeklyTemplate => ({
   days: [

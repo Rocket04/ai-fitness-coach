@@ -1,6 +1,15 @@
 import React, { useState } from 'react';
 import { Calendar, ChevronDown, ChevronUp } from 'lucide-react';
-import collapsibleStyles from '../../shared/ui/Collapsible.module.css';
+import collapsibleStyles from './Collapsible.module.css';
+import { isExercisePool } from '../../shared/types.js';
+
+function resolveExercise(entry) {
+  if (isExercisePool(entry)) {
+    const idx = entry.selectedIndex ?? 0;
+    return entry.options[Math.max(0, Math.min(idx, entry.options.length - 1))];
+  }
+  return entry;
+}
 
 export default function WeeklyPlanCard({ plan, t }) {
   const [open, setOpen] = useState(false);
@@ -78,15 +87,16 @@ day.rehabExercises.length > 0 && React.createElement('div', { style: { marginBot
                 )
               ),
               // Main exercises
-              day.session.exercises && day.session.exercises.map((ex, ei) =>
-                React.createElement('div', {
+              day.session.exercises && day.session.exercises.map((entry, ei) => {
+                const ex = resolveExercise(entry);
+                return React.createElement('div', {
                   key: `main-${ei}`,
                   style: { fontSize: '0.75rem', padding: '2px 0', display: 'flex', justifyContent: 'space-between' }
                 },
                   React.createElement('span', { style: { color: 'var(--text)' } }, ex.n),
                   React.createElement('span', { style: { color: 'var(--text3)', fontSize: '0.7rem' } }, `${ex.s}×${ex.r}`)
-                )
-              ),
+                );
+              }),
               // Mode badge
               day.session.mode && day.session.mode !== 'full' && React.createElement('div', {
                 style: { marginTop: '4px', fontSize: '0.7rem', color: 'var(--yellow)' }

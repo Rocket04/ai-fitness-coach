@@ -2,7 +2,7 @@
 // TDD: deriveTierFromGadgets — auto tier detection from selected gadgets
 
 import { describe, it, expect } from 'vitest';
-import { deriveTierFromGadgets } from '../config/constants.js';
+import { deriveTierFromGadgets } from '../shared/config/constants.js';
 
 describe('deriveTierFromGadgets', () => {
   it('user with no gadgets gets light checkin tier', () => {

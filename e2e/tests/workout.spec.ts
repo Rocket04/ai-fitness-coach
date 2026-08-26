@@ -23,7 +23,7 @@ async function completeOnboardingIfShown(page: Page) {
 
 async function seedLowRecoveryCheckin(page: Page) {
   await page.evaluate(async () => {
-    const { saveCheckin } = await import('/js/core/storage.js');
+    const { saveCheckin } = await import('/src/data/storage.js');
     const today = new Date().toISOString().slice(0, 10);
     await saveCheckin({
       date: today,
@@ -60,7 +60,7 @@ test.describe('Workout', () => {
 
     await test.step('Set trainDays to empty to force rest day', async () => {
       await page.evaluate(async () => {
-        const { saveSettings } = await import('/js/core/storage.js');
+        const { saveSettings } = await import('/src/data/storage.js');
         await saveSettings({ startDate: new Date().toISOString().slice(0, 10), trainDays: [] });
       });
       await page.reload();
@@ -86,7 +86,7 @@ test.describe('Workout', () => {
       const todayDow = new Date().getDay();
       const dow = todayDow === 0 ? 7 : todayDow;
       await page.evaluate(async (dow) => {
-        const { saveSettings } = await import('/js/core/storage.js');
+        const { saveSettings } = await import('/src/data/storage.js');
         await saveSettings({ startDate: new Date().toISOString().slice(0, 10), trainDays: [dow] });
       }, dow);
       await page.reload();
@@ -114,7 +114,7 @@ test.describe('Workout', () => {
 
     await test.step('Inject strength session with exercises', async () => {
       await page.evaluate(async () => {
-        const { useAppStore } = await import('/js/stores/useAppStore.js');
+        const { useAppStore } = await import('/src/store/index.js');
         const todayISO = new Date().toISOString().slice(0, 10);
         useAppStore.setState({
           sessionPlan: {
@@ -169,7 +169,7 @@ test.describe('Workout', () => {
 
     await test.step('Inject strength session with APRE exercise', async () => {
       await page.evaluate(async () => {
-        const { useAppStore } = await import('/js/stores/useAppStore.js');
+        const { useAppStore } = await import('/src/store/index.js');
         const todayISO = new Date().toISOString().slice(0, 10);
         useAppStore.setState({
           recoveryScore: 30,

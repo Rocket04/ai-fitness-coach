@@ -3,7 +3,7 @@
 // 4-phase model: base → build → peak → deload (4-week cycles)
 // Upper/Lower split to avoid interference with strength training
 
-import type { SportPlanModule, SessionPlan, Exercise, ApreProtocolKey } from '../../../core/types.js';
+import type { SportPlanModule, SessionPlan, Exercise, ApreProtocolKey } from '../../../shared/types.js';
 
 const ex = (n: string, s: string, r: string, w?: string, protocol?: ApreProtocolKey, currentRM?: number): Exercise => ({
   n, s, r, ...(w && { w }), ...(protocol && { isApre: true, protocol }), ...(currentRM ? { currentRM } : {}),

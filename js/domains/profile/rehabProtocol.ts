@@ -1,5 +1,5 @@
 import { exerciseLibrary } from './exerciseDatabase.js';
-import type { SessionPlan, Exercise } from '../../core/types.js';
+import type { SessionPlan, Exercise } from '../../shared/types.js';
 
 export interface RehabProtocolExercise {
   exerciseId: string;

@@ -19,11 +19,11 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     setupFiles: ['./js/tests/setup.ts'],
-    include: ['js/shared/tests/**/*.test.{ts,tsx}', 'js/tests/**/*.test.{ts,tsx}', 'js/domains/**/tests/*.test.{ts,tsx}'],
+    include: ['js/shared/tests/**/*.test.{ts,tsx}', 'js/tests/**/*.test.{ts,tsx}', 'js/domains/**/tests/*.test.{ts,tsx}', 'tests/integration/**/*.test.{ts,tsx}'],
     coverage: {
       provider: 'v8',
       reporter: ['text', 'lcov'],
-      include: ['js/core/**/*.ts', 'js/stores/**/*.ts', 'js/domains/**/*.ts', 'js/config/**/*.ts'],
+      include: ['js/stores/**/*.ts', 'js/domains/**/*.ts', 'js/config/**/*.ts'],
     },
   },
   plugins: [react({ include: /\.(jsx|tsx)$/ }), cspPlugin()],
@@ -51,7 +51,6 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': '/js',
-      '@/core': '/js/core',
       '@/ui': '/js/ui',
       '@/config': '/js/config',
     },

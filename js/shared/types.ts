@@ -185,6 +185,22 @@ export interface Session {
 
 export type PhaseType = 'base' | 'build' | 'peak' | 'deload';
 
+export interface ExercisePool {
+  pattern: string;
+  options: Exercise[];
+  selectedIndex?: number;
+}
+
+export type ExerciseSlot = Exercise | ExercisePool;
+
+export function isExercisePool(slot: ExerciseSlot): slot is ExercisePool {
+  return 'pattern' in slot && 'options' in slot;
+}
+
+export function isExercise(slot: ExerciseSlot): slot is Exercise {
+  return 'n' in slot && 's' in slot && 'r' in slot;
+}
+
 export interface SessionPlan {
   sessionId: string;
   date: string;
@@ -193,7 +209,7 @@ export interface SessionPlan {
   name: string;
   description: string;
   defaultParameters: Record<string, number>;
-  exercises: Exercise[];
+  exercises: ExerciseSlot[];
   mode: SessionMode;
   isDeload: boolean;
   isRestDay: boolean;
@@ -385,9 +401,6 @@ export interface AppDispatch {
   handleSaveSettings: () => Promise<void>;
   handleSaveCheckin: () => Promise<void>;
   handleManualOverrideChange: (status: ManualStatus) => Promise<void>;
-  // TODO: Remove if not used elsewhere
-  // handleMarkMorning: () => Promise<void>;
-  // handleMarkEvening: () => Promise<void>;
   handleToggleTraining: () => Promise<void>;
   handleExportData: () => Promise<void>;
   handleImportData: (file: File) => Promise<void>;

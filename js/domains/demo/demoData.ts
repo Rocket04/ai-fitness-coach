@@ -3,8 +3,8 @@
 // Creates 30 days of realistic athlete data with seeded randomness
 // Now uses the new periodized training system
 
-import type { Session, Checkin } from '../../core/types.js';
-import { getCurrentPhaseAndWeek, getActiveModules, buildWeeklyPlan } from '../../core/planning.js';
+import type { Session, Checkin } from '../../shared/types.js';
+import { getCurrentPhaseAndWeek, getActiveModules, buildWeeklyPlan } from '../training/planning/planning.js';
 
 function createRNG(seed: number) {
   let s = seed | 0;
@@ -125,7 +125,7 @@ export interface DemoProfileConfig {
   description: string;
   selectedSports: string[];
   weeklyTemplate: { days: (string | null)[]; sportOrder: string[] };
-  settings: Partial<import('../../core/types.js').Settings> & {
+  settings: Partial<import('../../shared/types.js').Settings> & {
     checkinTier?: 'full' | 'medium' | 'light';
     selectedGadgets?: string[];
     selectedSports?: string[];

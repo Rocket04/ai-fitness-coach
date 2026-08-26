@@ -5,7 +5,7 @@ import { describe, it, expect } from 'vitest';
 
 describe('generateDemoData', () => {
   it('generates demo dataset containing checkins, sessions, and settings', async () => {
-    const { generateDemoData } = await import('../../core/demoData.js');
+    const { generateDemoData } = await import('../../domains/demo/demoData.js');
     const data = generateDemoData();
     expect(data).toBeDefined();
     expect(data.sessions).toBeDefined();
@@ -16,13 +16,13 @@ describe('generateDemoData', () => {
   }, 10000);
 
   it('should generate 30 days of checkins', async () => {
-    const { generateDemoData } = await import('../../core/demoData.js');
+    const { generateDemoData } = await import('../../domains/demo/demoData.js');
     const data = generateDemoData();
     expect(data.checkins.length).toBe(30);
   });
 
   it('should generate checkins with realistic fields', async () => {
-    const { generateDemoData } = await import('../../core/demoData.js');
+    const { generateDemoData } = await import('../../domains/demo/demoData.js');
     const data = generateDemoData();
     const checkin = data.checkins[0];
     expect(checkin.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
@@ -45,7 +45,7 @@ describe('generateDemoData', () => {
   });
 
   it('should generate sessions for training days only (Mon/Wed/Fri)', async () => {
-    const { generateDemoData } = await import('../../core/demoData.js');
+    const { generateDemoData } = await import('../../domains/demo/demoData.js');
     const data = generateDemoData();
     // Should have roughly 20-22 sessions over 45 days (Mon/Wed/Fri)
     expect(data.sessions.length).toBeGreaterThanOrEqual(18);
@@ -60,7 +60,7 @@ describe('generateDemoData', () => {
   });
 
   it('should be deterministic (same output on repeated calls)', async () => {
-    const { generateDemoData } = await import('../../core/demoData.js');
+    const { generateDemoData } = await import('../../domains/demo/demoData.js');
     const data1 = generateDemoData();
     const data2 = generateDemoData();
     expect(data1.checkins.length).toBe(data2.checkins.length);
@@ -71,7 +71,7 @@ describe('generateDemoData', () => {
   });
 
   it('should generate sessions with exercises referencing plan data', async () => {
-    const { generateDemoData } = await import('../../core/demoData.js');
+    const { generateDemoData } = await import('../../domains/demo/demoData.js');
     const data = generateDemoData();
     for (const s of data.sessions) {
       // Sessions should have exercises stored in notes or mode
@@ -80,7 +80,7 @@ describe('generateDemoData', () => {
   });
 
   it('should generate settings with valid values', async () => {
-    const { generateDemoData } = await import('../../core/demoData.js');
+    const { generateDemoData } = await import('../../domains/demo/demoData.js');
     const data = generateDemoData();
     expect(data.settings.startDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(data.settings.trainDays).toEqual([1, 3, 5]);

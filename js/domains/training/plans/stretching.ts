@@ -1,7 +1,7 @@
 // js/domains/training/plans/stretching.ts
 // Stretching & mobility training plan module
 
-import type { SportPlanModule, SessionPlan, Exercise } from '../../../core/types.js';
+import type { SportPlanModule, SessionPlan, Exercise } from '../../../shared/types.js';
 
 const ex = (n: string, s: string, r: string, w?: string): Exercise => ({ n, s, r, ...(w && { w }) });
 

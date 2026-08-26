@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { getWeeklySummary, getMonthStats } from '../../core/stats.js';
-import type { Session } from '../../core/types.js';
+import { getWeeklySummary, getMonthStats } from '../../domains/analytics/stats.js';
+import type { Session } from '../../shared/types.js';
 
 function makeSession(overrides: Partial<Session> = {}): Session {
   return {

@@ -4,7 +4,7 @@ import { I18nextProvider, useTranslation } from 'react-i18next';
 import { Home, BookOpen, TrendingUp, User, X, Check, RefreshCw } from 'lucide-react';
 import i18n from './i18n/index.js';
 import { useAppStore } from './store/index.js';
-import { DAYS, DAYS_TO_DOW } from './config/constants.js';
+import { DAYS, DAYS_TO_DOW } from './shared/config/constants.js';
 import Modal from './ui/components/Modal.jsx';
 import ErrorBoundary from './ui/components/ErrorBoundary.jsx';
 import { SkeletonCard } from './ui/components/Skeleton.jsx';
@@ -14,7 +14,7 @@ import AchievementToast from './ui/components/AchievementToast.jsx';
 import OnlineStatus from './ui/components/OnlineStatus.jsx';
 import UpdateBanner from './ui/components/UpdateBanner.tsx';
 import { useServiceWorkerUpdate } from './hooks/useServiceWorkerUpdate.js';
-import { isOnboardingCompleted } from './core/onboardingStorage.js';
+import { isOnboardingCompleted } from './domains/onboarding/onboardingStorage.js';
 import { showDailyReminder, showMondaySummary, getStoredNotifyTime, NOTIFY_ENABLED_KEY } from './domains/notifications/notifications.js';
 
 const TodayPage = lazy(() => import('./ui/pages/TodayPage.jsx'));

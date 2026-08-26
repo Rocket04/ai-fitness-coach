@@ -46,7 +46,7 @@ async function expandDataSection(page: Page) {
 
 async function seedCheckin(page: Page) {
   await page.evaluate(async () => {
-    const { saveCheckin } = await import('/js/core/storage.js');
+    const { saveCheckin } = await import('/src/data/storage.js');
     const today = new Date().toISOString().slice(0, 10);
     await saveCheckin({
       date: today,
@@ -173,7 +173,7 @@ test.describe('Data', () => {
       }
       // Verify IndexedDB has checkins
       const hasData = await page.evaluate(async () => {
-        const { getAllCheckins } = await import('/js/core/storage.js');
+        const { getAllCheckins } = await import('/src/data/storage.js');
         const checkins = await getAllCheckins();
         return checkins.length > 0;
       });
@@ -264,7 +264,7 @@ test.describe('Data', () => {
 
     await test.step('Verify IndexedDB is empty', async () => {
       const isEmpty = await page.evaluate(async () => {
-        const { getAllCheckins, getAllSessions } = await import('/js/core/storage.js');
+        const { getAllCheckins, getAllSessions } = await import('/src/data/storage.js');
         const [checkins, sessions] = await Promise.all([getAllCheckins(), getAllSessions()]);
         return checkins.length === 0 && sessions.length === 0;
       });

@@ -2,7 +2,7 @@
 // TDD: Exercise result structure and set tracking validation
 
 import { describe, it, expect } from 'vitest';
-import type { SetResult, ExerciseResult, Session, ApreExerciseResult } from '../../core/types.js';
+import type { SetResult, ExerciseResult, Session, ApreExerciseResult } from '../../shared/types.js';
 
 describe('SetResult structure', () => {
   it('stores completed set with reps', () => {

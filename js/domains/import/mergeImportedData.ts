@@ -1,4 +1,4 @@
-import type { Checkin } from '../../core/types.js';
+import type { Checkin } from '../../shared/types.js';
 import type { ParsedBiometrics } from './csvParser.js';
 
 export interface MergeResult {

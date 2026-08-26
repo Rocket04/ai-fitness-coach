@@ -36,7 +36,7 @@ test.describe('Recovery', () => {
 
     await test.step('Seed check-ins that produce a green score (≥70)', async () => {
       await page.evaluate(async () => {
-        const { saveCheckin } = await import('/js/core/storage.js');
+        const { saveCheckin } = await import('/src/data/storage.js');
         const todayDate = new Date().toISOString().slice(0, 10);
         // Seed 5 days of good metrics so baseline exists and score is high
         for (let i = 4; i >= 0; i--) {
@@ -82,7 +82,7 @@ test.describe('Recovery', () => {
 
     await test.step('Seed data and load Today page', async () => {
       await page.evaluate(async () => {
-        const { saveCheckin } = await import('/js/core/storage.js');
+        const { saveCheckin } = await import('/src/data/storage.js');
         for (let i = 6; i >= 0; i--) {
           const d = new Date();
           d.setDate(d.getDate() - i);
@@ -117,53 +117,6 @@ test.describe('Recovery', () => {
 
     await test.step('Verify metrics panel is visible', async () => {
       const visible = await today.isMetricsPanelVisible();
-      expect(visible).toBe(true);
-    });
-  });
-
-  test('Recovery — adaptive tier banner → appears when data suggests change', async ({ page }) => {
-    const today = new TodayPage(page);
-
-    await test.step('Seed data suggesting tier change', async () => {
-      // Seed checkins with only weight and soreness (no RHR/HRV)
-      // Current tier set to 'medium' → detectOptimalTier should suggest 'light'
-      await page.evaluate(async () => {
-        const { saveCheckin, saveSetting } = await import('/js/core/storage.js');
-        await saveSetting('checkinTier', 'medium');
-        for (let i = 4; i >= 0; i--) {
-          const d = new Date();
-          d.setDate(d.getDate() - i);
-          const dateStr = d.toISOString().slice(0, 10);
-          await saveCheckin({
-            date: dateStr,
-            weight: 75,
-            restHR: 0, // not provided
-            hrv: 0,    // not provided
-            sleepHours: 0,
-            muscleSoreness: 2,
-            energy: 3,
-            mood: 3,
-            sleepQuality: 3,
-            stress: 2,
-            hipPain: 1,
-            shoulderPain: 1,
-            breathing: 'good',
-            notes: '',
-            readiness: 'yellow',
-            ts: Date.now() - i * 86400000,
-          });
-        }
-      });
-      await page.goto('/');
-      await page.waitForFunction(() => !!document.querySelector('.bottom-nav'));
-    });
-
-    await test.step('Verify adaptive tier banner is visible', async () => {
-      const visible = await today.isTierBannerVisible();
-      if (!visible) {
-        test.skip(true, 'Missing data-testid: tier-suggestion-banner not rendered (detectOptimalTier may need more data)');
-        return;
-      }
       expect(visible).toBe(true);
     });
   });

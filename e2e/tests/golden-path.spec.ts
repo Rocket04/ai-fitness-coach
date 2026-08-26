@@ -9,7 +9,7 @@ import { clearAllStorage } from '../utils/clearStorage.js';
 /** Seed a single check-in (used to bypass guest mode). */
 async function seedCheckin(page: Page, overrides: Record<string, unknown> = {}) {
   await page.evaluate(async (o: Record<string, unknown>) => {
-    const { saveCheckin } = await import('/js/data/storage.js');
+    const { saveCheckin } = await import('/src/data/storage.js');
     const today = new Date().toISOString().slice(0, 10);
     await saveCheckin({
       date: today,
@@ -36,7 +36,7 @@ async function seedCheckin(page: Page, overrides: Record<string, unknown> = {}) 
 /** Seed low-recovery check-ins (low sleep, high RHR) for N past days. */
 async function seedLowRecoveryCheckins(page: Page, count: number) {
   await page.evaluate(async (n: number) => {
-    const { saveCheckin } = await import('/js/data/storage.js');
+    const { saveCheckin } = await import('/src/data/storage.js');
     const today = new Date();
     for (let i = 0; i < n; i++) {
       const d = new Date(today);
@@ -71,7 +71,7 @@ async function ensureOnboardingShows(page: Page) {
   await clearAllStorage(page);
 
   await page.evaluate(async () => {
-    const { saveCheckin } = await import('/js/data/storage.js');
+    const { saveCheckin } = await import('/src/data/storage.js');
     const today = new Date().toISOString().slice(0, 10);
     await saveCheckin({
       date: today,
@@ -176,9 +176,9 @@ test.describe('Golden Path', () => {
 
     await test.step('Set checkin tier to medium so RHR field is visible', async () => {
       await page.evaluate(async () => {
-        const { saveSetting } = await import('/js/data/storage.js');
+        const { saveSetting } = await import('/src/data/storage.js');
         await saveSetting('checkinTier', 'medium');
-        const { useAppStore } = await import('/js/store/index.js');
+        const { useAppStore } = await import('/src/store/index.js');
         useAppStore.getState().setCheckinTier?.('medium');
       });
       await page.reload();
@@ -267,7 +267,7 @@ test.describe('Golden Path', () => {
     await test.step('Seed a check-in and inject training session plan', async () => {
       await seedCheckin(page);
       await page.evaluate(async () => {
-        const { saveSettings } = await import('/js/data/storage.js');
+        const { saveSettings } = await import('/src/data/storage.js');
         const todayDow = new Date().getDay();
         const dow = todayDow === 0 ? 7 : todayDow;
         await saveSettings({ startDate: new Date().toISOString().slice(0, 10), trainDays: [dow] });
@@ -275,7 +275,7 @@ test.describe('Golden Path', () => {
 
       // Inject session plan directly (do NOT reload — useAppStore.setState is reactive)
       await page.evaluate(async () => {
-        const { useAppStore } = await import('/js/store/index.js');
+        const { useAppStore } = await import('/src/store/index.js');
         const todayISO = new Date().toISOString().slice(0, 10);
         useAppStore.setState({
           sessionPlan: {
@@ -384,7 +384,7 @@ test.describe('Golden Path', () => {
       const todayDow = new Date().getDay();
       const dow = todayDow === 0 ? 7 : todayDow;
       await page.evaluate(async (trainingDow: number) => {
-        const { saveSettings } = await import('/js/data/storage.js');
+        const { saveSettings } = await import('/src/data/storage.js');
         await saveSettings({ startDate: new Date().toISOString().slice(0, 10), trainDays: [trainingDow] });
       }, dow);
       await page.goto('/');
@@ -395,8 +395,8 @@ test.describe('Golden Path', () => {
     await test.step('Seed 6 completed workout sessions in the appropriate date range', async () => {
       // Seed sessions for the "last week" (last Monday to this Monday)
       await page.evaluate(async () => {
-        const { saveSession } = await import('/js/data/storage.js');
-        const { mondayOfWeek, addDays, formatISO } = await import('/js/core/helpers.js');
+        const { saveSession } = await import('/src/data/storage.js');
+        const { mondayOfWeek, addDays, formatISO } = await import('/src/shared/helpers.js');
         const currentMonday = mondayOfWeek(new Date());
         const lastMonday = addDays(currentMonday, -7);
         const lastMondayStr = formatISO(lastMonday);
@@ -479,7 +479,7 @@ test.describe('Golden Path', () => {
         // Directly verify the multiplier via app store
         const storeMultiplier = await page.evaluate(async () => {
           try {
-            const { useAppStore } = await import('/js/store/index.js');
+            const { useAppStore } = await import('/src/store/index.js');
             return useAppStore.getState().weeklyAdherenceMultiplier;
           } catch { return 1.0; }
         });
@@ -502,7 +502,7 @@ test.describe('Golden Path', () => {
       const todayDow = new Date().getDay();
       const dow = todayDow === 0 ? 7 : todayDow;
       await page.evaluate(async (trainingDow: number) => {
-        const { saveSettings } = await import('/js/data/storage.js');
+        const { saveSettings } = await import('/src/data/storage.js');
         await saveSettings({ startDate: new Date().toISOString().slice(0, 10), trainDays: [trainingDow] });
       }, dow);
       await page.goto('/');
@@ -614,7 +614,7 @@ test.describe('Golden Path', () => {
       } else {
         // Fallback: call store directly
         await page.evaluate(async (csv: string) => {
-          const { useAppStore } = await import('/js/store/index.js');
+          const { useAppStore } = await import('/src/store/index.js');
           const state = useAppStore.getState();
           if (state.handleImportHealthSyncCSV) {
             await state.handleImportHealthSyncCSV(csv);
@@ -635,7 +635,7 @@ test.describe('Golden Path', () => {
 
       // Verify that data was persisted by checking checkin count
       const checkinCount = await page.evaluate(async () => {
-        const { getAllCheckins } = await import('/js/data/storage.js');
+        const { getAllCheckins } = await import('/src/data/storage.js');
         const all = await getAllCheckins();
         return all.length;
       });
@@ -688,6 +688,60 @@ test.describe('Golden Path', () => {
         const cls = await btn.evaluate((el: HTMLElement) => el.className);
         expect(cls).toContain('active');
       }
+    });
+  });
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 8. Achievements Navigation
+  // ═══════════════════════════════════════════════════════════════════════════
+  test('8: Achievements Navigation — profile row opens AchievementsPage and back returns', async ({ page }) => {
+    await test.step('Clear data, complete onboarding, navigate to Profile', async () => {
+      await page.goto('/');
+      await clearAllStorage(page);
+      await page.evaluate(() => localStorage.setItem(
+        'fitness-tracker-onboarding-v1',
+        JSON.stringify({ completed: true, completedAt: Date.now() })
+      ));
+      await page.goto('/');
+      await page.waitForFunction(() => !!document.querySelector('.bottom-nav'));
+      await page.waitForTimeout(300);
+
+      // Seed a checkin so at least one achievement unlocks
+      await page.evaluate(async () => {
+        const { saveCheckin } = await import('/src/data/storage.js');
+        const today = new Date().toISOString().slice(0, 10);
+        await saveCheckin({
+          date: today, weight: 70, restHR: 60, hrv: 55, sleepHours: 7,
+          hipPain: 1, shoulderPain: 1, breathing: 'good', notes: '',
+          muscleSoreness: 2, energy: 4, mood: 4, sleepQuality: 4, stress: 2,
+        });
+      });
+      await page.reload();
+      await page.waitForFunction(() => !!document.querySelector('.bottom-nav'));
+      await page.waitForTimeout(300);
+
+      await page.getByTestId('nav-profile').click();
+      await page.waitForTimeout(500);
+    });
+
+    await test.step('Click achievements row', async () => {
+      const achRow = page.locator('[data-testid="profile-achievements"]');
+      await expect(achRow).toBeVisible({ timeout: 5000 });
+      await achRow.click();
+      await page.waitForTimeout(500);
+    });
+
+    await test.step('Verify AchievementsPage UI elements', async () => {
+      await expect(page.locator('[data-testid="achievements-back"]').first()).toBeVisible({ timeout: 5000 });
+      const cards = page.locator('.achievement-card, [data-testid="achievement-card"]');
+      const cardCount = await cards.count();
+      expect(cardCount).toBeGreaterThan(0);
+    });
+
+    await test.step('Click back and verify return to profile', async () => {
+      await page.locator('[data-testid="achievements-back"]').first().click();
+      await page.waitForTimeout(500);
+      await expect(page.locator('.profile-page')).toBeVisible({ timeout: 5000 });
     });
   });
 

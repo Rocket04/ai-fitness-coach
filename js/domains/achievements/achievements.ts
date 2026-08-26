@@ -1,10 +1,10 @@
 // js/domains/achievements/achievements.ts
 // Achievement evaluation and storage logic
 
-import type { Checkin, Session } from '../../core/types.js';
-import ACHIEVEMENTS from '../../config/achievements.js';
+import type { Checkin, Session } from '../../shared/types.js';
+import ACHIEVEMENTS from '../../shared/config/achievements.js';
 import { getActiveDatabase } from '../../data/storage.js';
-import { getAllStreaks } from '../../core/streak.js';
+import { getAllStreaks } from '../analytics/streak.js';
 
 export interface Achievement {
   key: string;

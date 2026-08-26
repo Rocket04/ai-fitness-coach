@@ -4,10 +4,9 @@
 
 import React, { useEffect, useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next'; 
-import { Flame, Moon, PersonStanding, Lightbulb, Play, CheckCircle, Trash2, Eye } from 'lucide-react';
+import { Flame, Moon, PersonStanding, Play, CheckCircle, Trash2, Eye } from 'lucide-react';
 import { useAppStore } from '../../store/index.js';
 import { useFitnessData, isExerciseConfigured } from '../../shared/hooks/useFitnessData.js';
-import { detectOptimalTier } from '../../domains/recovery/recoveryScore.js';
 import Collapsible from '../components/Collapsible.jsx';
 import ExerciseCard from '../components/ExerciseCard.jsx';
 import ExerciseConfigModal from '../components/ExerciseConfigModal.jsx';
@@ -15,8 +14,12 @@ import HelpIcon from '../components/HelpIcon.jsx';
 import WeeklyPlanCard from '../components/WeeklyPlanCard.jsx';
 import WeeklyReviewCard from '../components/WeeklyReviewCard.jsx';
 import WorkoutMode from './WorkoutMode.jsx';
+import ExercisePoolPicker from '../components/ExercisePoolPicker.jsx';
+import { isExercisePool } from '../../shared/types.js';
 import { getBestLiftDelta, getPreviousWeekAvgScore } from '../../domains/analytics/weekReview.js';
 import { mondayOfWeek, formatISO } from '../../shared/helpers.js';
+import { getWorkoutType } from '../../domains/training/planning/planning.js';
+import { getExplanation } from '../../domains/recovery/advice.js';
 
 // i18n usage example (after installing dependencies):
 // const { t } = useTranslation();
@@ -140,8 +143,16 @@ function SparklineCard({ label, value, data, color, unit = '', t }) {
 function ExerciseList({ exercises }) {
   if (!exercises || exercises.length === 0) return null;
 
+  const resolved = exercises.map((ex) => {
+    if (isExercisePool(ex)) {
+      const idx = ex.selectedIndex ?? 0;
+      return ex.options[Math.max(0, Math.min(idx, ex.options.length - 1))];
+    }
+    return ex;
+  });
+
   return React.createElement('div', { className: 'exercise-list' },
-    exercises.map((ex, idx) =>
+    resolved.map((ex, idx) =>
       React.createElement('div', { key: idx, className: 'exercise-row' },
         React.createElement('span', { className: 'exercise-name' }, ex.n || ex.name || '—'),
         React.createElement('span', { className: 'exercise-sets' }, `${ex.s || ex.sets || '—'}×${ex.r || ex.reps || '—'}`)
@@ -281,7 +292,7 @@ export default function TodayPage() {
     setRpe, setSessionNote, setDurationMinutes, setTestPullUps, setTestPushUps, setTestPlank,
     handleToggleTraining,
       coachAdvice, updateApreResult, updateSetResult, checkinTier, checkins, planModifications,
-      demoMode, dataLoaded, setActiveTab, postSessionFatigue,
+      demoMode, dataLoaded, setActiveTab, postSessionFatigue, trainDays,
       postSessionPain, setPostSessionFatigue, setPostSessionPain, weeklyPlan,
       pendingSetResults, weeklyAdherenceMultiplier, scoreLast30DayAvg,
       sessions, trendData30, todayISO,
@@ -310,6 +321,14 @@ export default function TodayPage() {
     if (!todayISO || !sessions) return null;
     return sessions.find(s => s.date === todayISO && s.completed && s.type !== 'morning' && s.type !== 'evening') || null;
   }, [todayISO, sessions]);
+
+  // Explain why the recovery score is what it is
+  const explanationItems = useMemo(() => {
+    return getExplanation(
+      recoveryScore, readiness, recoveryDebt, lastCheckin || {},
+      trendData30, undefined, planModifications, t
+    );
+  }, [recoveryScore, readiness, recoveryDebt, lastCheckin, trendData30, planModifications, t]);
 
   // Weekly Review Card state (Monday only)
   const [weeklyReviewDismissed, setWeeklyReviewDismissed] = useState(null);
@@ -375,6 +394,48 @@ export default function TodayPage() {
   const [showTrainingDetails, setShowTrainingDetails] = useState(false);
   const [showWorkoutMode, setShowWorkoutMode] = useState(false);
   const [resetConfirmOpen, setResetConfirmOpen] = useState(false);
+  const [pendingPool, setPendingPool] = useState(null);
+
+  const handleStartWorkout = () => {
+    const plan = sessionPlan;
+    if (!plan || !plan.exercises) {
+      setShowWorkoutMode(true);
+      return;
+    }
+    const unresolved = plan.exercises.find((slot) => isExercisePool(slot) && slot.selectedIndex === undefined);
+    if (unresolved) {
+      setPendingPool(unresolved);
+      return;
+    }
+    setShowWorkoutMode(true);
+  };
+
+  const handlePoolSelect = (index) => {
+    const plan = useAppStore.getState().sessionPlan;
+    if (!plan || !plan.exercises) return;
+    const updatedExercises = plan.exercises.map((slot) => {
+      if (isExercisePool(slot) && slot === pendingPool) {
+        return { ...slot, selectedIndex: index };
+      }
+      return slot;
+    });
+    useAppStore.setState({ sessionPlan: { ...plan, exercises: updatedExercises } });
+    setPendingPool(null);
+
+    // Check for more unresolved pools
+    const nextUnresolved = updatedExercises.find(
+      (s) => isExercisePool(s) && s.selectedIndex === undefined
+    );
+    if (nextUnresolved) {
+      setPendingPool(nextUnresolved);
+    } else {
+      setShowWorkoutMode(true);
+    }
+  };
+
+  const handlePoolCancel = () => {
+    setPendingPool(null);
+  };
 
   // Map exercise names to config IDs for lookup
   const nameToIdMap = {
@@ -469,10 +530,6 @@ export default function TodayPage() {
 
   const todayStr = new Date().toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' });
 
-  // Adaptive tier suggestion
-  const suggestedTier = detectOptimalTier(checkins || []);
-  const showTierSuggestion = suggestedTier && suggestedTier !== checkinTier;
-
   // Weekly 7-day strip
   const DAY_NAMES = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
   const todayDow = new Date().getDay();
@@ -480,32 +537,25 @@ export default function TodayPage() {
   const WEEK_DAYS = Array.from({ length: 7 }, (_, i) => {
     const d = new Date(); d.setDate(d.getDate() + mondayOff + i);
     const dow = d.getDay(); const isTod = i === (todayDow === 0 ? 6 : todayDow - 1);
-    const td = [1,3,5]; const hasW = td.includes(dow === 0 ? 7 : dow);
-    return { date: d.getDate(), name: DAY_NAMES[i], isTod, type: hasW ? (dow===1||dow===5?'A':dow===3?'B':'C') : null };
+    const td = trainDays && trainDays.length > 0 ? trainDays : [1,3,5];
+    return { date: d.getDate(), name: DAY_NAMES[i], isTod, type: getWorkoutType(d, td) };
   });
+
+  // Resolve pools to concrete exercises for WorkoutMode
+  const resolvedExercises = useMemo(() => {
+    const plan = sessionPlan;
+    if (!plan || !plan.exercises) return [];
+    return plan.exercises.map((slot) => {
+      if (isExercisePool(slot)) {
+        const idx = slot.selectedIndex ?? 0;
+        return slot.options[Math.max(0, Math.min(idx, slot.options.length - 1))];
+      }
+      return slot;
+    });
+  }, [sessionPlan?.exercises]);
 
   return React.createElement(React.Fragment, null,
     React.createElement('div', { className: 'today-page' },
-
-    // ═══════════════════════════════════════════════════════════════════
-    // LAYER 0: Adaptive Tier Suggestion Banner
-    // ═══════════════════════════════════════════════════════════════════
-    showTierSuggestion && React.createElement('div', {
-      className: 'card tier-suggestion-banner',
-      'data-testid': 'tier-banner',
-      style: { padding: 'var(--spacing-sm) var(--spacing-md)', display: 'flex', alignItems: 'center', gap: 'var(--spacing-sm)', fontSize: 'var(--font-size-caption)' },
-    },
-      React.createElement(Lightbulb, { size: 16, style: { flexShrink: 0, color: 'var(--yellow)' } }),
-      React.createElement('span', null, `Совет: переключите уровень чек-ина на "${suggestedTier === 'full' ? 'Полный' : suggestedTier === 'medium' ? 'Средний' : 'Лёгкий'}" — вы редко заполняете текущие метрики.`),
-      React.createElement('button', {
-        className: 'btn btn-sm',
-        style: { marginLeft: 'auto', flexShrink: 0 },
-        onClick: () => {
-          const { setCheckinTier } = useAppStore.getState();
-          setCheckinTier(suggestedTier);
-        },
-      }, 'Переключить')
-    ),
 
     // ═══════════════════════════════════════════════════════════════════
     // LAYER 0.5: Weekly 7-Day Strip
@@ -607,6 +657,47 @@ export default function TodayPage() {
     ),
 
     // ═══════════════════════════════════════════════════════════════════
+    // LAYER 1.5: "Why?" Recovery Explanation (expandable)
+    // ═══════════════════════════════════════════════════════════════════
+    (explanationItems.length > 0 || lastCheckin) && React.createElement(
+      Collapsible,
+      {
+        key: 'why',
+        title: t('today.why'),
+        summary: React.createElement('span', { style: { fontSize: '0.75rem', color: 'var(--text2)' } }, t('why.subtitle')),
+        contentStyle: { padding: '0' },
+      },
+      explanationItems.length === 0
+        ? React.createElement('p', { style: { padding: 'var(--spacing-sm)', color: 'var(--text2)', fontSize: '0.85rem' } }, t('why.noData'))
+        : React.createElement('div', { style: { display: 'flex', flexDirection: 'column', gap: '4px', padding: 'var(--spacing-sm) 0' } },
+          explanationItems.map((item, i) => {
+            let icon = '\u{1F4A1}'; // default: lightbulb
+            const lower = item.toLowerCase();
+            if (lower.includes('green') || lower.includes('зелён')) icon = '\u{1F7E2}';
+            else if (lower.includes('yellow') || lower.includes('жёлт')) icon = '\u{1F7E1}';
+            else if (lower.includes('red') || lower.includes('красн')) icon = '\u{1F534}';
+            else if (lower.includes('hrv')) icon = '\u{1F50A}';
+            else if (lower.includes('sleep') || lower.includes('сон')) icon = '\u{1F4A4}';
+            else if (lower.includes('rhr') || lower.includes('чсс') || lower.includes('resting')) icon = '\u{2764}\uFE0F';
+            else if (lower.includes('debt') || lower.includes('недовос')) icon = '\u{26A0}\uFE0F';
+            else if (lower.includes('mod') || lower.includes('адапт')) icon = '\u{1F504}';
+
+            return React.createElement('div', {
+              key: i,
+              style: {
+                display: 'flex', alignItems: 'flex-start', gap: '8px',
+                padding: '4px var(--spacing-sm)',
+                fontSize: '0.85rem', lineHeight: '1.4',
+              },
+            },
+              React.createElement('span', { style: { flexShrink: 0, marginTop: '1px' } }, icon),
+              React.createElement('span', null, item)
+            );
+          })
+        )
+    ),
+
+    // ═══════════════════════════════════════════════════════════════════
     // LAYER 2: Weekly Sparklines (tap to expand)
     // ═══════════════════════════════════════════════════════════════════
     showSparklines && React.createElement('div', { className: 'card-appear', 'data-testid': 'metrics-panel' },
@@ -655,7 +746,7 @@ export default function TodayPage() {
               React.createElement('button', {
                 className: 'btn btn-outline',
                 'data-testid': 'view-results-btn',
-                onClick: () => setShowWorkoutMode(true),
+                onClick: handleStartWorkout,
                 style: { flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 'var(--spacing-xs)' },
               },
                 React.createElement(Eye, { size: 16 }),
@@ -708,7 +799,7 @@ export default function TodayPage() {
             React.createElement('button', {
               className: 'btn btn-accent',
               'data-testid': 'start-workout-btn',
-              onClick: () => setShowWorkoutMode(true),
+              onClick: handleStartWorkout,
               style: {
                 width: '100%', minHeight: '56px', fontSize: '1.1rem',
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
@@ -749,7 +840,7 @@ export default function TodayPage() {
   showWorkoutMode && React.createElement(WorkoutMode, {
     sessionPlan,
     recoveryScore,
-    exercises: sessionPlan?.exercises || [],
+    exercises: resolvedExercises,
     pendingSetResults,
     setProgress,
     rpe,
@@ -786,6 +877,11 @@ export default function TodayPage() {
     onTestPlankChange: setTestPlank,
     showTrainingDetails,
     setShowTrainingDetails,
+  }),
+  pendingPool && React.createElement(ExercisePoolPicker, {
+    pool: pendingPool,
+    onSelect: handlePoolSelect,
+    onClose: handlePoolCancel,
   }),
 );
 }

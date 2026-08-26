@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { calculateSessionCompletionRate, calculateWeeklyCompletionRate } from '../../core/completionRate.js';
-import type { Session, SessionPlan } from '../../core/types.js';
+import { calculateSessionCompletionRate, calculateWeeklyCompletionRate } from '../../domains/training/planning/completionRate.js';
+import type { Session, SessionPlan } from '../../shared/types.js';
 
 function makeExerciseResult(planned: number, completed: number) {
   const sets = Array.from({ length: planned }, (_, i) => ({

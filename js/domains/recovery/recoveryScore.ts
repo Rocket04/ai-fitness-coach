@@ -100,7 +100,7 @@ export function calculateRecoveryScore(
     sleepScore = Math.min(10, Math.max(0, (sleep / 8) * 10));
   } else if (weights.sleep > 0) {
     sleep = 8;
-    sleepScore = 10;
+    sleepScore = 5;
   }
 
   // RHR score (full and medium tiers)
@@ -128,37 +128,4 @@ export function calculateRecoveryScore(
   ) / weightSum * 10;
 
   return Math.round(Math.min(100, Math.max(0, total)));
-}
-
-/**
- * Auto-detect optimal check-in tier based on user's actual check-in patterns.
- * Analyzes recent check-ins to see which biometric metrics the user consistently provides.
- *
- * @param checkins — array of all check-ins (will analyze last 14 days)
- * @returns suggested tier ('full' | 'medium' | 'light') or null if insufficient data
- */
-export function detectOptimalTier(checkins: Checkin[]): 'full' | 'medium' | 'light' | null {
-  if (!checkins || checkins.length < 3) return null;
-
-  const now = new Date();
-  const cutoff = new Date(now);
-  cutoff.setDate(cutoff.getDate() - 14);
-  const cutoffStr = cutoff.toISOString().slice(0, 10);
-
-  const recent = checkins
-    .filter(c => c.date >= cutoffStr)
-    .sort((a, b) => a.date.localeCompare(b.date));
-
-  if (recent.length < 3) return null;
-
-  const withHRV = recent.filter(c => Number(c.hrv) > 0).length;
-  const withRHR = recent.filter(c => Number(c.restHR) > 0).length;
-  const total = recent.length;
-
-  const hrvRatio = withHRV / total;
-  const rhrRatio = withRHR / total;
-
-  if (hrvRatio >= 0.7 && rhrRatio >= 0.7) return 'full';
-  if (rhrRatio >= 0.7) return 'medium';
-  return 'light';
 }

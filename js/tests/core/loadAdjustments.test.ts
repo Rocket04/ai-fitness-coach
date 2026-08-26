@@ -5,8 +5,8 @@ import {
   applyMultiplierToExercises,
   applyApreAdjustment,
   adjustExercisesForMode,
-} from '../../core/loadAdjustments.js';
-import type { Exercise, Session } from '../../core/types.js';
+} from '../../domains/training/planning/loadAdjustments.js';
+import type { Exercise, Session } from '../../shared/types.js';
 
 describe('getWeeklyMultiplier', () => {
   const base = { completed: 2, dominantStatus: 'yellow', red: 1, yellow: 2, green: 0, avgRPE: null };

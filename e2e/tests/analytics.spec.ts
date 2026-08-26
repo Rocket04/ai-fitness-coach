@@ -3,7 +3,7 @@ import { clearAllStorage, seedCheckinHistory } from '../utils/clearStorage.js';
 
 async function seedWorkoutSessions(page: Page, count: number) {
   await page.evaluate(async (n: number) => {
-    const { getActiveDatabase } = await import('/js/core/storage.js');
+    const { getActiveDatabase } = await import('/src/data/storage.js');
     const db = getActiveDatabase();
     const today = new Date();
     for (let i = 0; i < n; i++) {
@@ -32,7 +32,7 @@ async function seedDecliningTrend(page: Page) {
   // seedCheckinHistory seeds from oldest to newest (i=count-1 to 0)
   // We need HRV to decline and RHR to rise CONSECUTIVELY for at least 3 days at the end
   await page.evaluate(async () => {
-    const { getActiveDatabase } = await import('/js/core/storage.js');
+    const { getActiveDatabase } = await import('/src/data/storage.js');
     const db = getActiveDatabase();
     const today = new Date();
     // Seed 7 days: first 4 stable, last 3 declining/rising

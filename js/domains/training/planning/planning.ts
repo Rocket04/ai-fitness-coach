@@ -2,7 +2,8 @@
 // Periodized multi-sport training plan engine
 // 4-phase model: base → build → peak → deload (4-week cycles)
 
-import type { Session, ReadinessStatus, SessionPlan, PhaseType, SportPlanModule, WeeklyTemplate, FitnessLevel, FitnessGoal, Equipment } from '../../../core/types.js';
+import type { Session, ReadinessStatus, SessionPlan, PhaseType, SportPlanModule, WeeklyTemplate, FitnessLevel, FitnessGoal, Equipment, ExerciseSlot, Exercise, ExercisePool } from '../../../shared/types.js';
+import { isExercisePool } from '../../../shared/types.js';
 import { RunningPlanModule } from '../plans/running.js';
 import { StrengthGymPlanModule } from '../plans/strength.js';
 import { CyclingPlanModule } from '../plans/cycling.js';
@@ -13,9 +14,9 @@ import { StretchingPlanModule } from '../plans/stretching.js';
 import { WalkingPlanModule } from '../plans/walking.js';
 import { applyMultiplierToExercises, adjustExercisesForMode } from './loadAdjustments.js';
 import { annotateExercisesWithApre } from '../apre/engine.js';
-import { filterExercisesForRehab, filterStretchingForRehab } from '../../../core/exerciseDatabase.js';
-import { getRehabPreWorkoutExercises } from '../../../core/rehabProtocol.js';
-import { parseLocalDate, getAppDateSync } from '../../../core/helpers.js';
+import { filterExercisesForRehab, filterStretchingForRehab } from '../../profile/exerciseDatabase.js';
+import { getRehabPreWorkoutExercises } from '../../profile/rehabProtocol.js';
+import { parseLocalDate, getAppDateSync } from '../../../shared/helpers.js';
 
 // Sport module registry
 const SPORT_MODULES: Record<string, SportPlanModule> = {
@@ -30,7 +31,7 @@ const SPORT_MODULES: Record<string, SportPlanModule> = {
 };
 
 // Helper: get base sets range from fitness level
-function getSetsForLevel(level: FitnessLevel): [number, number] {
+export function getSetsForLevel(level: FitnessLevel): [number, number] {
   switch (level) {
     case 'beginner': return [2, 3];
     case 'intermediate': return [3, 4];
@@ -40,7 +41,7 @@ function getSetsForLevel(level: FitnessLevel): [number, number] {
 }
 
 // Helper: get rep range from fitness goal
-function getRepsForGoal(goal: FitnessGoal): [number, number] {
+export function getRepsForGoal(goal: FitnessGoal): [number, number] {
   switch (goal) {
     case 'hypertrophy': return [8, 12];
     case 'strength': return [3, 6];
@@ -51,7 +52,7 @@ function getRepsForGoal(goal: FitnessGoal): [number, number] {
 }
 
 // Helper: check if exercise equipment is available
-function isEquipmentAvailable(exercise: string, equipment: Equipment): boolean {
+export function isEquipmentAvailable(exercise: string, equipment: Equipment): boolean {
   const exLower = exercise.toLowerCase();
   // Barbell exercises
   if (exLower.includes('shtang') || exLower.includes('barbell') || exLower.includes('zhim') || exLower.includes('tyaga')) {
@@ -81,7 +82,7 @@ function isEquipmentAvailable(exercise: string, equipment: Equipment): boolean {
 }
 
 // Helper: adapt reps/sets based on profile
-function adaptExerciseForProfile(
+export function adaptExerciseForProfile(
   exercise: { n: string; s: string; r: string; w?: string },
   level: FitnessLevel,
   goals: FitnessGoal[],
@@ -305,12 +306,22 @@ export function applyReadinessToSession(
   }
 
   let exercises = session.exercises || [];
+  const poolSlots: { index: number; pool: ExercisePool }[] = [];
+  const plainExercises: { index: number; ex: Exercise }[] = [];
+  exercises.forEach((slot, idx) => {
+    if (isExercisePool(slot)) {
+      poolSlots.push({ index: idx, pool: slot });
+    } else {
+      plainExercises.push({ index: idx, ex: slot });
+    }
+  });
+  let exArr: Exercise[] = plainExercises.map((e) => e.ex);
   let wasRehabAdapted = false;
 
   // Apply rehab filtering BEFORE other adjustments
   if (rehabIssues.length > 0) {
-    const filtered = filterExercisesForRehab(exercises, rehabIssues, rehabExercises);
-    exercises = filtered.exercises;
+    const filtered = filterExercisesForRehab(exArr, rehabIssues, rehabExercises);
+    exArr = filtered.exercises;
     wasRehabAdapted = filtered.wasAdapted;
     if (wasRehabAdapted) {
       modifications.push('Боль в суставах → упражнения адаптированы для реабилитации');
@@ -318,23 +329,23 @@ export function applyReadinessToSession(
 
     const preWorkoutExercises = getRehabPreWorkoutExercises(rehabIssues);
     if (preWorkoutExercises.length > 0 && !session.isRestDay) {
-      exercises = [...preWorkoutExercises, ...exercises];
+      exArr = [...preWorkoutExercises, ...exArr];
       modifications.push('Добавлены разогревающие реабилитационные упражнения перед тренировкой');
     }
   }
 
   if (session.sport === 'stretching' && rehabIssues.length > 0) {
-    exercises = filterStretchingForRehab(exercises, rehabIssues);
+    exArr = filterStretchingForRehab(exArr, rehabIssues);
   }
 
   // Apply profile-based exercise adaptation (level, goals, equipment)
-  if (exercises.length > 0 && (profileGoals.length > 0 || Object.keys(profileEquipment).length > 0)) {
-    const beforeCount = exercises.length;
-    const adapted = exercises
+  if (exArr.length > 0 && (profileGoals.length > 0 || Object.keys(profileEquipment).length > 0)) {
+    const beforeCount = exArr.length;
+    const adapted = exArr
       .map(ex => adaptExerciseForProfile(ex, profileLevel, profileGoals, profileEquipment))
       .filter(Boolean);
     if (adapted.length > 0) {
-      exercises = adapted as typeof exercises;
+      exArr = adapted as Exercise[];
       if (adapted.length < beforeCount) {
         modifications.push('Нет оборудования → часть упражнений заменена или удалена');
       }
@@ -343,33 +354,32 @@ export function applyReadinessToSession(
 
   // Apply multiplier adjustments
   if (totalMultiplier !== 1.0) {
-    exercises = applyMultiplierToExercises(exercises, totalMultiplier);
+    exArr = applyMultiplierToExercises(exArr, totalMultiplier);
     modifications.push(`Недельный множитель ×${totalMultiplier.toFixed(1)} → нагрузка адаптирована`);
   }
 
   // Apply APRE adjustments
   if (apreSession && (mode === 'full' || mode === 'deload')) {
-    // APRE adjustment would go here - reusing existing logic
     if (apreSession.rpe >= 8) {
       modifications.push(`APRE: RPE=${apreSession.rpe} в прошлой сессии → корректировка веса/повторений`);
     }
   }
 
   // Adjust exercises for mode
-  const beforeMode = exercises.length;
-  exercises = adjustExercisesForMode(exercises, mode);
-  if (mode === 'yellow' && exercises.length < beforeMode) {
+  const beforeMode = exArr.length;
+  exArr = adjustExercisesForMode(exArr, mode);
+  if (mode === 'yellow' && exArr.length < beforeMode) {
     modifications.push('Режим yellow → количество упражнений снижено');
   }
 
   // Annotate with APRE metadata
   const prevApreResults = apreSession?.apreResults ?? [];
-  exercises = annotateExercisesWithApre(exercises, prevApreResults);
+  exArr = annotateExercisesWithApre(exArr, prevApreResults);
 
   if (completionRate > 0) {
     const volumeMultiplier = getVolumeMultiplierFromAdherence(completionRate);
     if (volumeMultiplier !== 1.0) {
-      exercises = exercises.map(ex => {
+      exArr = exArr.map(ex => {
         const sets = parseInt(ex.s, 10);
         if (isNaN(sets)) return ex;
         const newSets = Math.max(1, Math.round(sets * volumeMultiplier));
@@ -379,10 +389,13 @@ export function applyReadinessToSession(
     }
   }
 
+  // Merge pool slots back: pools go after all plain exercises
+  const mergedSlots: ExerciseSlot[] = [...exArr, ...poolSlots.map((p) => p.pool)];
+
   return {
     session: {
       ...session,
-      exercises,
+      exercises: mergedSlots,
       mode,
       isDeload: isDeloadWeek,
       ...(wasRehabAdapted ? { description: session.description + ' (adapted for rehab)' } : {}),
@@ -403,37 +416,6 @@ export function getWorkoutType(date: Date, trainDays: number[]): 'A' | 'B' | 'C'
   const idx = sorted.indexOf(dow);
   if (idx < 0) return null;
   return ['A', 'B', 'C'][idx % 3] as 'A' | 'B' | 'C';
-}
-
-/**
- * @deprecated Use getSessionForDate() instead
- * Map day type to index within a month's days array
- */
-export function getMonthAndDayIndex(
-  weekNumber: number,
-  trainType: 'A' | 'B' | 'C' | null,
-  _sport?: string | null
-): { month: unknown; dayIndex: number | null } {
-  if (!weekNumber || !trainType) return { month: null, dayIndex: null };
-
-  // For backward compatibility, return null month
-  return { month: null, dayIndex: null };
-}
-
-/**
- * @deprecated Use getSessionForDate() instead
- * Build session from month plan
- */
-export function buildSessionFromMonth(
-  _month: unknown,
-  _dayIndex: number | null,
-  _readiness: ReadinessStatus,
-  _debt: boolean,
-  _multiplier = 1.0,
-  _apreSession: Session | null = null,
-  _weekNumber = 1
-): SessionPlan | null {
-  return null; // Use getSessionForDate() instead
 }
 
 export function getLastSessionByType(sessions: Session[], type: string): Session | null {

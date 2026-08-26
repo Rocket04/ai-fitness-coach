@@ -28,7 +28,7 @@ declare module 'dexie' {
 // Wildcard fallback for any remaining .jsx imports
 declare module '*.jsx' { const c: any; export default c; }
 
-declare module './config/constants.js' {
+declare module './shared/config/constants.js' {
   export const DAYS: string[];
   export const TRAIN_ORDER: string[];
   export const RECOVERY_WEIGHTS: { hrv: number; sleep: number; rhr: number; subjective: number };

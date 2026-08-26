@@ -35,9 +35,6 @@ export class TodayPage {
   /** Weekly 7-day strip. */
   readonly weeklyStrip: Locator;
 
-  /** Adaptive tier suggestion banner. */
-  readonly tierBanner: Locator;
-
   /** Bottom nav "Сегодня" item. */
   readonly navToday: Locator;
 
@@ -60,7 +57,6 @@ export class TodayPage {
     this.tomorrowCard = page.locator('.tomorrow-card, [data-testid="tomorrow-card"]');
     this.coachTipsPanel = page.locator('.collapsible__header:has-text("Советы"), [data-testid="coach-tips-panel"]');
     this.weeklyStrip = page.locator('.weekly-strip, [data-testid="weekly-strip"]');
-    this.tierBanner = page.locator('.tier-suggestion-banner, [data-testid="tier-suggestion-banner"]');
     this.navToday = page.locator('.bottom-nav__item:has-text("Сегодня"), [data-testid="nav-today"]');
     this.navLog = page.locator('.bottom-nav__item:has-text("Журнал"), [data-testid="nav-log"]');
   }
@@ -112,13 +108,6 @@ export class TodayPage {
    */
   async isMetricsPanelVisible(): Promise<boolean> {
     return this.metricsPanel.first().isVisible().catch(() => false);
-  }
-
-  /**
-   * Returns true if the adaptive tier suggestion banner is visible.
-   */
-  async isTierBannerVisible(): Promise<boolean> {
-    return this.tierBanner.isVisible().catch(() => false);
   }
 
   /**

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { getExplanation, getCoachAdvice } from '../../domains/recovery/advice.js';
-import type { Checkin, TrendPoint } from '../../core/types.js';
+import type { Checkin, TrendPoint } from '../../shared/types.js';
 
 function makeCheckin(overrides: Partial<Checkin> = {}): Checkin {
   return {

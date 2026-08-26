@@ -1,4 +1,4 @@
-import type { ManualStatus, ToastType, WeeklyTemplate } from '../../core/types.js';
+import type { ManualStatus, ToastType, WeeklyTemplate } from '../../shared/types.js';
 
 export interface UiSlice {
   activeTab: number;

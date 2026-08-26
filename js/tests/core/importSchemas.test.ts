@@ -5,7 +5,7 @@ import {
   validateImportData,
   DexieV2Schema,
   LegacySchema,
-} from '../../core/importSchemas';
+} from '../../domains/import/importSchemas';
 
 describe('importSchemas', () => {
   describe('detectImportFormat', () => {

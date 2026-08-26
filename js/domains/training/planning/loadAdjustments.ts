@@ -1,7 +1,7 @@
 // js/core/loadAdjustments.ts
 // Множители нагрузки и APRE-корректировки
 
-import type { Session, Exercise, SessionMode, WeeklySummary } from '../../../core/types.js';
+import type { Session, Exercise, SessionMode, WeeklySummary } from '../../../shared/types.js';
 
 /**
  * Недельный множитель на основе сводки за прошлую неделю.

@@ -1,6 +1,6 @@
 // js/tests/core/achievements.test.ts
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import type { Checkin, Session } from '../../core/types.js';
+import type { Checkin, Session } from '../../shared/types.js';
 
 function makeCheckin(date: string, overrides: Partial<Checkin> = {}): Checkin {
   return {
@@ -60,28 +60,28 @@ describe('Achievement System', () => {
   describe('checkAchievements', () => {
     it('first checkin unlocks First Check-in achievement', async () => {
       mockToArray.mockResolvedValue([]);
-      const { checkAchievements } = await import('../../core/achievements.js');
+      const { checkAchievements } = await import('../../domains/achievements/achievements.js');
       const newAchievements = await checkAchievements([], [makeCheckin('2025-01-10')], [], null);
       expect(newAchievements.some(a => a.key === 'checkin_first')).toBe(true);
     });
 
     it('completed workout unlocks First Workout achievement', async () => {
       mockToArray.mockResolvedValue([]);
-      const { checkAchievements } = await import('../../core/achievements.js');
+      const { checkAchievements } = await import('../../domains/achievements/achievements.js');
       const newAchievements = await checkAchievements([makeSession('2025-01-10', 'A')], [], [], null);
       expect(newAchievements.some(a => a.key === 'workout_first')).toBe(true);
     });
 
     it('no data yields no new achievements', async () => {
       mockToArray.mockResolvedValue([]);
-      const { checkAchievements } = await import('../../core/achievements.js');
+      const { checkAchievements } = await import('../../domains/achievements/achievements.js');
       const newAchievements = await checkAchievements([], [], [], null);
       expect(newAchievements).toHaveLength(0);
     });
 
     it('already-unlocked achievements are skipped', async () => {
       mockToArray.mockResolvedValue([{ achievementKey: 'checkin_first', earnedAt: Date.now() }]);
-      const { checkAchievements } = await import('../../core/achievements.js');
+      const { checkAchievements } = await import('../../domains/achievements/achievements.js');
       const newAchievements = await checkAchievements([], [makeCheckin('2025-01-10')], [], null);
       expect(newAchievements.some(a => a.key === 'checkin_first')).toBe(false);
     });
@@ -90,7 +90,7 @@ describe('Achievement System', () => {
   describe('getAchievementStatus', () => {
     it('shows progress toward workout goal', async () => {
       mockToArray.mockResolvedValue([]);
-      const { getAchievementStatus } = await import('../../core/achievements.js');
+      const { getAchievementStatus } = await import('../../domains/achievements/achievements.js');
       const status = await getAchievementStatus(
         [makeSession('2025-01-10', 'A'), makeSession('2025-01-11', 'A')],
         [],
@@ -108,7 +108,7 @@ describe('Achievement System', () => {
     it('marks unlocked achievements with earnedAt timestamp', async () => {
       const earnedAt = 1700000000000;
       mockToArray.mockResolvedValue([{ achievementKey: 'checkin_first', earnedAt }]);
-      const { getAchievementStatus } = await import('../../core/achievements.js');
+      const { getAchievementStatus } = await import('../../domains/achievements/achievements.js');
       const status = await getAchievementStatus([], [makeCheckin('2025-01-10')], [], null);
       const firstCheckin = status.find(a => a.key === 'checkin_first');
       expect(firstCheckin?.earnedAt).toBe(earnedAt);
@@ -117,7 +117,7 @@ describe('Achievement System', () => {
 
   describe('pure helper functions', () => {
     it('groupByTier groups achievements by tier', async () => {
-      const { groupByTier } = await import('../../core/achievements.js');
+      const { groupByTier } = await import('../../domains/achievements/achievements.js');
       const achievements = [
         { key: 'a', tier: 'bronze' } as any,
         { key: 'b', tier: 'silver' } as any,
@@ -129,7 +129,7 @@ describe('Achievement System', () => {
     });
 
     it('groupByCategory groups achievements by category', async () => {
-      const { groupByCategory } = await import('../../core/achievements.js');
+      const { groupByCategory } = await import('../../domains/achievements/achievements.js');
       const achievements = [
         { key: 'a', category: 'checkin' } as any,
         { key: 'b', category: 'workout' } as any,

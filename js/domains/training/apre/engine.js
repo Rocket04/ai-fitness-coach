@@ -3,7 +3,7 @@
 // Все функции чистые (pure), без React/Dexie-зависимостей.
 // Источник методологии: Mann J.B. et al. (2010).
 
-import { APRE_TABLES, CALISTHENICS_PROGRESSIONS } from '../../../config/constants.js';
+import { APRE_TABLES, CALISTHENICS_PROGRESSIONS } from '../../../shared/config/constants.js';
 
 /**
  * Маппинг шагов корректировок из кг в lbs.
@@ -36,7 +36,7 @@ function kgStepToLbs(kgStep) {
 
 /**
  * Находит строку корректировки из таблицы протокола по количеству повторений.
- * @param {import('../../config/constants.js').ApreProtocol} protocol
+ * @param {import('../../shared/config/constants.js').ApreProtocol} protocol
  * @param {number} actualReps
  * @returns {{ set4: number, nextWeek: number }}
  */
@@ -62,7 +62,7 @@ function findAdjustment(protocol, actualReps) {
  *   - Сет 3 (AMRAP) → set4Adjust: скорректировать вес Сета 4
  *   - Сет 4 (AMRAP) → nextWeekAdjust: скорректировать currentRM для следующей недели
  *
- * @param {import('../../config/constants.js').ApreProtocolKey} protocolKey
+ * @param {import('../../shared/config/constants.js').ApreProtocolKey} protocolKey
  * @param {number} actualReps — реальные повторения AMRAP-сета
  * @param {'kg'|'lbs'} [unit='kg']
  * @returns {{ set4Adjust: number, nextWeekAdjust: number }}
@@ -118,7 +118,7 @@ export function roundToNearestStep(weight, unit = 'kg') {
  * изменяемый через Math.max/Math.min.
  *
  * @param {object} params
- * @param {import('../../config/constants.js').ApreProtocolKey} params.protocol
+ * @param {import('../../shared/config/constants.js').ApreProtocolKey} params.protocol
  * @param {number} params.currentRM — текущий тренировочный максимум
  * @param {'kg'|'lbs'} [params.unit='kg']
  * @param {boolean} [params.isCalisthenics=false]
@@ -249,7 +249,7 @@ export function calcApreSets({ protocol, currentRM, unit = 'kg', isCalisthenics 
  * Рассчитывает новый currentRM для следующей недели.
  * Использует результат Сета 4 (AMRAP) по методологии Манна.
  *
- * @param {import('../../config/constants.js').ApreProtocolKey} protocolKey
+ * @param {import('../../shared/config/constants.js').ApreProtocolKey} protocolKey
  * @param {number} currentRM
  * @param {number} set4Reps — реальные повторения Сета 4
  * @param {'kg'|'lbs'} [unit='kg']
@@ -272,7 +272,7 @@ export function calcNextWeekRM(protocolKey, currentRM, set4Reps, unit = 'kg', is
  *
  * @param {string} exerciseName
  * @param {string} repsStr — строка повторений из плана (ex.r)
- * @returns {import('../../config/constants.js').ApreProtocolKey}
+ * @returns {import('../../shared/config/constants.js').ApreProtocolKey}
  */
 export function inferApreProtocol(exerciseName, repsStr) {
   const match = (repsStr || '').match(/^(\d+)/);

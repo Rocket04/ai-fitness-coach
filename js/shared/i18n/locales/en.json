@@ -48,6 +48,7 @@
     "notesPlaceholder": "Which sets felt heavy?",
     "saveWorkout": "Save Workout",
     "cancelWorkout": "Cancel Workout",
+    "why": "Why?",
     "coachTips": "Coach Tips",
     "morning": "Morning",
     "morningStatus": "Activation",
@@ -141,6 +142,15 @@
     "energy": "Energy",
     "addDetails": "Add details",
     "submit": "Estimate readiness →"
+  },
+
+  "explanation": {
+    "noCheckin": "No check-in data — explanations unavailable",
+    "recoveryScore": "Recovery Score {{score}} — {{status}}",
+    "hrvDrop": "HRV dropped {{percent}}% over 7 days. Possible cause: lack of sleep or stress.",
+    "sleepShort": "Sleep {{hours}}h — below norm (≥7h). This lowers recovery.",
+    "rhrHigh": "Resting HR {{bpm}} bpm — above baseline. Possible incomplete recovery.",
+    "recoveryDebt": "Recovery debt detected. Load has been adjusted."
   },
 
   "training": {

@@ -4,7 +4,7 @@ import {
   buildRehabSession,
   getRehabDailySession,
   getRehabPreWorkoutExercises,
-} from '../../core/rehabProtocol.js';
+} from '../../domains/profile/rehabProtocol.js';
 
 describe('getProtocolsForIssues', () => {
   it('returns empty array for empty issues', () => {
@@ -75,7 +75,7 @@ describe('buildRehabSession', () => {
   it('includes technique notes in exercise w field', () => {
     const protocols = getProtocolsForIssues(['hips']);
     const session = buildRehabSession(protocols, { type: 'daily', durationMinutes: 15, name: 'Hip' });
-    const withNotes = session!.exercises.filter(e => e.w);
+    const withNotes = (session!.exercises as any[]).filter(e => e.w);
     expect(withNotes.length).toBeGreaterThan(0);
   });
 });

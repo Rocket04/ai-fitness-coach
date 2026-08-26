@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseHealthSyncCSV } from '../../core/import/csvParser.js';
+import { parseHealthSyncCSV } from '../../domains/import/csvParser.js';
 
 describe('parseHealthSyncCSV', () => {
   it('parses standard English headers (ISO date)', () => {

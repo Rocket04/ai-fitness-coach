@@ -2,8 +2,8 @@
 // Data seeding utilities for Playwright E2E tests.
 // Uses Dexie API directly via the app's getActiveDatabase() instance.
 
-import { getActiveDatabase } from '../../js/data/storage.js';
-import type { Checkin, Session } from '../../js/shared/types.js';
+import { getActiveDatabase } from '../../src/data/storage.js';
+import type { Checkin, Session } from '../../src/shared/types.js';
 
 // ── Low-level helpers ────────────────────────────────────────────────────────
 

@@ -3,7 +3,7 @@
 
 import Dexie from 'dexie';
 import type { Session, Checkin, TestResults, Settings, ManualStatus } from '../shared/types.js';
-import { validateImportData, detectImportFormat } from '../core/importSchemas.js';
+import { validateImportData, detectImportFormat } from '../domains/import/importSchemas.js';
 
 interface ImportedAchievement {
   achievementKey?: string;

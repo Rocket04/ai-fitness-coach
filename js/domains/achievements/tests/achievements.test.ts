@@ -1,6 +1,6 @@
 // js/domains/achievements/tests/achievements.test.ts
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import type { Checkin, Session } from '../../../core/types.js';
+import type { Checkin, Session } from '../../../shared/types.js';
 
 function makeCheckin(date: string, overrides: Partial<Checkin> = {}): Checkin {
   return {

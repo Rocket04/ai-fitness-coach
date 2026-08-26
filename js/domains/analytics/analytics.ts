@@ -5,7 +5,7 @@ import { calculateRecoveryScore } from '../../domains/recovery/recoveryScore.js'
 import { parseLocalDate, formatISO, addDays } from '../../shared/helpers.js';
 import type { Checkin, Session, TrendPoint, TrendWarning, WeeklyAverage, WeeklySummary, OvertrainingWarning } from '../../shared/types.js';
 
-export function getTrendData(checkins: Checkin[], allCheckins: Checkin[], days = 30): Array<{date: string, recoveryScore: number, hrv: number, restHR: number, sleepHours: number}> {
+export function getTrendData(checkins: Checkin[], allCheckins: Checkin[], days = 30, tier: 'full' | 'medium' | 'light' = 'full'): Array<{date: string, recoveryScore: number, hrv: number, restHR: number, sleepHours: number}> {
   const today = new Date();
   const startDate = addDays(today, -(days - 1));
   const startStr = formatISO(startDate);
@@ -20,7 +20,7 @@ export function getTrendData(checkins: Checkin[], allCheckins: Checkin[], days =
     hrv: Number(c.hrv) || 0,
     restHR: Number(c.restHR) || 0,
     sleepHours: Number(c.sleepHours) || 0,
-    recoveryScore: calculateRecoveryScore(c, allCheckins),
+    recoveryScore: calculateRecoveryScore(c, allCheckins, tier),
   }));
 }
 

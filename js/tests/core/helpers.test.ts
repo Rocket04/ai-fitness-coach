@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { getAppDate, getAppDateSync, setVirtualTodayOffset } from '../../core/helpers.js';
+import { getAppDate, getAppDateSync, setVirtualTodayOffset } from '../../shared/helpers.js';
 
 describe('getAppDate', () => {
   beforeEach(() => {

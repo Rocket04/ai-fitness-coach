@@ -3,7 +3,7 @@
 
 import { describe, it, expect } from 'vitest';
 import { calculateRecoveryScore, getWeightsForTier } from '../../domains/recovery/recoveryScore.js';
-import type { Checkin } from '../../core/types.js';
+import type { Checkin } from '../../shared/types.js';
 
 function makeCheckin(overrides: Partial<Checkin> = {}): Checkin {
   return {

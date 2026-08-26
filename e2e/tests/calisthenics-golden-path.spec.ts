@@ -10,7 +10,7 @@ import { clearAllStorage } from '../utils/clearStorage.js';
 
 async function seedCheckin(page: Page) {
   await page.evaluate(async () => {
-    const { saveCheckin } = await import('/js/data/storage.js');
+    const { saveCheckin } = await import('/src/data/storage.js');
     const today = new Date().toISOString().slice(0, 10);
     await saveCheckin({
       date: today,
@@ -38,7 +38,7 @@ async function ensureOnboardingShows(page: Page) {
   await page.waitForLoadState('domcontentloaded');
   await clearAllStorage(page);
   await page.evaluate(async () => {
-    const { saveCheckin } = await import('/js/data/storage.js');
+    const { saveCheckin } = await import('/src/data/storage.js');
     const today = new Date().toISOString().slice(0, 10);
     await saveCheckin({
       date: today,

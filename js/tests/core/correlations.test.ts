@@ -7,8 +7,8 @@ import {
   hrvToReadiness,
   weightTrend,
   getAllCorrelations,
-} from '../../core/correlations.js';
-import type { Checkin } from '../../core/types.js';
+} from '../../domains/analytics/correlations.js';
+import type { Checkin } from '../../shared/types.js';
 
 function makeCheckin(overrides: Partial<Checkin> = {}): Checkin {
   return {

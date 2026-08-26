@@ -146,22 +146,6 @@
     "recoveryDebt": "Обнаружен recovery debt (недовосстановление). Нагрузка адаптирована."
   },
 
-  "apreToast": {
-    "progress": "{{delta}} {{unit}} на следующей неделе",
-    "progressSub": "{{next}} вместо {{current}} — прогресс зафиксирован",
-    "maintained": "Зафиксировано. Продолжаем план.",
-    "maintainedSub": "{{name}} — без изменений",
-    "regression": "Зафиксировано. Вес без изменений."
-  },
-
-  "quickCheckin": {
-    "sleep": "Сон",
-    "rhr": "ЧСС покоя",
-    "energy": "Энергия",
-    "addDetails": "Добавить подробности",
-    "submit": "Оценить готовность →"
-  },
-
   "checkin": {
     "title": "Чек-ин",
     "daily": "Ежедневный чек-ин",

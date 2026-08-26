@@ -1,4 +1,4 @@
-import type { ApreExerciseResult, SetResult } from '../../core/types.js';
+import type { ApreExerciseResult, SetResult } from '../../shared/types.js';
 
 export interface SessionSlice {
   rpe: number;

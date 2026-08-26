@@ -7,7 +7,7 @@ import userEvent from '@testing-library/user-event';
 import React from 'react';
 
 // Mock constants
-vi.mock('../../config/constants.js', () => ({
+vi.mock('../../shared/config/constants.js', () => ({
   DAYS: ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'],
   DAYS_TO_DOW: [1, 2, 3, 4, 5, 6, 0],
   SPORT_CATEGORIES: [

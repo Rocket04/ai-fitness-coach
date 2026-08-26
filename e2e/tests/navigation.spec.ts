@@ -126,25 +126,14 @@ test.describe('Navigation', () => {
       await page.waitForTimeout(300);
     });
 
-    await test.step('Click methodology link in profile', async () => {
-      // ProfilePage has a methodology section with a button
-      const methodHeader = page.locator('.profile-section__header').filter({ hasText: /Методолог/ });
-      if (await methodHeader.isVisible().catch(() => false)) {
-        await methodHeader.click(); // expand section
-        await page.waitForTimeout(200);
-      }
-      const methodBtn = page.getByRole('button', { name: /Методолог/ }).first();
-      if (await methodBtn.isVisible().catch(() => false)) {
-        await methodBtn.click();
-      } else {
-        test.skip(true, 'Methodology link not found in profile — may need data-testid');
-      }
-    });
+    await test.step('Click methodology row and verify MethodologyPage', async () => {
+      const methodRow = page.locator('[data-testid="profile-methodology"]');
+      await expect(methodRow).toBeVisible({ timeout: 5000 });
+      await methodRow.click();
+      await page.waitForTimeout(500);
 
-    await test.step('Verify methodology page renders', async () => {
-      // MethodologyPage renders with id-based sections
+      // Verify MethodologyPage rendered
       await expect(page.locator('#recovery-score-simulator, #apre-simulator, h3').first()).toBeVisible({ timeout: 5000 });
-      // Page should contain methodology-specific text
       const body = page.locator('body');
       await expect(body).toContainText('Recovery Score');
     });

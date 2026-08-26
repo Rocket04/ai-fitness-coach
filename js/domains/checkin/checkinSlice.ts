@@ -1,4 +1,4 @@
-import type { BreathingStatus } from '../../core/types.js';
+import type { BreathingStatus } from '../../shared/types.js';
 
 export interface CheckinSlice {
   weight: number;

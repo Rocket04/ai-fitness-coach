@@ -4,7 +4,7 @@ import type {
   FitnessLevel,
   FitnessGoal,
   Equipment,
-} from '../../core/types.js';
+} from '../../shared/types.js';
 import type { CheckinTier } from '../../domains/recovery/recoveryScore.js';
 
 export interface DataSlice {

@@ -67,13 +67,6 @@ export async function expectRecoveryColor(page: Page, color: 'green' | 'yellow' 
  */
 export async function expectIndexedDBEmpty(page: Page) {
   const isEmpty = await page.evaluate(async () => {
-    const dbs = await window.indexedDB.databases();
-    const dbNames = dbs.map((db) => db.name);
-
-    // Check main app DB
-    const mainDb = dbs.find((db) => db.name === 'FitnessAppDB');
-    const demoDb = dbs.find((db) => db.name === 'SmartFitnessCoachDemo');
-
     async function checkStore(dbName: string, storeName: string): Promise<number> {
       return new Promise((resolve, reject) => {
         const req = window.indexedDB.open(dbName);
@@ -94,15 +87,11 @@ export async function expectIndexedDBEmpty(page: Page) {
     }
 
     let totalRecords = 0;
+    const dbNames = ['FitnessAppDB', 'SmartFitnessCoachDemo'];
 
-    if (mainDb) {
-      totalRecords += await checkStore('FitnessAppDB', 'sessions');
-      totalRecords += await checkStore('FitnessAppDB', 'checkins');
-    }
-
-    if (demoDb) {
-      totalRecords += await checkStore('SmartFitnessCoachDemo', 'sessions');
-      totalRecords += await checkStore('SmartFitnessCoachDemo', 'checkins');
+    for (const dbName of dbNames) {
+      totalRecords += await checkStore(dbName, 'sessions');
+      totalRecords += await checkStore(dbName, 'checkins');
     }
 
     return totalRecords === 0;

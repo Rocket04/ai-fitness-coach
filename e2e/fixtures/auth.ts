@@ -15,24 +15,22 @@ import type { Page } from '@playwright/test';
  * This helper clears storage and reloads the page.
  */
 export async function enterGuestMode(page: Page): Promise<void> {
-  // Clear all app data via page context
-  await page.evaluate(async () => {
-    // Clear all IndexedDB databases
-    const dbs = await window.indexedDB.databases();
-    for (const dbInfo of dbs) {
-      if (dbInfo.name) {
-        window.indexedDB.deleteDatabase(dbInfo.name);
-      }
-    }
-
-    // Clear localStorage
-    const lsKeys = Object.keys(localStorage).filter((k) => k.startsWith('fitness-tracker'));
-    lsKeys.forEach((k) => localStorage.removeItem(k));
-
-    // Clear sessionStorage
-    const ssKeys = Object.keys(sessionStorage).filter((k) => k.startsWith('fitness-tracker'));
-    ssKeys.forEach((k) => sessionStorage.removeItem(k));
-  });
+  // Clear storage via CDP to avoid page.evaluate hangs and Dexie connection issues
+  try {
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send('Storage.clearDataForOrigin', {
+      origin: 'http://localhost:3000',
+      storageTypes: 'indexeddb,local_storage,session_storage',
+    });
+  } catch {
+    // Fallback: clear via page.evaluate
+    await page.evaluate(() => {
+      const lsKeys = Object.keys(localStorage).filter((k) => k.startsWith('fitness-tracker'));
+      lsKeys.forEach((k) => localStorage.removeItem(k));
+      const ssKeys = Object.keys(sessionStorage).filter((k) => k.startsWith('fitness-tracker'));
+      ssKeys.forEach((k) => sessionStorage.removeItem(k));
+    });
+  }
 
   // Reload so the app boots into guest mode
   await page.reload();

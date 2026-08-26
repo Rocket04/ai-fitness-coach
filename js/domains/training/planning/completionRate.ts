@@ -1,12 +1,23 @@
-import type { Session, SessionPlan } from '../../../core/types.js';
+import type { Session, SessionPlan, ExerciseSlot } from '../../../shared/types.js';
+import { isExercisePool } from '../../../shared/types.js';
+
+function resolveSlotSets(slot: ExerciseSlot): number {
+  if (isExercisePool(slot)) {
+    const idx = slot.selectedIndex ?? 0;
+    const ex = slot.options[Math.max(0, Math.min(idx, slot.options.length - 1))];
+    const match = ex.s?.match(/(\d+)/);
+    return match ? parseInt(match[1], 10) : 3;
+  }
+  const match = slot.s?.match(/(\d+)/);
+  return match ? parseInt(match[1], 10) : 3;
+}
 
 export function calculateSessionCompletionRate(session: Session, plan: SessionPlan): number {
   if (!session.exerciseResults || session.exerciseResults.length === 0) return 0;
   const completed = session.exerciseResults.reduce((sum, er) => sum + (er.completedSets || 0), 0);
   let planned = 0;
-  for (const ex of plan.exercises) {
-    const match = ex.s?.match(/(\d+)/);
-    planned += match ? parseInt(match[1], 10) : 3;
+  for (const slot of plan.exercises) {
+    planned += resolveSlotSets(slot);
   }
   if (planned === 0) return 0;
   return Math.min(1.0, Math.max(0, completed / planned));

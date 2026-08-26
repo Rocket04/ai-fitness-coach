@@ -23,7 +23,7 @@ import {
   loadDemoModeState,
   getBackups,
 } from '../../data/storage.js';
-import type { Session, Checkin } from '../../core/types.js';
+import type { Session, Checkin } from '../../shared/types.js';
 
 // ── Mock Dexie at module level ──
 const mockSessionsTable: Record<string, any> = {};

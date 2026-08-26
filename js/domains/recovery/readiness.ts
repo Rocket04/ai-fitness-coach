@@ -1,7 +1,7 @@
 // js/domains/recovery/readiness.ts
 // Готовность (readiness) и детекция recovery debt
 
-import { SUBJECTIVE_THRESHOLDS } from '../../config/constants.js';
+import { SUBJECTIVE_THRESHOLDS } from '../../shared/config/constants.js';
 import type { Checkin, ReadinessStatus, ManualStatus } from '../../shared/types.js';
 
 export function calcReadiness(checkin: Checkin): ReadinessStatus {
