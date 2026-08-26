@@ -1,0 +1,146 @@
+/* responsive.css — media queries */
+/* Mobile-first: base styles are for < 500px */
+
+/* ═══════════════════════════════════════════
+   TABLET (768px+)
+   ═══════════════════════════════════════════ */
+@media (min-width: 768px) {
+  /* Center bottom nav like a floating pill */
+  .bottom-nav {
+    max-width: 500px;
+    left: 50%;
+    transform: translateX(-50%);
+    border-radius: 16px 16px 0 0;
+  }
+
+  /* Constrain page content width */
+  .today-page,
+  .profile-page,
+  .log-page {
+    max-width: 640px;
+    margin: 0 auto;
+  }
+
+  /* Multi-column card grids */
+  .today-page .sparkline-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .balance-row {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .balance-item {
+    flex: 1;
+    min-width: 140px;
+  }
+
+  .profile-rehab-grid {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+
+  .quick-actions-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .profile-data-actions {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* ═══════════════════════════════════════════
+   DESKTOP (1024px+)
+   ═══════════════════════════════════════════ */
+@media (min-width: 1024px) {
+  body {
+    display: flex;
+    justify-content: center;
+  }
+
+  #root {
+    max-width: 960px;
+    width: 100%;
+  }
+
+  .app-content {
+    padding-bottom: 0;
+  }
+
+  /* Sidebar-style bottom nav on desktop */
+  .bottom-nav {
+    position: fixed;
+    left: 50%;
+    transform: translateX(-50%);
+    max-width: 600px;
+    border-radius: 16px 16px 0 0;
+  }
+
+  .today-page,
+  .profile-page,
+  .log-page {
+    max-width: 800px;
+  }
+
+  /* Wider content grids */
+  .today-page .sparkline-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+  }
+
+  .quick-actions-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+/* ═══════════════════════════════════════════
+   SMALL SCREEN ADJUSTMENTS
+   ═══════════════════════════════════════════ */
+@media (max-width: 500px) {
+  .weekly-strip {
+    max-width: calc(100vw - 80px);
+  }
+
+  .page-enter {
+    padding: var(--spacing-sm);
+  }
+}
+
+@media (max-width: 400px) {
+  .chart-stats {
+    gap: var(--spacing-sm) !important;
+    font-size: 11px !important;
+  }
+}
+
+@media (max-width: 360px) {
+  .correlation-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ═══════════════════════════════════════════
+   LANDSCAPE PHONE
+   ═══════════════════════════════════════════ */
+@media (max-width: 500px) and (orientation: landscape) {
+  body {
+    max-width: 100%;
+    padding: var(--spacing-sm);
+  }
+
+  .hero-ring--large .readiness-ring__svg {
+    width: 140px;
+    height: 140px;
+  }
+
+  .hero-ring--large .readiness-ring__score {
+    font-size: 2.5rem;
+  }
+
+  .today-page {
+    gap: var(--spacing-sm);
+    padding: var(--spacing-sm);
+  }
+}
+
+

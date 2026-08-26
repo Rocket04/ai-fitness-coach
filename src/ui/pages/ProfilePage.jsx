@@ -123,6 +123,16 @@ export default function ProfilePage() {
 
   const [showRehabEditor, setShowRehabEditor] = useState(false);
 
+  // Theme state
+  const [theme, setTheme] = useState(() => {
+    try { return localStorage.getItem('fitness-tracker-theme') || 'dark'; } catch { return 'dark'; }
+  });
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    try { localStorage.setItem('fitness-tracker-theme', theme); } catch {}
+  }, [theme]);
+
   useEffect(() => { refreshBackupList(); }, []);
 
   const handleVersionTap = useCallback(() => {
@@ -357,6 +367,25 @@ export default function ProfilePage() {
 
       {/* ── Group 5: APP ── */}
       <SectionGroup icon={<Smartphone size={18} />} title={t('profile.group.app')}>
+        {/* Theme */}
+        <div className="profile-group__field">
+          <label className="theme-toggle">
+            <span className="theme-toggle__label">
+              {theme === 'light' ? '☀️' : '🌙'} Тема: {theme === 'light' ? 'светлая' : 'тёмная'}
+            </span>
+            <span className="theme-toggle__switch">
+              <input
+                type="checkbox"
+                className="theme-toggle__input"
+                checked={theme === 'light'}
+                onChange={() => setTheme(theme === 'light' ? 'dark' : 'light')}
+              />
+              <span className="theme-toggle__track" />
+              <span className="theme-toggle__thumb"></span>
+            </span>
+          </label>
+        </div>
+
         {/* Language */}
         <div className="profile-group__field">
           <span className="profile-group__field-label">{t('profile.language.title')}</span>

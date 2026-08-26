@@ -1,0 +1,25 @@
+/* typography.css — extracted from styles.css */
+/* Source sections: Text helpers (182-183), Color text helpers (1896-1902),
+   Readiness label (1914-1921) */
+
+/* Text helpers */
+.text-sm { font-size: var(--font-size-body); }
+
+/* Color text helpers */
+.text-green { color: var(--green); }
+.text-yellow { color: var(--yellow); }
+.text-red { color: var(--red); }
+.text-blue { color: var(--blue); }
+.text-primary { color: var(--text); }
+.text-secondary { color: var(--text2); }
+.text-muted { color: var(--text3); }
+
+/* Readiness label */
+.readiness-label {
+  display: inline-block;
+  margin-top: var(--spacing-sm);
+  padding: 0.25rem 0.75rem;
+  border-radius: var(--radius-sm);
+  font-weight: 700;
+  font-size: var(--font-size-body);
+}

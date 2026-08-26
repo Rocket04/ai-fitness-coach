@@ -206,10 +206,9 @@
     .readiness-ring:hover { transform: scale(1.02); }
     .readiness-ring__svg { display: block; margin: 0 auto; }
   </style>
-  <!-- Async load non-critical CSS -->
-  <link rel="stylesheet" href="src/css/styles.css" media="print" onload="this.media='all'">
-  <noscript><link rel="stylesheet" href="src/css/styles.css"></noscript>
+  <!-- CSS now imported by app.tsx via Vite (splits into modules) -->
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏃</text></svg>">
+  <script>try { var t = localStorage.getItem('fitness-tracker-theme'); if (t === 'light') document.documentElement.setAttribute('data-theme', 'light'); } catch(e) {}</script>
 </head>
 <body>
   <a href="#main-content" class="skip-link">К содержанию</a>

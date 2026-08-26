@@ -391,7 +391,6 @@ export default function TodayPage() {
   const [selectedExercise, setSelectedExercise] = useState(null);
 
   // Layer visibility states
-  const [showSparklines, setShowSparklines] = useState(false);
   const [showTrainingDetails, setShowTrainingDetails] = useState(false);
   const [showWorkoutMode, setShowWorkoutMode] = useState(false);
   const [resetConfirmOpen, setResetConfirmOpen] = useState(false);
@@ -493,6 +492,7 @@ export default function TodayPage() {
   const rpeDesc = getRpeDescription(rpeKey, t) || '';
   const zone = rpeZone(rpe, t);
   const status = getStatusLabel(readiness, recoveryScore, t);
+  const balances = useMemo(() => buildBalances(lastCheckin, trendData7, t), [lastCheckin, trendData7, t]);
 
   // Guard: data not loaded yet
   if (!dataLoaded) {
@@ -561,7 +561,21 @@ export default function TodayPage() {
     React.createElement('div', { className: 'today-page' },
 
     // ═══════════════════════════════════════════════════════════════════
+    // LAYER 0: Date Header + Streak (now at top)
+    // ═══════════════════════════════════════════════════════════════════
+    React.createElement('div', { className: 'today-header' },
+      React.createElement('h1', { className: 'today-header__title' }, t('today.title')),
+      React.createElement('div', { className: 'today-header__meta' },
+        React.createElement('span', { className: 'today-header__date' }, todayStr),
+        streak >= 2 && React.createElement('span', { className: 'streak-badge' },
+          React.createElement(Flame, { size: 16 }), ` ${streak}`
+        )
+      )
+    ),
+
+    // ═══════════════════════════════════════════════════════════════════
     // LAYER 0.5: Weekly 7-Day Strip
+    // ═══════════════════════════════════════════════════════════════════
     React.createElement('div', { className: 'weekly-strip' },
       WEEK_DAYS.map((d, i) =>
         React.createElement('button', {
@@ -581,42 +595,7 @@ export default function TodayPage() {
     ),
 
     // ═══════════════════════════════════════════════════════════════════
-    // LAYER 0.5a: Adherence-based Volume Adjustment Banner
-    weeklyAdherenceMultiplier !== 1.0 && React.createElement('div', {
-      className: 'card',
-      style: {
-        padding: 'var(--spacing-sm) var(--spacing-md)',
-        display: 'flex', alignItems: 'center', gap: 'var(--spacing-sm)',
-        fontSize: 'var(--font-size-caption)',
-        borderLeft: `4px solid ${weeklyAdherenceMultiplier > 1.0 ? 'var(--green)' : 'var(--yellow)'}`,
-      },
-    },
-      React.createElement('span', { style: { fontSize: '1rem' } },
-        weeklyAdherenceMultiplier > 1.0 ? '\u{1F53C}' : '\u{1F53D}'
-      ),
-      React.createElement('span', null,
-        weeklyAdherenceMultiplier > 1.0
-          ? `Нагрузка увеличена на ${Math.round((weeklyAdherenceMultiplier - 1) * 100)}% — отличное выполнение на прошлой неделе`
-          : `Нагрузка снижена на ${Math.round((1 - weeklyAdherenceMultiplier) * 100)}% — восстановительная неделя`
-      )
-    ),
-
-    // ═══════════════════════════════════════════════════════════════════
-    // LAYER 0.6: Weekly Plan Card (expandable, shows exact plan per day)
-    React.createElement(WeeklyPlanCard, { plan: weeklyPlan, t }),
-
-    // Weekly Review Card (Monday only, dismissible)
-    weeklyReviewData.show && React.createElement(WeeklyReviewCard, {
-      bestLift: weeklyReviewData.bestLift,
-      sessionsCompleted: weeklyReviewData.completedSessions,
-      totalPlannedSessions: weeklyReviewData.totalPlanned,
-      avgScoreCurrent: weeklyReviewData.scoreAvg?.currentAvg ?? null,
-      avgScorePrevious: weeklyReviewData.scoreAvg?.previousAvg ?? null,
-      onDismiss: handleDismissWeeklyReview,
-      onNavigateAnalytics: handleNavigateAnalytics,
-    }),
-
-    // LAYER 1: Hero Ring (always visible)
+    // LAYER 1: Hero Ring — Recovery Score
     // ═══════════════════════════════════════════════════════════════════
     React.createElement('div', {
       className: 'card card--hero text-center card-appear',
@@ -627,7 +606,7 @@ export default function TodayPage() {
     },
       React.createElement(HeroRing, {
         score: recoveryScore || 0,
-        onClick: () => setShowSparklines(o => !o),
+        onClick: undefined,
         t,
         testId: 'checkin-trigger',
       }),
@@ -651,7 +630,7 @@ export default function TodayPage() {
         t('score.building')
       ),
       React.createElement('p', { className: 'readiness-hint mt-sm' },
-        t('today.tapForMetrics'),
+        t('recovery.description'),
         React.createElement(HelpIcon, {
           term: 'Recovery Score',
           definition: t('recovery.description')
@@ -660,51 +639,29 @@ export default function TodayPage() {
     ),
 
     // ═══════════════════════════════════════════════════════════════════
-    // LAYER 1.5: "Why?" Recovery Explanation (expandable)
+    // LAYER 2: Balance Indicators (NEW — rendered from buildBalances)
     // ═══════════════════════════════════════════════════════════════════
-    (explanationItems.length > 0 || lastCheckin) && React.createElement(
-      Collapsible,
-      {
-        key: 'why',
-        title: t('today.why'),
-        summary: React.createElement('span', { style: { fontSize: '0.75rem', color: 'var(--text2)' } }, t('why.subtitle')),
-        contentStyle: { padding: '0' },
-      },
-      explanationItems.length === 0
-        ? React.createElement('p', { style: { padding: 'var(--spacing-sm)', color: 'var(--text2)', fontSize: '0.85rem' } }, t('why.noData'))
-        : React.createElement('div', { style: { display: 'flex', flexDirection: 'column', gap: '4px', padding: 'var(--spacing-sm) 0' } },
-          explanationItems.map((item, i) => {
-            let icon = '\u{1F4A1}'; // default: lightbulb
-            const lower = item.toLowerCase();
-            if (lower.includes('green') || lower.includes('зелён')) icon = '\u{1F7E2}';
-            else if (lower.includes('yellow') || lower.includes('жёлт')) icon = '\u{1F7E1}';
-            else if (lower.includes('red') || lower.includes('красн')) icon = '\u{1F534}';
-            else if (lower.includes('hrv')) icon = '\u{1F50A}';
-            else if (lower.includes('sleep') || lower.includes('сон')) icon = '\u{1F4A4}';
-            else if (lower.includes('rhr') || lower.includes('чсс') || lower.includes('resting')) icon = '\u{2764}\uFE0F';
-            else if (lower.includes('debt') || lower.includes('недовос')) icon = '\u{26A0}\uFE0F';
-            else if (lower.includes('mod') || lower.includes('адапт')) icon = '\u{1F504}';
-
-            return React.createElement('div', {
-              key: i,
-              style: {
-                display: 'flex', alignItems: 'flex-start', gap: '8px',
-                padding: '4px var(--spacing-sm)',
-                fontSize: '0.85rem', lineHeight: '1.4',
-              },
-            },
-              React.createElement('span', { style: { flexShrink: 0, marginTop: '1px' } }, icon),
-              React.createElement('span', null, item)
-            );
-          })
+    balances.length > 0 && React.createElement('div', { className: 'card card-appear balance-section' },
+      React.createElement('div', { className: 'balance-row' },
+        balances.map((item, i) =>
+          React.createElement('div', {
+            key: item.key,
+            className: 'balance-item',
+            title: item.hint,
+          },
+            React.createElement('span', { className: 'balance-item__dot', style: { backgroundColor: item.color } }),
+            React.createElement('span', { className: 'balance-item__label' }, item.label),
+            React.createElement('span', { className: 'balance-item__value', style: { color: item.color } }, item.value)
+          )
         )
+      )
     ),
 
     // ═══════════════════════════════════════════════════════════════════
-    // LAYER 2: Weekly Sparklines (tap to expand)
+    // LAYER 3: Weekly Sparklines (always visible — removed toggle)
     // ═══════════════════════════════════════════════════════════════════
-    showSparklines && React.createElement('div', { className: 'card-appear', 'data-testid': 'metrics-panel' },
-      React.createElement('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '0.75rem' } },
+    React.createElement('div', { className: 'card-appear', 'data-testid': 'metrics-panel' },
+      React.createElement('div', { className: 'sparkline-grid' },
         React.createElement(SparklineCard, {
           label: t('recovery.components.hrv'),
           data: hrvData,
@@ -730,7 +687,72 @@ export default function TodayPage() {
     ),
 
     // ═══════════════════════════════════════════════════════════════════
-    // LAYER 2.5: Start Workout Button / Completed Card (training days only)
+    // LAYER 4: "Why?" Recovery Explanation (expandable)
+    // ═══════════════════════════════════════════════════════════════════
+    (explanationItems.length > 0 || lastCheckin) && React.createElement(
+      Collapsible,
+      {
+        key: 'why',
+        title: t('today.why'),
+        summary: React.createElement('span', { style: { fontSize: '0.75rem', color: 'var(--text2)' } }, t('why.subtitle')),
+        contentStyle: { padding: '0' },
+      },
+      explanationItems.length === 0
+        ? React.createElement('p', { style: { padding: 'var(--spacing-sm)', color: 'var(--text2)', fontSize: '0.85rem' } }, t('why.noData'))
+        : React.createElement('div', { style: { display: 'flex', flexDirection: 'column', gap: '4px', padding: 'var(--spacing-sm) 0' } },
+          explanationItems.map((item, i) => {
+            let icon = '\\u{1F4A1}'; // default: lightbulb
+            const lower = item.toLowerCase();
+            if (lower.includes('green') || lower.includes('зелён')) icon = '\\u{1F7E2}';
+            else if (lower.includes('yellow') || lower.includes('жёлт')) icon = '\\u{1F7E1}';
+            else if (lower.includes('red') || lower.includes('красн')) icon = '\\u{1F534}';
+            else if (lower.includes('hrv')) icon = '\\u{1F50A}';
+            else if (lower.includes('sleep') || lower.includes('сон')) icon = '\\u{1F4A4}';
+            else if (lower.includes('rhr') || lower.includes('чсс') || lower.includes('resting')) icon = '\\u{2764}\\uFE0F';
+            else if (lower.includes('debt') || lower.includes('недовос')) icon = '\\u{26A0}\\uFE0F';
+            else if (lower.includes('mod') || lower.includes('адапт')) icon = '\\u{1F504}';
+
+            return React.createElement('div', {
+              key: i,
+              style: {
+                display: 'flex', alignItems: 'flex-start', gap: '8px',
+                padding: '4px var(--spacing-sm)',
+                fontSize: '0.85rem', lineHeight: '1.4',
+              },
+            },
+              React.createElement('span', { style: { flexShrink: 0, marginTop: '1px' } }, icon),
+              React.createElement('span', null, item)
+            );
+          })
+        )
+    ),
+
+    // ═══════════════════════════════════════════════════════════════════
+    // LAYER 5: Adherence Banner & Weekly Plan
+    // ═══════════════════════════════════════════════════════════════════
+    weeklyAdherenceMultiplier !== 1.0 && React.createElement('div', {
+      className: 'card',
+      style: {
+        padding: 'var(--spacing-sm) var(--spacing-md)',
+        display: 'flex', alignItems: 'center', gap: 'var(--spacing-sm)',
+        fontSize: 'var(--font-size-caption)',
+        borderLeft: `4px solid ${weeklyAdherenceMultiplier > 1.0 ? 'var(--green)' : 'var(--yellow)'}`,
+      },
+    },
+      React.createElement('span', { style: { fontSize: '1rem' } },
+        weeklyAdherenceMultiplier > 1.0 ? '\\u{1F53C}' : '\\u{1F53D}'
+      ),
+      React.createElement('span', null,
+        weeklyAdherenceMultiplier > 1.0
+          ? `Нагрузка увеличена на ${Math.round((weeklyAdherenceMultiplier - 1) * 100)}% — отличное выполнение на прошлой неделе`
+          : `Нагрузка снижена на ${Math.round((1 - weeklyAdherenceMultiplier) * 100)}% — восстановительная неделя`
+      )
+    ),
+
+    React.createElement(WeeklyPlanCard, { plan: weeklyPlan, t }),
+
+    // ═══════════════════════════════════════════════════════════════════
+    // LAYER 6: Start Workout Button / Completed Card (training days)
     // ═══════════════════════════════════════════════════════════════════
     !isRestDay && !showWorkoutMode && (
       hasCompletedSession
@@ -817,7 +839,7 @@ export default function TodayPage() {
     ),
 
     // ═══════════════════════════════════════════════════════════════════
-    // LAYER 3: Training Plan / Rest Day
+    // LAYER 7: Rest Day Card
     // ═══════════════════════════════════════════════════════════════════
     isRestDay && React.createElement('div', { className: 'card rest-day-card card-appear', 'data-testid': 'workout-card', style: { animationDelay: '0.1s' } },
         React.createElement('span', { className: 'rest-day-icon' }, React.createElement(PersonStanding, { size: 20 })),
@@ -825,16 +847,23 @@ export default function TodayPage() {
         React.createElement('span', { className: 'rest-day-desc' }, t('today.restDescription'))
       ),
 
-  // ═══════════════════════════════════════════════════════════════════
-  // LAYER 6: Tomorrow Preview (compact)
-    // ══════════════════════════════════════════════════════════════
-    React.createElement(TomorrowMini, { tomorrowPlan, t }),
+    // ═══════════════════════════════════════════════════════════════════
+    // LAYER 8: Weekly Review (Monday only, dismissible)
+    // ═══════════════════════════════════════════════════════════════════
+    weeklyReviewData.show && React.createElement(WeeklyReviewCard, {
+      bestLift: weeklyReviewData.bestLift,
+      sessionsCompleted: weeklyReviewData.completedSessions,
+      totalPlannedSessions: weeklyReviewData.totalPlanned,
+      avgScoreCurrent: weeklyReviewData.scoreAvg?.currentAvg ?? null,
+      avgScorePrevious: weeklyReviewData.scoreAvg?.previousAvg ?? null,
+      onDismiss: handleDismissWeeklyReview,
+      onNavigateAnalytics: handleNavigateAnalytics,
+    }),
 
-    // Date header at bottom
-    React.createElement('div', { className: 'text-center mt-sm' },
-      React.createElement('span', { className: 'today-header__date' }, todayStr),
-      streak >= 2 && React.createElement('span', { className: 'streak-badge', style: { marginLeft: 'var(--spacing-sm)' } }, React.createElement(Flame, { size: 20 }), ` ${streak}`)
-    )
+    // ═══════════════════════════════════════════════════════════════════
+    // LAYER 9: Tomorrow Preview (compact)
+    // ═══════════════════════════════════════════════════════════════════
+    React.createElement(TomorrowMini, { tomorrowPlan, t })
   ),
 
   // ═══════════════════════════════════════════════════════════════════

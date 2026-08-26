@@ -1,0 +1,73 @@
+/* cards.css — extracted from styles.css */
+/* Source sections: Card (40-51), Hero card (736-743),
+   Card elevation (2852-2855), Card interactive (2856-2867),
+   Quick actions card title (1147-1149), Card title (1263-1267),
+   Card appear animation (1076-1087) */
+
+/* Card */
+.card {
+  background-color: var(--surface);
+  border-radius: var(--radius);
+  padding: var(--spacing-md);
+  margin-bottom: var(--spacing-md);
+  border: 1px solid var(--border);
+  min-height: var(--spacing-lg);
+  overflow-wrap: break-word;
+  word-break: break-word; /* Better text wrapping on mobile */
+  min-width: 0; /* Prevent flex overflow on mobile */
+}
+
+/* Hero card */
+.card--hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--spacing-lg);
+  background: linear-gradient(135deg, rgba(74, 222, 128, 0.08), rgba(96, 165, 250, 0.05));
+}
+
+/* Card elevation improvements */
+.card--elevated {
+  box-shadow: var(--shadow-sm);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+/* Card interactive */
+.card--interactive {
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.card--interactive:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+.card--interactive:active {
+  transform: translateY(0);
+}
+
+/* Quick actions card */
+.card--quick-actions .card__title {
+  margin-bottom: 0.75rem;
+}
+
+/* Card title */
+.card__title {
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 0;
+}
+
+/* Card appear animation */
+.card-appear {
+  animation: cardAppear 0.4s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  opacity: 0;
+  transform: translateY(12px);
+}
+
+@keyframes cardAppear {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

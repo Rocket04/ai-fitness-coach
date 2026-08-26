@@ -1,0 +1,171 @@
+/* =============================================
+   utilities.css — Utility classes
+   Extracted from styles.css
+   ============================================= */
+
+/* ── Layout helpers ── */
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-md);
+  align-items: center;
+}
+.row.center {
+  justify-content: center;
+}
+
+/* ── Stats ── */
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: var(--spacing-md);
+}
+
+/* ── Exercise (card layout) ── */
+.exercise {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+  padding: var(--spacing-sm);
+  background-color: var(--surface2);
+  border-radius: var(--radius-sm);
+  min-width: 0; /* Prevent flex overflow on mobile */
+}
+.exercise-name {
+  font-weight: 600;
+  font-size: var(--font-size-h3);
+  overflow-wrap: break-word;
+  word-break: break-word; /* Better text wrapping on mobile */
+}
+.exercise-detail {
+  font-size: var(--font-size-body);
+  color: var(--text2);
+  overflow-wrap: break-word;
+}
+.exercise-note {
+  font-size: var(--font-size-caption);
+  color: var(--text2);
+  font-style: italic;
+  overflow-wrap: break-word;
+}
+
+/* ── Demo Badge ── */
+.demo-badge {
+  animation: demo-pulse 2s ease-in-out infinite;
+}
+
+/* ── Progress Bar ── */
+.progress-bar {
+  height: 4px;
+  background: var(--surface3);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.progress-bar__fill {
+  height: 100%;
+  border-radius: 2px;
+  transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.progress-bar__fill--green { background: var(--green); }
+.progress-bar__fill--yellow { background: var(--yellow); }
+.progress-bar__fill--red { background: var(--red); }
+.progress-bar__fill--blue { background: var(--blue); }
+
+/* ── Pull Hint (drag-to-refresh visual hint) ── */
+.pull-hint {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--spacing-sm) 0;
+  color: var(--text3);
+  font-size: var(--font-size-caption);
+  animation: pullHint 2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* ── Count Animate ── */
+.count-animate {
+  display: inline-block;
+  animation: countUp 0.4s ease-out;
+}
+
+/* ── Text alignment ── */
+.text-center { text-align: center; }
+.text-left { text-align: left; }
+.text-right { text-align: right; }
+
+/* ── Flex helpers ── */
+.flex { display: flex; }
+.flex-column { flex-direction: column; }
+.flex-wrap { flex-wrap: wrap; }
+.justify-center { justify-content: center; }
+.justify-between { justify-content: space-between; }
+.justify-end { justify-content: flex-end; }
+.items-center { align-items: center; }
+
+/* ── Gap ── */
+.gap-xs { gap: var(--spacing-xs); }
+.gap-sm { gap: var(--spacing-sm); }
+.gap-md { gap: var(--spacing-md); }
+
+/* ── Margin right ── */
+.mr-xs { margin-right: var(--spacing-xs); }
+
+/* ── Margin bottom ── */
+.mb-0 { margin-bottom: 0; }
+.mb-xs { margin-bottom: var(--spacing-xs); }
+.mb-sm { margin-bottom: var(--spacing-sm); }
+.mb-md { margin-bottom: var(--spacing-md); }
+
+/* ── Margin top ── */
+.mt-0 { margin-top: 0; }
+.mt-xs { margin-top: var(--spacing-xs); }
+.mt-sm { margin-top: var(--spacing-sm); }
+.mt-md { margin-top: var(--spacing-md); }
+
+/* ── Margin vertical ── */
+.my-xs { margin-top: var(--spacing-xs); margin-bottom: var(--spacing-xs); }
+.my-sm { margin-top: var(--spacing-sm); margin-bottom: var(--spacing-sm); }
+
+/* ── Padding ── */
+.p-xs { padding: var(--spacing-xs); }
+.p-sm { padding: var(--spacing-sm); }
+.p-md { padding: var(--spacing-md); }
+.p-lg { padding: var(--spacing-lg); }
+
+/* ── Width / Flex ── */
+.w-full { width: 100%; }
+.min-w-90 { min-width: 90px; }
+.flex-1 { flex: 1; }
+.flex-shrink-0 { flex-shrink: 0; }
+.block { display: block; }
+
+/* ── Font / Text ── */
+.font-caption { font-size: var(--font-size-caption); }
+.font-body { font-size: var(--font-size-body); }
+.font-mono { font-family: var(--font-mono); }
+.font-weight-500 { font-weight: 500; }
+.font-weight-600 { font-weight: 600; }
+.font-weight-700 { font-weight: 700; }
+
+/* ── Color text helpers ── */
+.text-green { color: var(--green); }
+.text-yellow { color: var(--yellow); }
+.text-red { color: var(--red); }
+.text-blue { color: var(--blue); }
+.text-primary { color: var(--text); }
+.text-secondary { color: var(--text2); }
+.text-muted { color: var(--text3); }
+
+/* ── Borders / Overflow ── */
+.border-bottom { border-bottom: 1px solid var(--border); }
+.overflow-x-auto { overflow-x: auto; }
+.overflow-y-hidden { overflow-y: hidden; }
+
+/* ── Cursor / Transition ── */
+.cursor-pointer { cursor: pointer; }
+.opacity-transition { transition: opacity var(--transition); }
+
+/* ── Positioning ── */
+.relative { position: relative; }
+.absolute { position: absolute; }

@@ -1,0 +1,32 @@
+/* CSS Modules entry point — imported by app.tsx */
+/* Critical design tokens are inlined in index.html for first paint */
+/* Component CSS modules are imported by their components */
+
+/* Layer 1: Base — resets, variables, base elements */
+@import './modules/base.css';
+/* Layer 1a: Typography — text helpers */
+@import './modules/typography.css';
+/* Layer 2: Layout — app structure, page layouts, grid */
+@import './modules/layout.css';
+/* Layer 3: Shared components — cards, buttons, navigation */
+@import './modules/cards.css';
+@import './modules/buttons.css';
+@import './modules/nav.css';
+/* Layer 4: Form elements — inputs, checkin form, sliders */
+@import './modules/forms.css';
+/* Layer 5: Page-specific styles */
+@import './modules/today-page.css';
+@import './modules/profile.css';
+@import './modules/log-page.css';
+/* Layer 6: Notifications & overlays */
+@import './modules/toast.css';
+/* Layer 7: Animations — shared keyframes */
+@import './modules/animations.css';
+/* Layer 8: Utilities — helpers, spacing, colors */
+@import './modules/utilities.css';
+/* Layer 9: Accessibility — sr-only, skip-link, reduced-motion */
+@import './modules/accessibility.css';
+/* Layer 10: Theme — light/dark overrides */
+@import './modules/theme.css';
+/* Layer 11: Responsive — media queries */
+@import './modules/responsive.css';

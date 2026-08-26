@@ -2,6 +2,7 @@ import React, { useEffect, lazy, Suspense, useState } from 'react';
 import ReactDOM from 'react-dom/client';
 import { I18nextProvider, useTranslation } from 'react-i18next';
 import { Home, BookOpen, TrendingUp, User, X, Check, RefreshCw } from 'lucide-react';
+import './css/index.css';
 import i18n from './shared/i18n/index.js';
 import { useAppStore } from './store/index.js';
 import { DAYS, DAYS_TO_DOW } from './shared/config/constants.js';

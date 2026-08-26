@@ -1,0 +1,187 @@
+/* buttons.css — extracted from styles.css */
+/* Source sections: Buttons (53-89), Pill (91-109), Tab (111-135),
+   Chip (185-212), Button sm (1270-1275), Button red (1277-1284),
+   Button ripple effect (2710-2750) */
+
+/* Buttons — Base */
+.btn {
+  display: inline-block;
+  min-height: 44px;
+  padding: 0 var(--spacing-md);
+  background-color: var(--surface2);
+  color: var(--text);
+  border: none;
+  border-radius: var(--radius-sm);
+  font-size: 1rem;
+  cursor: pointer;
+  text-align: center;
+  text-decoration: none;
+  transition: filter 0.2s ease, transform 0.1s ease;
+}
+.btn:hover {
+  filter: brightness(1.15);
+}
+.btn:active {
+  transform: scale(0.96);
+}
+.btn:focus-visible {
+  outline: 2px solid var(--color-accent-blue);
+  outline-offset: 2px;
+}
+
+/* Button accent */
+.btn-accent {
+  background-color: var(--accent);
+  color: #fff;
+}
+
+/* Button outline */
+.btn-outline {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text2);
+}
+.btn-outline:hover {
+  background: var(--surface2);
+  color: var(--text);
+}
+
+/* Button small */
+.btn-sm {
+  min-height: 32px;
+  padding: 0 var(--spacing-sm);
+  font-size: var(--font-size-caption);
+  line-height: 1;
+}
+
+/* Button green (used in ripple, no standalone definition in styles.css) */
+/* .btn-green placeholder — defined elsewhere or via composition */
+
+/* Button red */
+.btn-red {
+  background: rgba(180, 60, 60, 0.2);
+  color: var(--red);
+  border: 1px solid rgba(248, 113, 113, 0.3);
+}
+.btn-red:hover {
+  background: rgba(180, 60, 60, 0.35);
+}
+
+/* Pill */
+.pill {
+  display: inline-block;
+  padding: var(--spacing-xs) var(--spacing-sm);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-body);
+  font-weight: 600;
+  text-align: center;
+  max-width: 100%;
+  overflow-wrap: break-word;
+}
+.pill.green { background-color: var(--green); color: #000; }
+.pill.yellow { background-color: var(--yellow); color: #000; }
+.pill.red { background-color: var(--red); color: #000; }
+.pill.blue { background-color: var(--blue); color: #000; }
+.pill:focus-visible {
+  outline: 2px solid var(--color-accent-blue);
+  outline-offset: 2px;
+}
+
+/* Tab */
+.tab {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 var(--spacing-md);
+  background-color: var(--surface2);
+  color: var(--text2);
+  border: none;
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-h3);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.1s ease;
+}
+.tab:hover {
+  background-color: var(--surface3);
+  color: var(--text);
+}
+.tab:active {
+  transform: scale(0.97);
+}
+.tab.active {
+  background-color: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+
+/* Chip */
+.chip {
+  display: inline-block;
+  padding: var(--spacing-xs) var(--spacing-sm);
+  background-color: var(--surface2);
+  color: var(--text);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-body);
+  margin: var(--spacing-xs);
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.1s ease;
+  max-width: 100%;
+  overflow-wrap: break-word;
+}
+.chip:hover {
+  background-color: var(--surface3);
+}
+.chip:active {
+  transform: scale(0.96);
+}
+.chip.active {
+  background-color: var(--accent);
+  color: #fff;
+}
+.chip:focus-visible {
+  outline: 2px solid var(--color-accent-blue);
+  outline-offset: 2px;
+}
+
+/* Button ripple effect */
+.btn,
+.btn-accent,
+.btn-outline,
+.btn-green,
+.btn-red,
+.chip,
+.quick-action,
+.bottom-nav__item,
+.tab {
+  position: relative;
+  overflow: hidden;
+}
+.btn::after,
+.btn-accent::after,
+.btn-outline::after,
+.btn-green::after,
+.btn-red::after,
+.chip::after,
+.quick-action::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, rgba(255,255,255,0.2) 10%, transparent 10%);
+  background-position: center;
+  background-repeat: no-repeat;
+  opacity: 0;
+  transition: opacity 0.6s ease, background-size 0.6s ease;
+  background-size: 0 0;
+  pointer-events: none;
+}
+.btn:active::after,
+.btn-accent:active::after,
+.btn-outline:active::after,
+.btn-green:active::after,
+.btn-red::after,
+.chip:active::after,
+.quick-action:active::after {
+  background-size: 500px 500px;
+  opacity: 0;
+  transition: opacity 0.4s ease, background-size 0s;
+}

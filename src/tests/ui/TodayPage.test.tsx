@@ -105,7 +105,7 @@ describe('TodayPage — user sees training readiness', () => {
     mockRecoveryScore = 0;
     render(React.createElement(TodayPage));
 
-    expect(screen.getByText('—')).toBeInTheDocument();
+    expect(screen.getAllByText('—').length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText('Заполните чек-ин')).toBeInTheDocument();
   });
 
