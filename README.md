@@ -5,8 +5,8 @@
 
 [![PWA Ready](https://img.shields.io/badge/PWA-ready-brightgreen)]()
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)]()
-[![Tests](https://img.shields.io/badge/tests-724%2B%20passed%20(61%20files)-brightgreen)]()
-[![E2E Tests](https://img.shields.io/badge/E2E-51%20specs%20(Playwright)-brightgreen)]()
+[![Tests](https://img.shields.io/badge/tests-637%20passed%20(49%20files)-brightgreen)]()
+[![Live](https://img.shields.io/badge/live-GitHub%20Pages-brightgreen)](https://rocket04.github.io/ai-fitness-coach/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-blue)]()
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)]()
 
@@ -24,7 +24,7 @@
 
 **Три уровня чек-ина** (Full / Medium / Light) — приложение адаптируется под твои устройства или работает полностью на субъективных данных.
 
-**Восемь видов спорта** — Running, Strength, Cycling, Swimming, Calisthenics, Yoga, Stretching, Walking — каждый с 12-недельной периодизацией.
+**Силовые + калистеника** — Strength и Calisthenics, каждый с 12-недельной периодизацией (осознанный product cut; кардио/йога/растяжка убраны из этой ветки).
 
 ---
 
@@ -44,12 +44,12 @@
 
 - **APRE** (Autoregulatory Progressive Resistance Exercise) — нагрузка меняется на основе RPE по таблицам Mann
 - **Recovery Score** — тиерированная система: Full (HRV 40% + Sleep 30% + RHR 10% + Subjective 20%), Medium, Light (100% субъективный)
-- **Мульти-спорт планы** — 8 видов спорта с 12-недельной периодизацией (base → build → peak → deload)
-  - `js/domains/training/plans/` — running.ts, strength.ts, cycling.ts, swimming.ts, calisthenics.ts, yoga.ts, stretching.ts, walking.ts
+- **Мульти-спорт планы** — Strength + Calisthenics с 12-недельной периодизацией (base → build → peak → deload)
+  - `src/domains/training/plans/` — strength.ts, calisthenics.ts
   - Комбинация видов спорта через `combineSportPlans()` с автоматическим разрешением конфликтов
 - **Профиль пользователя** — уровень (beginner/intermediate/advanced), цели (hypertrophy/strength/endurance/rehabilitation), инвентарь
 - **Реабилитационный фильтр** — автоматическое исключение противопоказанных упражнений, замена на реабилитационные
-- **19 достижений** и система streak-трекинга
+- **Достижения** — core milestones + streak-трекинг
 
 ---
 
@@ -61,9 +61,9 @@
 - ✅ **Онбординг** — выбор видов спорта, устройств, целей
 - ✅ **APRE-авторегуляция** нагрузки
 - ✅ **Тренды и аналитика** — графики Recovery, HRV, RPE
-- ✅ **Achievements** — 19 достижений, heatmap, streak-счётчик
+- ✅ **Achievements** — core milestones, heatmap, streak-счётчик
 - ✅ **i18n** — русский/английский (react-i18next)
-- ✅ **PWA** — работает офлайн, Workbox
+- ✅ **PWA** — работает офлайн (собственный service worker, без Workbox)
 - ✅ **Полная приватность** — все данные локально в IndexedDB (Dexie.js)
 - ✅ **TypeScript strict** — полная типизация
 - ✅ **Exercise set completion tracking** — non-APRE per-set checkboxes
@@ -131,17 +131,66 @@ npm run dev
 
 Открой `http://localhost:3000` (или порт, который покажет Vite).
 
-**На телефоне:** открой тот же адрес в Safari/Chrome → «Поделиться» → «На экран Домой».
+---
+
+## 🌍 Живой деплой (PWA)
+
+**Публичный URL: https://rocket04.github.io/ai-fitness-coach/**
+
+Приложение — offline-first PWA: после первого открытия (нужен интернет) устанавливается
+на телефон и дальше работает **полностью без сети** — все данные в IndexedDB на устройстве.
+
+### Установка на телефон
+
+| Устройство | Как установить |
+|---|---|
+| **Android (Chrome)** | Открой URL → меню ⋮ → **«Установить приложение»** (или «Добавить на главный экран») |
+| **iPhone / iPad (Safari)** | Открой URL → «Поделиться» → **«На экран "Домой"»** |
+| **Desktop (Chrome / Edge)** | Иконка установки в адресной строке (или меню → «Установить») |
+
+После установки приложение запускается с домашнего экрана в полноэкранном режиме — без браузера.
+
+### Как пользоваться (утренняя рутина ~2 минуты)
+
+1. **Чек-ин** — вкладка «Дневник» → утренний чек-ин: сон, боль, энергия, самочувствие.
+   Уровень чек-ина (Light / Medium / Full) определяется автоматически по твоим устройствам.
+2. **План дня** — вкладка «Сегодня»: Recovery Score (0–100) и конкретная тренировка
+   (упражнения, подходы × повторения) — APRE-авторегуляция выбирает нагрузку по последнему RPE.
+3. **Тренировка** — «Начать тренировку»: походовый трекер — отмечай выполненные подходы.
+4. **Лог RPE** — после тренировки укажи RPE (6–10) — он скорректирует нагрузку следующей сессии.
+
+Всё это работает **офлайн**: утренний чек-ин в метро или зале без интернета — штатный сценарий.
+
+### Обновление приложения
+
+Новая версия подхватывается автоматически: service worker обновляется в фоне,
+при следующем открытии приложение запустит новую версию.
 
 ### Проверка работоспособности
 
 ```bash
 npm run type-check   # TypeScript проверка
 npm run lint         # ESLint
-npm test             # 724+ unit-тестов (Vitest)
-npm run test:e2e     # 51 E2E-спеков (Playwright, Chromium + Firefox + Mobile)
+npm test             # 637 unit-тестов (Vitest)
 npm run build        # Production сборка
+node scripts/pwa-verify.mjs  # Проверка живого деплоя: манифест, SW, офлайн
 ```
+
+### Деплой (для разработчиков)
+
+Сайт хостится на **GitHub Pages** из ветки `gh-pages` (готовый `dist/`):
+
+```bash
+npm run build                          # собрать dist
+git worktree add ../gh-pages-www gh-pages   # отдельная рабочая копия ветки gh-pages
+# скопировать содержимое dist/ в ../gh-pages-www/, затем:
+git -C ../gh-pages-www add -A
+git -C ../gh-pages-www commit -m "deploy: <version>"
+git -C ../gh-pages-www push origin gh-pages
+```
+
+Внимание: `dist/`, `.env` и `.kilo/kilo.json` (GitHub PAT) **никогда не коммить** —
+они в `.gitignore`, перед каждым пушем проверяй `git status`.
 
 ---
 
@@ -157,7 +206,7 @@ npm run build        # Production сборка
 | **@base-ui/react 1.5** | UI-примитивы (Collapsible, Dialog) |
 | **Lucide React** | Иконки |
 | **react-i18next** | Интернационализация (ru/en) |
-| **Workbox 7** | Service Worker / PWA |
+| **Service Worker (свой)** | PWA: кэш-first, офлайн (`public/sw.js`) |
 | **Vitest 4** | Unit-тесты + @testing-library/react |
 | **Playwright** | E2E-тесты (Chromium, Firefox, Mobile) |
 
@@ -168,87 +217,34 @@ npm run build        # Production сборка
 ## 📂 Структура проекта
 
 ```
-├── index.html                  # App shell (critical CSS inline)
-├── manifest.json               # PWA метаданные
-│
-├── css/
-│   ├── design-tokens.css       # CSS-переменные (единый источник)
-│   └── styles.css              # Все стили (70 KB)
-│
+├── index.html                  # App shell (critical CSS inline, CSP-плагином)
 ├── public/
-│   ├── manifest.json           # PWA манифест
-│   └── sw.js                   # Service Worker (Workbox)
-│
-├── e2e/
-│   ├── tests/                  # E2E-спеки (Playwright)
-│   ├── pages/                  # Page Object Models
-│   ├── fixtures/               # Тестовые данные и auth-хелперы
-│   └── utils/                  # Кастомные ассерты и селекторы
-│
-├── js/
+│   ├── manifest.json           # PWA-манифест (относительные URL — работает с подпути)
+│   ├── sw.js                   # Service Worker: кэш-first, офлайн (свой, не Workbox)
+│   ├── sw-register.js          # Регистрация SW (относительный путь)
+│   └── icons/                  # Иконки 192×192 / 512×512
+├── src/
 │   ├── app.tsx                 # Точка входа, навигация, layout
-│   │
-│   ├── config/
-│   │   ├── constants.js        # Константы (зоны, планы, пороги)
-│   │   ├── tooltips.js         # Конфиг тултипов
-│   │   └── tour-steps.js       # Шаги guided tour
-│   │
-│   ├── domains/                # 8 модулей предметной области
-│   │   ├── training/           # Планирование, APRE, нагрузка
-│   │   │   ├── apre/engine.js
-│   │   │   ├── planning/       # planning.ts, loadAdjustments, completionRate
-│   │   │   ├── plans/          # 8 sport plan modules
-│   │   │   └── session/        # sessionLoad.ts
-│   │   ├── checkin/            # checkinSlice.ts, validation.ts
-│   │   ├── analytics/          # analytics.ts, stats.ts, streak.ts, correlations.ts
-│   │   ├── profile/            # exerciseDatabase.ts, rehabProtocol.ts
-│   │   ├── achievements/       # achievements.ts
-│   │   ├── import/             # csvParser.ts, importSchemas.ts
-│   │   ├── demo/               # demoData.ts, demoSlice.ts
-│   │   └── onboarding/         # onboardingStorage.ts, useTourStore.ts
-│   │
-│   ├── shared/                 # Общий слой
-│   │   ├── types.ts            # Все TypeScript-типы
-│   │   ├── helpers.ts          # Утилиты дат
-│   │   ├── config/             # Константы (конфиги)
-│   │   ├── hooks/              # Переиспользуемые хуки
-│   │   ├── i18n/               # Локализация (index.ts, locales/)
-│   │   └── ui/                 # UI-примитивы (Modal, Collapsible, etc.)
-│   │
-│   ├── stores/
-│   │   ├── slices/             # Zustand store slices (checkin, session, ui, data, demo)
-│   │   ├── useAppStore.ts      # Центральный стор
-│   │   └── useTourStore.ts     # Состояние для guided tour
-│   │
-│   ├── core/                   # Re-export мосты (обратная совместимость)
-│   │   └── storage.ts          # CRUD над Dexie (IndexedDB) — реальная логика
-│   │
-│   ├── ui/
-│   │   ├── components/         # Переиспользуемые компоненты
-│   │   │   ├── CheckinHistory.jsx
-│   │   │   ├── HeatmapGrid.jsx
-│   │   │   ├── OnboardingWizard.jsx
-│   │   │   └── ...
-│   │   │
-│   │   └── pages/              # Страницы-вкладки
-│   │       ├── TodayPage.jsx       # Главная (Recovery Score + план)
-│   │       ├── LogPage.jsx         # Чек-ин + лог тренировок
-│   │       ├── AnalyticsPage.jsx   # Тренды и аналитика
-│   │       ├── ProfilePage.jsx     # Профиль и настройки
-│   │       ├── MethodologyPage.jsx # Методология и наука
-│   │       ├── CheckinForm.jsx     # Форма чек-ина
-│   │       ├── SessionLogger.jsx   # Логгер сессии
-│   │       ├── TrendChart.jsx      # Компонент графика
-│   │       ├── WarningsList.jsx    # Список предупреждений
-│   │       └── WeeklySummary.jsx   # Недельная сводка
-│   │
-│   └── tests/
-│       ├── setup.ts            # Глобальный setup (@testing-library/jest-dom)
-│       ├── components/         # Тесты компонентов
-│       ├── core/               # Тесты core (читают через re-export мосты)
-│       ├── stores/             # Тесты стора
-│       └── ui/                 # Тесты страниц
+│   ├── store/                  # Zustand: 5 slices + computeDerived + оркестратор
+│   ├── domains/                # Модули предметной области (каждый со своими тестами)
+│   │   ├── training/           # APRE, планирование, load adjustment, планы (strength, calisthenics)
+│   │   ├── checkin/            # Tiered check-in (Light / Medium / Full)
+│   │   ├── analytics/          # Тренды, streak
+│   │   ├── profile/            # Профиль, инвентарь, реабилитационный фильтр
+│   │   ├── achievements/       # Milestone-достижения
+│   │   ├── import/             # Импорт CSV (Health Sync)
+│   │   ├── demo/               # Demo-режим
+│   │   └── onboarding/         # Онбординг
+│   ├── shared/                 # types.ts (единый источник), helpers, i18n, UI-примитивы
+│   ├── data/                   # storage.ts — Dexie/IndexedDB (guest mode: sessionStorage)
+│   ├── ui/                     # Страницы и компоненты (TodayPage, LogPage, WorkoutMode, ...)
+│   └── tests/                  # src/tests/** + co-located тесты в src/domains/**/tests
+├── scripts/pwa-verify.mjs      # Проверка живого деплоя (манифест, SW, офлайн)
+├── e2e/                        # Playwright: tests/, pages/, fixtures/
+└── docs/                       # Документация по доменам, гайды, отчёты
 ```
+
+Подробная архитектура: `docs/vision/ARCHITECTURE.md`, `docs/guides/README_AI_STACK.md`.
 
 ---
 

@@ -5,7 +5,9 @@ window.addEventListener('unhandledrejection', function(event) {
   console.error('[Unhandled Promise Rejection]', event.reason);
 });
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('/sw.js').then(reg => {
+  // Relative path: works from a domain root and from a subpath (GitHub Pages).
+  // Scope defaults to the sw.js directory.
+  navigator.serviceWorker.register('./sw.js').then(reg => {
     console.log('Service Worker registered:', reg.scope);
 
     // Update check on tab return (browser also auto-checks on every

@@ -18,3 +18,4 @@ opencode.json
 test-results/
 playwright-report/
 playwright/.cache/
+scripts/shots-*.png

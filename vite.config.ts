@@ -2,7 +2,7 @@ import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 
 const DEV_CSP = "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'self';";
-const PROD_CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'self';";
+const PROD_CSP = "default-src 'self'; script-src 'self' 'sha256-fIo7uGFNM+R20J5i2bog9+LOgSw4fCSR8ODMMjkVfDI='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'self';";
 
 function cspPlugin() {
   return {
@@ -27,6 +27,9 @@ export default defineConfig({
     },
   },
   plugins: [react({ include: /\.(jsx|tsx)$/ }), cspPlugin()],
+  // Relative base so the built app works from any subpath (e.g. GitHub
+  // Pages https://<user>.github.io/<repo>/) as well as from a domain root.
+  base: './',
   server: {
     host: true,
     port: 3000,

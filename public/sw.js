@@ -1,9 +1,16 @@
 // public/sw.js — Service Worker for Smart Fitness Coach PWA
 // Precaches all critical assets, handles updates, provides offline fallback
+//
+// All URLs are resolved relative to the SW script location, so the app
+// works from a domain root and from a subpath (e.g. GitHub Pages).
 
-const CACHE_VERSION = 'v3';
+const CACHE_VERSION = 'v4';
 const CACHE_NAME = `fitcoach-${CACHE_VERSION}`;
-const FALLBACK_HTML = '/index.html';
+// Base directory of this service worker (ends with '/'). E.g.
+// https://host/ai-fitness-coach/ or https://host/.
+const BASE = new URL('.', self.location.href).href;
+const FALLBACK_HTML = new URL('index.html', self.location.href).href;
+const APP_ICON = new URL('icons/icon-192.png', self.location.href).href;
 
 // ── Message handling ────────────────────────────────────────────
 self.addEventListener('message', (event) => {
@@ -24,7 +31,7 @@ self.addEventListener('notificationclick', (event) => {
         return existing.focus();
       }
       if (self.clients.openWindow) {
-        return self.clients.openWindow('/');
+        return self.clients.openWindow(BASE);
       }
     })
   );
@@ -40,7 +47,7 @@ self.addEventListener('periodicsync', (event) => {
           'Утренний check-in',
           {
             body: 'Открой приложение и заполни чек-ин — 30 секунд',
-            icon: '/icon-192.png',
+            icon: APP_ICON,
             tag: 'daily-checkin',
           }
         );
